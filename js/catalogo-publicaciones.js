@@ -3,8 +3,8 @@
   const url=new URL('publicaciones-firebase.js?v=20261203-docente1',document.currentScript.src).href;
   const api=()=>import(url);
   function informar(error){console.warn('MC325 publicaciones:',error);let el=document.getElementById('mc325-publicaciones-aviso');if(!el){el=document.createElement('p');el.id='mc325-publicaciones-aviso';el.setAttribute('role','status');el.style.cssText='padding:10px;border:1px solid currentColor;border-radius:6px;margin:8px 0;';document.querySelector('.page-header')?.after(el);}el.textContent='No se pudo sincronizar los aportes publicados. El material de GitHub sigue disponible. Recarga para reintentar.';}
-  const unidades=['unidad1','unidad8','unidad3','unidad4','unidad5','unidad6','unidad7'];
-  const nombres=['Esfuerzos','Falla en elementos mecánicos','Criterios de Fatiga','Elementos Curvos','Placas Planas','Cilindros de Pared Gruesa y Volantes','Vigas de Sección Variable'];
+  const unidades=['unidad1','unidad8','unidad3','unidad4','unidad5','unidad6','unidad9','unidad7'];
+  const nombres=['Esfuerzos','Falla en elementos mecánicos','Criterios de Fatiga','Elementos Curvos','Placas Planas','Cilindros de Pared Gruesa','Discos Rotativos','Vigas de Sección Variable'];
   const esAdmin=()=>document.documentElement.dataset.mc325Role==='admin';
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const modoDocente=()=>esAdmin()&&document.documentElement.dataset.mc325Docente==='true';

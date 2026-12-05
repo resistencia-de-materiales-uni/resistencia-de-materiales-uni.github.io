@@ -89,7 +89,7 @@ service cloud.firestore {
       return d.keys().hasAll(['title','section','unit','description','attachmentName','attachmentText','authorId','authorName','status','created','updated','reviewNote','reviewerId'])
         && d.keys().hasOnly(['title','section','unit','description','attachmentName','attachmentText','authorId','authorName','status','created','updated','reviewNote','reviewerId','examType','examPc','examCycle'])
         && texto(d.title,3,100) && d.section in ['articulos','ejercicios','examenes','apuntes','recursos']
-        && d.unit in ['unidad1','unidad8','unidad3','unidad4','unidad5','unidad6','unidad7']
+        && d.unit in ['unidad1','unidad8','unidad3','unidad4','unidad5','unidad6','unidad9','unidad7']
         && texto(d.description,0,20000) && (d.description.size() > 0 || d.attachmentText.size() > 0) && texto(d.attachmentName,0,120) && texto(d.attachmentText,0,60000)
         && ((d.attachmentName == '' && d.attachmentText == '') || (d.attachmentName.matches('.*[.](md|txt|MD|TXT)$') && d.attachmentText.size() > 0))
         && texto(d.authorName,1,100) && texto(d.authorId,1,128)
@@ -143,7 +143,7 @@ service cloud.firestore {
     function metaValida(p) {
       return p.keys().hasAll(['section','unit','title','authorName','examType','examPc','examCycle','published'])
         && p.keys().hasOnly(['section','unit','title','authorName','examType','examPc','examCycle','published'])
-        && publicable(p.section) && p.unit in ['unidad1','unidad8','unidad3','unidad4','unidad5','unidad6','unidad7']
+        && publicable(p.section) && p.unit in ['unidad1','unidad8','unidad3','unidad4','unidad5','unidad6','unidad9','unidad7']
         && texto(p.title,3,100) && texto(p.authorName,1,100) && p.published == request.time
         && ((p.section == 'examenes' && examenValido(p)) || (p.section != 'examenes' && p.examType == '' && p.examPc == null && p.examCycle == ''));
     }

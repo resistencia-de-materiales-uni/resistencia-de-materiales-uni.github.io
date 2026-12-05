@@ -67,28 +67,28 @@
   {
     "id": "a0ddf3b6-86ea-4a99-873e-da72d67bc377",
     "origen": "estudiante",
-    "unidad": "unidad6",
-    "titulo": "Ejercicio N°6: Discos Rotativos — Velocidad angular límite en disco macizo",
+    "unidad": "unidad9",
+    "titulo": "Ejercicio N°1: Discos Rotativos — Velocidad angular límite en disco macizo",
     "descripcion": "Determinación de la velocidad angular máxima mediante el criterio de corte máximo",
     "autor": "Docente",
     "formato": "web",
     "fecha": null,
     "ruta": "ejercicios/articulos/a0ddf3b6-86ea-4a99-873e-da72d67bc377.md",
     "enunciadoRuta": null,
-    "orden": 5
+    "orden": 0
   },
   {
     "id": "1c61f3dd-8758-4874-83ff-c562b17ab839",
     "origen": "estudiante",
-    "unidad": "unidad6",
-    "titulo": "Ejercicio N°7: Discos Rotativos — Velocidad angular límite en disco anular",
+    "unidad": "unidad9",
+    "titulo": "Ejercicio N°2: Discos Rotativos — Velocidad angular límite en disco anular",
     "descripcion": "Análisis comparativo de la velocidad límite en el borde interior y en la sección de esfuerzo radial máximo",
     "autor": "Docente",
     "formato": "web",
     "fecha": null,
     "ruta": "ejercicios/articulos/1c61f3dd-8758-4874-83ff-c562b17ab839.md",
     "enunciadoRuta": null,
-    "orden": 6
+    "orden": 1
   },
   {
     "id": "eaf8699d-bdc4-4406-83f7-d7cd856804f9",

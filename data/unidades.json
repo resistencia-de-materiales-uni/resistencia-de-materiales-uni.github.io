@@ -25,7 +25,11 @@
   },
   {
     "id": "unidad6",
-    "nombre": "Cilindros de Pared Gruesa y Volantes"
+    "nombre": "Cilindros de Pared Gruesa"
+  },
+  {
+    "id": "unidad9",
+    "nombre": "Discos Rotativos"
   },
   {
     "id": "unidad7",
