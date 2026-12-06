@@ -24,17 +24,21 @@
       "estado": "aplicada",
       "seccion": "articulos",
       "accion": "batch"
+    },
+    "bMRlM3y61XBObEAUkTXg": {
+      "estado": "aplicada",
+      "seccion": "articulos",
+      "accion": "batch"
     }
   },
   "orden": {
     "articulos": {
       "unidad5": [
-        "articulo:firebase-KQ717j0lmGgtuoWpG8Fd",
         "articulo:1794561295175",
         "articulo:tabla-placas-rectangulares",
         "articulo:1794631200976",
         "articulo:9b57d27a-d9bf-4af2-bef2-b7f0dcb5c966",
-        "articulo:firebase-KVwUbQkVfcmFyDye1Qvu"
+        "articulo:firebase-KQ717j0lmGgtuoWpG8Fd"
       ],
       "unidad1": [
         "articulo:1795193200001",
