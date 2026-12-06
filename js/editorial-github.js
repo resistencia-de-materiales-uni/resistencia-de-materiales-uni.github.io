@@ -11,6 +11,22 @@ const text=b=>new TextDecoder('utf-8',{fatal:true}).decode(b);
 async function catalog(section){if(!sections.includes(section))throw new Error('Sección inválida.');const b=await bytes('data/'+section+'.json');return {rows:JSON.parse(text(b)),version:await hash(b)};}
 export async function estado(){return JSON.parse(text(await bytes('data/gestion-github.json')));}
 export async function retiros(){return JSON.parse(text(await bytes('data/retiros-github.json')));}
+const groupRows=(section,group,rows)=>(rows||[]).filter(x=>x[section==='examenes'?'tipo':'unidad']===group);
+const groupDocs=(section,group,rows)=>section==='articulos'?(rows||[]).filter(x=>x.ubicacion===group):[];
+const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function checkGroupRows(section,group,rows,base){if(!base||!Array.isArray(base.rows)||!equal(groupRows(section,group,rows),groupRows(section,group,base.rows)))throw new Error('Cambió la unidad o grupo seleccionado. Conserva el borrador y recarga.');}
+// ZIP de recuperación: no contiene un catálogo completo para sobrescribir main.
+let zipPromise;
+async function zipLibrary(){if(window.JSZip)return window.JSZip;if(!zipPromise)zipPromise=new Promise((resolve,reject)=>{const s=node('script');s.src=new URL('../lib/jszip.min.js',import.meta.url).href;s.onload=()=>window.JSZip?resolve(window.JSZip):reject(new Error('Biblioteca ZIP no disponible.'));s.onerror=()=>reject(new Error('No se pudo cargar la biblioteca ZIP.'));document.head.append(s);}).catch(e=>{zipPromise=null;throw e;});return zipPromise;}
+export async function descargarRespaldo(op){
+  if(document.documentElement.dataset.mc325Role!=='admin')throw new Error('Se requiere una cuenta administrativa.');
+  const Zip=await zipLibrary(),zip=new Zip();
+  zip.file('operacion-editorial.json',JSON.stringify(op,null,2)+'\n');
+  const changes=Array.isArray(op.changes)?op.changes:[op];
+  changes.forEach((c,i)=>{if(c.action==='edit'&&typeof c.markdown==='string')zip.file('markdown/'+String(i+1).padStart(2,'0')+'-'+String(c.id||'borrador').replace(/[^A-Za-z0-9_-]/g,'_').slice(0,100)+'.md',c.markdown);});
+  zip.file('LEEME.txt','MC325 - Respaldo de cambios editoriales\n\nEste ZIP no publica ni modifica el repositorio. Contiene los cambios y, cuando corresponda, el Markdown editado. Conserva las versiones originales en el JSON. Si existe un conflicto, vuelve a abrir el material vigente, compara y recupera manualmente tus cambios antes de enviar. No extraigas este ZIP sobre el repositorio. No incluye imágenes ni archivos existentes no editados.\n');
+  const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'}),url=URL.createObjectURL(blob),a=node('a');a.href=url;a.download='MC325-respaldo-editorial-'+new Date().toISOString().replace(/[:.]/g,'-')+'.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
 async function admin(){await auth.authStateReady();const u=auth.currentUser;if(!u||await obtenerRol(u)!=='admin'||auth.currentUser?.uid!==u.uid)throw new Error('Se requiere una cuenta administrativa.');return u;}
 async function encolar(op){if(!okMode()||location.origin!==origin)throw new Error('Realiza la operación en Modo Docente desde la página oficial publicada.');const u=await admin();if(!okMode()||auth.currentUser?.uid!==u.uid)throw new Error('Modo Docente desactivado.');const payload=JSON.stringify(op);if(new TextEncoder().encode(payload).length>400000)throw new Error('Operación demasiado extensa.');const ref=await addDoc(collection(db,'gestion_github'),{payload,publico:true,creado:serverTimestamp()});let msg='Operación guardada en cola. Consulta Revisar aportes.';try{if(window.MC325SolicitarPublicacionGitHub)msg=await window.MC325SolicitarPublicacionGitHub();}catch(_){}return {id:ref.id,msg};}
 function node(tag,value){const n=document.createElement(tag);if(value!==undefined)n.textContent=value;return n;}
@@ -23,7 +39,7 @@ export async function gestionar(section,item,borrar=false,staging=null){
     // Las retiradas de aportes antiguos se registran en GitHub, junto al orden y las ediciones.
     // No se borra Firebase en el cliente: la marca de retirada impide su aparición en el catálogo.
     if(staging?.legacy&&borrar&&section==='articulos'){
-      if(JSON.stringify(c.rows)!==JSON.stringify(staging.base?.rows))throw new Error('El catálogo cambió. Descarta el lote y recarga.');
+      checkGroupRows(section,item.unidad,c.rows,staging.base);
       if(c.rows.some(x=>String(x.id)===String(item.id)))throw new Error('El artículo ya migró a GitHub. Recarga antes de retirarlo.');
       const d=await cargarGestion(item.publicacionId);
       if(!modal.isConnected||!okMode())return;
@@ -33,11 +49,12 @@ export async function gestionar(section,item,borrar=false,staging=null){
       save.onclick=()=>{if(!okMode())return;try{if(!confirm('¿Retirar «'+d.title+'» del catálogo público?'))return;staging.add({section,id:String(item.id),catalog:c.version,source:'firebase:'+Math.floor(d.version),action:'delete'});modal.remove();}catch(err){status.textContent=err.message;}};return;
     }
     const e=c.rows.find(x=>String(x.id)===String(item.id));if(!e)throw new Error('No existe en GitHub. No se modifican borradores ni copias exclusivas de Firebase mediante este editor.');if((staging?.previous?.title||e.titulo)!==item.titulo||e.ruta!==item.ruta)throw new Error('El catálogo cambió o hay un borrador local. Recarga antes de editar.');let source='',md='';if(typeof e.ruta==='string'&&e.ruta.endsWith('.md')){if(!/^(?:articulos\/unidad\d+|(?:ejercicios|examenes)\/articulos)\/[^/\\]+\.md$/.test(e.ruta))throw new Error('Ruta no admitida.');const b=await bytes(e.ruta);source=await hash(b);md=text(b);}if(!modal.isConnected||!okMode())return;
-    const base={section,id:String(e.id),catalog:c.version,source};
-    if(staging) {if(JSON.stringify(c.rows)!==JSON.stringify(staging.base?.rows))throw new Error('El catálogo cambió. Descarta el lote y recarga.');if(staging.previous&&staging.previous.source!==source)throw new Error('El archivo cambió. Descarta el lote y recarga.');}
+    const base={section,id:String(e.id),catalog:c.version,source,scope:{item:e}};
+    if(staging) {checkGroupRows(section,item.unidad,c.rows,staging.base);if(staging.previous&&staging.previous.source!==source)throw new Error('El archivo cambió. Conserva el borrador y recarga.');}
     if(!borrar&&!source)throw new Error('El editor automático de esta fase admite artículos y soluciones Markdown; los documentos binarios conservan su editor anterior.');
     status.textContent=(staging?'Este cambio será provisional hasta guardar y publicar el lote de la unidad. ':'')+(borrar?'Se retirará del catálogo y se impedirá su republicación. Los archivos compartidos, documentos binarios, fuentes originales e historial de Git se conservan.':'Modifica el título o el Markdown. Se conservan unidad, autor, enlaces y clasificación. Las figuras se compilan en GitHub (máximo 24, 20 000 caracteres por figura; Markdown hasta 60 000).');
     let title,body;if(!borrar){title=node('input');title.value=staging?.previous?.title||e.titulo;title.maxLength=250;body=node('textarea');body.rows=18;body.style.minHeight='300px';body.value=staging?.previous?.markdown??md;body.spellcheck=false;card.insertBefore(field('Título',title),cancel);card.insertBefore(field('Markdown / LaTeX / TikZ',body),cancel);const file=node('input');file.type='file';file.accept='.md,.txt';file.onchange=async()=>{try{const f=file.files[0];if(f){const t=await f.text();validarMarkdown(t);body.value=t;}}catch(err){status.textContent=err.message;}finally{file.value='';}};card.insertBefore(field('Reemplazar desde archivo (opcional)',file),cancel);}
+    const backup=button('Descargar ZIP de respaldo',true);card.insertBefore(backup,cancel);backup.onclick=async()=>{backup.disabled=true;try{await descargarRespaldo({...base,action:borrar?'delete':'edit',...(!borrar?{title:title.value,markdown:body.value}:{})});status.textContent='Respaldo ZIP descargado. No se ha publicado ningún cambio mediante la descarga.';}catch(err){status.textContent='No se pudo generar el ZIP: '+err.message;}finally{backup.disabled=false;}};
     const save=button(staging?(borrar?'Añadir retirada al lote':'Guardar en el lote'):(borrar?'Retirar de GitHub':'Guardar y publicar cambios'));card.insertBefore(save,cancel);save.onclick=async()=>{if(!okMode())return;let op={...base,action:borrar?'delete':'edit'};try{if(!borrar){op.title=title.value.trim();if(op.title.length<3||/[<>&\x00-\x1f]/.test(op.title))throw new Error('Título inválido.');op.markdown=validarMarkdown(body.value);if(!staging&&!confirm('¿Autorizas la difusión pública de esta edición en GitHub?'))return;}else if(!confirm('¿Retirar «'+e.titulo+'» del catálogo público?'))return;if(staging){staging.add(op);modal.remove();return;}save.disabled=cancel.disabled=true;status.textContent='Guardando operación autorizada…';const r=await encolar(op);status.textContent=r.msg+' ID de operación: '+r.id;save.remove();cancel.disabled=false;card.querySelectorAll('input,textarea').forEach(x=>x.disabled=true);}catch(err){status.textContent='No se pudo guardar: '+err.message;save.disabled=cancel.disabled=false;}};
   }catch(err){status.textContent=err.message;}
 }
@@ -45,18 +62,21 @@ export async function gestionar(section,item,borrar=false,staging=null){
 async function prepararOrden(section,group,ids,base){
   if(!okMode()||location.origin!==origin)throw new Error('Reordena desde la página oficial en Modo Docente.');
   const c=await catalog(section);
-  if(!base||JSON.stringify(c.rows)!==JSON.stringify(base.rows))throw new Error('El catálogo publicado cambió desde que abriste la página. Descarta el borrador, recarga y vuelve a ordenar.');
+  checkGroupRows(section,group,c.rows,base);
   const k=section==='examenes'?'tipo':'unidad',pref=section==='articulos'?'articulo:':'';
   const members=c.rows.filter(x=>x[k]===group).map(x=>pref+x.id);
-  let docs='';
+  let docs='',documents=[];
   if(section==='articulos'){
     const b=await bytes('data/documentos.json'),rows=JSON.parse(text(b));
-    if(JSON.stringify(rows)!==JSON.stringify(base.documents))throw new Error('Los documentos publicados cambiaron. Descarta el borrador y recarga.');
-    docs=await hash(b);members.push(...rows.filter(x=>x.ubicacion===group).map(x=>'documento:'+x.id));
+    documents=groupDocs(section,group,rows);
+    if(!Array.isArray(base.documents)||!equal(documents,groupDocs(section,group,base.documents)))throw new Error('Cambiaron los documentos de este grupo. Conserva el borrador y recarga.');
+    docs=await hash(b);members.push(...documents.map(x=>'documento:'+x.id));
   }
   const actuales=ids.map(String),conocidos=new Set(c.rows.map(x=>pref+x.id));
   if(!members.length||actuales.length>1000||new Set(actuales).size!==actuales.length||members.some(x=>!actuales.includes(x))||actuales.some(x=>!members.includes(x)&&(conocidos.has(x)||!new RegExp('^'+pref+'firebase-[A-Za-z0-9_-]{1,100}$').test(x))))throw new Error('El grupo contiene borradores locales o cambió en GitHub. Recarga o reconcilia antes de reordenar.');
-  return {section,action:'order',group,ids:actuales,catalog:c.version,docs};
+  const reg=await estado(),order=reg.orden?.[section]?.[group]??null;
+  if(!Object.prototype.hasOwnProperty.call(base,'order')||!equal(order,base.order))throw new Error('Cambió el orden de este grupo. Conserva el borrador y recarga.');
+  return {section,action:'order',group,ids:actuales,catalog:c.version,docs,scope:{rows:groupRows(section,group,c.rows),documents,order}};
 }
 export async function guardarOrden(section,group,ids,base){return encolar(await prepararOrden(section,group,ids,base));}
 export async function guardarLote(section,group,ids,base,changes){
@@ -64,8 +84,8 @@ export async function guardarLote(section,group,ids,base,changes){
   const pref=section==='articulos'?'articulo:':'';
   const removed=changes.filter(c=>c.action==='delete').map(c=>pref+c.id);
   const o=await prepararOrden(section,group,[...ids,...removed],base);
-  for(const c of changes)if(c.catalog!==o.catalog)throw new Error('El catálogo cambió. Descarta el lote y recarga.');
-  const operations=changes.map(({section,catalog,...c})=>c);
+  for(const c of changes){if(c.section!==section)throw new Error('Cambio fuera de la sección.');if(c.scope&&!equal(c.scope.item,o.scope.rows.find(x=>String(x.id)===String(c.id))))throw new Error('Cambió un elemento de este grupo. Conserva el borrador y recarga.');}
+  const operations=changes.map(({section,catalog,scope,...c})=>c);
   return encolar({...o,action:'batch',ids:[...ids],changes:operations});
 }
 export async function mount(host){
@@ -94,6 +114,7 @@ export async function mount(host){
       for(const d of snap.docs){
         const data=JSON.parse(d.data().payload),r=reg.operaciones[d.id],row=node('div');row.className='mc325-review-item';
         row.append(node('strong',({edit:'Edición',delete:'Retirada',order:'Ordenamiento',batch:'Lote editorial'}[data.action]||'Operación')+' · '+data.section),node('p',data.action==='batch'?`${data.group} · ${data.changes.filter(c=>c.action==='edit').length} ediciones · ${data.changes.filter(c=>c.action==='delete').length} retiradas · orden final`:data.title||data.id||data.group||''),node('p',r?(r.estado==='aplicada'?(location.origin===origin?'Cambio confirmado en el sitio publicado.':'Cambio presente en el catálogo local.'):'Operación rechazada: '+r.motivo):'Pendiente de confirmación en el sitio. Consulta sus etapas.'));
+        const backup=button('Descargar ZIP de respaldo',true);backup.onclick=async()=>{backup.disabled=true;try{await descargarRespaldo(data);}catch(e){notice.textContent='No se pudo generar el ZIP: '+e.message;}finally{backup.disabled=false;}};row.append(backup);
         if(terminal(r)&&location.origin===origin){confirmed.push(d);const del=button('Eliminar registro',true);del.onclick=()=>limpiar([d]);row.append(del);}
         else if(!r){const tracking=node('div');row.append(tracking);window.MC325Seguimiento?.aporte(tracking,{id:d.id,githubQueue:true});}
         out.append(row);
