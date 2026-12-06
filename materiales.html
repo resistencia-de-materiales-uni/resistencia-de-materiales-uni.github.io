@@ -203,6 +203,15 @@
             line-height: 1.7;
             color: #65717e;
         }
+        .latex-content .ejemplo-castigliano-figura {
+            margin: 1.5rem auto;
+        }
+        .latex-content .ejemplo-castigliano-figura .tikz-figure {
+            margin: 0 auto;
+        }
+        .latex-content .ejemplo-castigliano-figura .article-caption {
+            margin: 12px auto 0;
+        }
         .latex-content .tikz-figure {
             display: flex;
             flex-direction: column;
@@ -1872,10 +1881,11 @@ capitulos.forEach((c,i) => {
                 const claseReal = /\bdata-real\b/i.test(attrs) ? ' tikz-real' : '';
                 // Identificar los bloques pesados antes de limpiar el código,
                 // para que el hash coincida con el texto fuente del Markdown.
-                const pesado = !articulo.publicacionId && (precompiladoGit || window.MC325Tikz.esPesado(codigoTikz));
+                const svgLocal = !articulo.publicacionId && /(?:^|\s)data-precompilado\s*=\s*(["\u0027])true\1/i.test(attrs);
+                const pesado = !articulo.publicacionId && (precompiladoGit || svgLocal || window.MC325Tikz.esPesado(codigoTikz));
                 if(articulo.publicacionId){const indice=bloquesTikz.push({codigo:codigoTikz})-1;return '\n\n<div class="tikz-figure" data-tikz-block="'+indice+'"></div>\n\n';}
                 if (pesado) {
-                    const indice = bloquesTikz.push({pesado:true, codigo:codigoTikz}) - 1;
+                    const indice = bloquesTikz.push({pesado:true, svgLocal, codigo:codigoTikz}) - 1;
                     return '\n\n<div class="tikz-figure' + claseReal + '" data-tikz-block="' + indice + '"></div>\n\n';
                 }
                 const codigoLimpio = codigoTikz
@@ -2026,7 +2036,7 @@ capitulos.forEach((c,i) => {
                 if (!bloque || !bloque.codigo) return;
                 if(articulo.publicacionId){MC325Publicaciones.tikz(contenedorTikz,bloque.codigo);return;}
                 if (bloque.pesado) {
-                    window.MC325Tikz.mostrar(contenedorTikz, bloque.codigo, precompiladoGit ? "v2" : "v1");
+                    window.MC325Tikz.mostrar(contenedorTikz, bloque.codigo, precompiladoGit || bloque.svgLocal ? "v2" : "v1");
                     return; // Nunca recompilar un gráfico pesado con TikZJax.
                 }
                 const scriptTikz = document.createElement('script');
