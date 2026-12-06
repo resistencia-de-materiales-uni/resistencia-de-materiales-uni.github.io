@@ -354,7 +354,9 @@
         .replace(/\$\\val\$/g,'\\val')
         .replace(/\$([^$]+)\$/g,(_,formulaTikz)=>'$'+formulaTikz.replace(/(\d)\.(\d)/g,'$1\\mbox{.}$2').replace(/\//g,'\\mbox{/}')+'$')
         .trim();
-      const idx=bloquesTikz.push(nube||precompiladoGit?codigoTikz:codigoLimpio)-1;
+      // Los contornos SVG conservan los rótulos TikZ sin depender de fuentes web.
+      const usarSvgLocal=!nube && /(?:^|\s)data-precompilado\s*=\s*(["\u0027])true\1/i.test(attrs);
+      const idx=bloquesTikz.push({codigo:nube||precompiladoGit||usarSvgLocal?codigoTikz:codigoLimpio,usarSvgLocal})-1;
       return `\n\n<div class="tikz-figure${claseReal}" data-ex-tikz="${idx}"></div>\n\n`;
     });
     preparado=preparado.replace(/\$\$([\s\S]+?)\$\$/g,(_match,tex)=>{
@@ -389,16 +391,16 @@
       
       const idx=Number(el.dataset.exTikz);
       el.removeAttribute('data-ex-tikz');
-      const codigo=bloquesTikz[idx];
+      const {codigo,usarSvgLocal}=bloquesTikz[idx]||{};
       if(!codigo)return;
-      if(precompiladoGit){window.MC325Tikz.mostrar(el,codigo,"v2");return;}
+      if(precompiladoGit||usarSvgLocal){window.MC325Tikz.mostrar(el,codigo,"v2");return;}
       if(nube){MC325Publicaciones.tikz(el,codigo);return;}
       const scriptTikz=document.createElement('script');
       scriptTikz.type='text/tikz';
       scriptTikz.textContent=codigo;
       el.appendChild(scriptTikz);
     });
-    if(!nube && !precompiladoGit && bloquesTikz.length>0 && typeof window.onload==='function'){
+    if(!nube && !precompiladoGit && bloquesTikz.some(bloque=>!bloque.usarSvgLocal) && typeof window.onload==='function'){
       setTimeout(()=>{ window.onload(); },60);
     }
   }
