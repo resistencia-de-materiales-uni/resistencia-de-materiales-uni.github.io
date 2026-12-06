@@ -6,17 +6,41 @@ Un **elemento curvo** es una pieza estructural cuyo eje no es recto, sino que si
 
 Los acueductos antiguos se construían con **arcos de piedra superpuestos en varios niveles**. Cada arco recibe el peso de la estructura que tiene encima y lo transmite hacia las pilas que lo sostienen. La mampostería trabaja principalmente a compresión, por eso el arco fue durante siglos la forma más eficaz para salvar vanos con piedra.
 
+![Dos niveles de arcos de piedra](1795987813957-acueducto.png)
+
+Figura 1.1: Acueducto de mampostería con dos niveles de arcos apoyados sobre pilas.
+
 ### 1.2. Cubiertas de arcos de acero
 
 En edificaciones como un **polideportivo**, la cubierta se resuelve con una serie de **arcos de acero** colocados uno tras otro. Los arcos cubren todo el ancho del recinto sin apoyos intermedios, lo que deja libre el espacio interior.
+
+![Vista oblicua de la estructura de cubierta](1795987813957-cubierta_01.png)
+
+Figura 1.2a: Vista oblicua del montaje de la cubierta de un polideportivo, con arcos de acero dispuestos en serie.
+
+![Vista aérea de los arcos de acero](1795987813957-cubierta_02.png)
+
+Figura 1.2b: Vista aérea del entramado de cubierta, con elementos longitudinales que enlazan los arcos transversales.
+
+![Interior de la cancha bajo la cubierta curva](1795987813957-cubierta_03.png)
+
+Figura 1.2c: Interior del polideportivo con la cubierta terminada y la cancha libre de apoyos intermedios.
 
 ### 1.3. Puentes en arco
 
 En un **puente en arco**, el arco recibe las cargas del tablero y las lleva hasta los apoyos. Aquí el elemento curvo es el que permite cubrir la luz entre ambos extremos. Estos puentes se construyen por tramos, y durante el montaje el arco debe resistir su propio peso y el de los equipos.
 
+![Puente en arco en construcción](1795987813957-puente_arco.png)
+
+Figura 1.3: Puente en construcción con un arco que salva el valle y montantes verticales que lo conectan con el tablero.
+
 ### 1.4. Vigas curvas metálicas
 
 Las vigas de eje curvo también se fabrican en taller como piezas de acero de gran tamaño, curvadas según el radio que pide el diseño, para luego montarse en cubiertas, marcos y otras estructuras.
+
+![Vigas metálicas curvadas en taller](1795987813957-vigas_curvas.png)
+
+Figura 1.4: Vigas metálicas de eje curvo preparadas en taller para su montaje.
 
 ### 1.5. Tipos de arco
 
@@ -73,6 +97,10 @@ En un arco de piedra, las cargas se transmiten a lo largo del propio arco hasta 
 Los **ganchos de grúa** son elementos curvos de máquinas. Su tramo curvo soporta una carga concentrada P que no pasa por el centro de la sección, así que en esa sección aparecen una fuerza axial y un momento flector al mismo tiempo. Más adelante, en los problemas del capítulo, estudiaremos un gancho de izaje de fierro fundido con un tramo curvo de 150.
 
 
+
+![Tres configuraciones de ganchos de izaje](1795987813957-ganchos_grua.png)
+
+Figura 1.6: Ganchos de izaje de distintas configuraciones, con un tramo curvo que recibe la carga suspendida.
 
 ## 2. Elementos curvos
 
