@@ -71,7 +71,7 @@
     "titulo": "Tablas de Placas Circulares",
     "revision": "pcc-20261130-v1",
     "ruta": "articulos/unidad5/Tablas-de-Placas-Circulares.md",
-    "orden": 3,
+    "orden": 4,
     "modoLectura": "capitulos",
     "numeroCapitulos": 5,
     "ejercicioId": "278986eb-1684-43ec-9bdf-0ec5019f3dc0"
@@ -263,13 +263,14 @@
   },
   {
     "id": "firebase-KQ717j0lmGgtuoWpG8Fd",
-    "titulo": "Prueba de publicación automática 3",
+    "titulo": "Prueba de publicación automática",
     "ruta": "articulos/unidad5/firebase-KQ717j0lmGgtuoWpG8Fd.md",
     "autor": "JUMAR JOSUE CARBONEL SANTISTEBAN",
     "origen": "estudiante",
     "fecha": "2026-12-06T08:15:27.013Z",
     "unidad": "unidad5",
     "revision": "9cf0f4beb65e9740",
-    "orden": 4
+    "orden": 3,
+    "tikzEditorial": true
   }
 ]
