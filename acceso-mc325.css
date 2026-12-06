@@ -41,7 +41,7 @@ html[data-theme="dark"] .mc325-account-menu :is(button,a):hover{background:#4148
 /* El foro ya utiliza el menú lateral compartido también en móviles. */
 .foro-mobile-nav{display:none!important}
 /* Evitar ofrecer accesos de clase como navegación para visitantes no matriculados. */
-html[data-mc325-role="public"] .content-area a[href="apuntes.html"],html[data-mc325-role="public"] .content-area a[href="examenes.html"],html[data-mc325-role="public"] .content-area a[href="calendario.html"],html[data-mc325-role="public"] .content-area a[href="contacto.html"]{display:none!important}
+html[data-mc325-role="public"] .content-area a[href="examenes.html"],html[data-mc325-role="public"] .content-area a[href="calendario.html"],html[data-mc325-role="public"] .content-area a[href="contacto.html"]{display:none!important}
 /* Fallback visible aunque no cargue FontAwesome externamente */
 .mc325-menu-link span,.mc325-side-group summary{font-weight:600}
 @media(max-width:1050px){.mc325-toplinks.mc325-mobile-top-open{position:absolute;display:flex;flex-direction:column;align-items:stretch;top:70px;right:15px;z-index:200;width:245px;padding:10px;background:#6b211b;border:1px solid #a15a53;border-radius:0 0 10px 10px;box-shadow:0 12px 20px #1114}.mc325-toplinks.mc325-mobile-top-open a{padding:12px}}

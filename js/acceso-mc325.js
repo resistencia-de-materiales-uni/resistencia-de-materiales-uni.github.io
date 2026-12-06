@@ -6,8 +6,8 @@
   const QUEUE_KEY='mc325-integracion-demo-propuestas';
   const file=(location.pathname.split('/').pop()||'index.html');
   const baseURL=new URL('.',location.href);
-  const allowedReturn=new Set(['index.html','acerca.html','materiales.html','ejercicios.html','examenes.html','apuntes.html','recursos.html','calendario.html','contacto.html','foro.html','revision.html','publicar-cambios.html','publicar-contacto.html','publicar-ejercicios.html','publicar-examenes.html','publicar-recursos.html']);
-  const restricted=new Set(['examenes.html','apuntes.html','calendario.html','contacto.html']);
+  const allowedReturn=new Set(['index.html','acerca.html','materiales.html','ejercicios.html','examenes.html','recursos.html','calendario.html','contacto.html','foro.html','revision.html','publicar-cambios.html','publicar-contacto.html','publicar-ejercicios.html','publicar-examenes.html','publicar-recursos.html']);
+  const restricted=new Set(['examenes.html','calendario.html','contacto.html']);
   const adminOnly=new Set(['revision.html','publicar-cambios.html','publicar-contacto.html','publicar-ejercicios.html','publicar-examenes.html','publicar-recursos.html']);
   // La navegación pública se conserva incluso si Firebase no está disponible.
   let f=null, user=null, role='public', authError='';
@@ -176,7 +176,7 @@
   function mountMobileMenu(){const b=document.getElementById('mc325-mobile-nav-toggle');if(!b)return; b.addEventListener('click',()=>{
     const side=document.querySelector('.mc325-side');if(side){const open=side.classList.toggle('is-visible');b.setAttribute('aria-expanded',String(open));b.querySelector('i').className=open?'fa-solid fa-xmark':'fa-solid fa-bars';}else{const nav=document.querySelector('.mc325-toplinks');if(nav){const open=nav.classList.toggle('mc325-mobile-top-open');b.setAttribute('aria-expanded',String(open));}} });
   }
-  function mountSearch(){const input=document.getElementById('mc325-site-search');if(!input)return;const routes=[['artículo','materiales.html'],['teoría','materiales.html'],['fatiga','materiales.html?unidad=unidad3'],['placas','materiales.html?unidad=unidad5'],['curvas','materiales.html?unidad=unidad4'],['cilindros','materiales.html?unidad=unidad6'],['disco','materiales.html?unidad=unidad9'],['volante','materiales.html?unidad=unidad9'],['vigas','materiales.html?unidad=unidad7'],['ejercicio','ejercicios.html'],['recurso','recursos.html'],['libro','recursos.html'],['foro','foro.html'],['examen','examenes.html'],['apunte','apuntes.html'],['calendario','calendario.html']]; input.addEventListener('keydown',(e)=>{if(e.key!=='Enter')return;const s=input.value.trim().toLowerCase();if(!s)return;const match=routes.find(r=>s.includes(r[0]));if(match)location.href=match[1];else toast('Prueba buscando un tema como placas, fatiga, ejercicios o recursos.');});}
+  function mountSearch(){const input=document.getElementById('mc325-site-search');if(!input)return;const routes=[['artículo','materiales.html'],['teoría','materiales.html'],['fatiga','materiales.html?unidad=unidad3'],['placas','materiales.html?unidad=unidad5'],['curvas','materiales.html?unidad=unidad4'],['cilindros','materiales.html?unidad=unidad6'],['disco','materiales.html?unidad=unidad9'],['volante','materiales.html?unidad=unidad9'],['vigas','materiales.html?unidad=unidad7'],['ejercicio','ejercicios.html'],['recurso','recursos.html'],['libro','recursos.html'],['foro','foro.html'],['examen','examenes.html'],['calendario','calendario.html']]; input.addEventListener('keydown',(e)=>{if(e.key!=='Enter')return;const s=input.value.trim().toLowerCase();if(!s)return;const match=routes.find(r=>s.includes(r[0]));if(match)location.href=match[1];else toast('Prueba buscando un tema como placas, fatiga, ejercicios o recursos.');});}
   function fixMaterialUnit(){if(file!=='materiales.html')return; const target=new URLSearchParams(location.search).get('unidad');if(!/^unidad[0-9]+$/.test(target||''))return;
     // Esperar el renderizado original asíncrono de data/unidades.json.
     const attempt=()=>{const node=document.getElementById('grupo-'+target);if(!node)return false;const buttons=[...document.querySelectorAll('#botones-filtro-unidades button')];const pos=[...document.querySelectorAll('#grupos-unidades .file-group')].indexOf(node);
@@ -195,11 +195,6 @@
     const p=(what,title)=>`<button type="button" class="mc325-context-action" data-mc325-propose="${what}"><i class="fa-solid fa-plus"></i> ${title}</button>`;
     const a=(what,title)=>`<button type="button" class="mc325-context-action" data-mc325-native="${what}"><i class="fa-solid fa-plus"></i> ${title}</button>`;
     if(file==='recursos.html')appendButtons(isAdmin?[a('recursos','Añadir recurso')]:isStudent?[p('recursos','Sugerir recurso')]:[]);
-    if(file==='apuntes.html'){
-      // Sustituye el enlace de prueba; el formulario genérico de propuesta es la nueva acción por página.
-      document.querySelectorAll('button.btn-full-width.mc325-propose').forEach(b=>b.classList.add('mc325-file-hidden'));
-      appendButtons(member?[p('apuntes','Proponer apunte')]:[]);
-    }
     if(file==='calendario.html'&&isAdmin)appendButtons([a('calendario','Añadir evento')]);
     if(file==='contacto.html'&&isAdmin)appendButtons([a('contacto','Editar información')]);
     // Ayuda para moderación local, no reemplaza las exportaciones ya existentes.
@@ -220,7 +215,7 @@
     if(which==='calendario'){const p=document.getElementById('admin-panel');if(p&&p.style.display==='none'&&typeof window.toggleAdminPanel==='function')window.toggleAdminPanel();document.getElementById('event-title')?.focus();return;}
     if(which==='contacto'){const p=document.getElementById('contacto-admin-panel');if(p&&p.hidden)document.getElementById('contacto-toggle-admin')?.click();p?.scrollIntoView({block:'start',behavior:'smooth'});return;}
   }
-  const sectionNames={articulos:'Artículo del Curso',apuntes:'Apunte o cuaderno',recursos:'Recurso adicional',ejercicios:'Ejercicio resuelto',examenes:'Examen anterior'};
+  const sectionNames={articulos:'Artículo del Curso',apuntes:'Apunte o cuaderno (sección retirada)',recursos:'Recurso adicional',ejercicios:'Ejercicio resuelto',examenes:'Examen anterior'};
   let unitNames={"unidad1":"Unidad 1 · Esfuerzos","unidad8":"Unidad 2 · Falla en elementos mecánicos","unidad3":"Unidad 3 · Criterios de Fatiga","unidad4":"Unidad 4 · Elementos Curvos","unidad5":"Unidad 5 · Placas Planas","unidad6":"Unidad 6 · Cilindros de Pared Gruesa","unidad9":"Unidad 7 · Discos Rotativos","unidad7":"Unidad 8 · Vigas de Sección Variable"};
   // El catálogo publicado es la fuente de nombres y orden de las unidades.
   // Los IDs admitidos deben coincidir con las reglas de Firestore.
@@ -284,7 +279,7 @@
       throw new Error('No se pudo comprimir el enunciado a 300 KB. Recorta o reduce la imagen.');
     }finally{bitmap.close();}
   }
-  async function proposeForm(section,inlineHost=null){if(!member)return openAccess();if(!sectionNames[section])return;if(isAdmin&&['articulos','ejercicios','examenes'].includes(section)&&!window.MC325Publicaciones?.modoDocente())return;const uid=user?.uid;if(!uid)return;await cargarUnidadesAportes();if(!member||user?.uid!==uid||(isAdmin&&['articulos','ejercicios','examenes'].includes(section)&&!window.MC325Publicaciones?.modoDocente()))return;
+  async function proposeForm(section,inlineHost=null){if(!member)return openAccess();if(section==='apuntes'||!sectionNames[section])return;if(isAdmin&&['articulos','ejercicios','examenes'].includes(section)&&!window.MC325Publicaciones?.modoDocente())return;const uid=user?.uid;if(!uid)return;await cargarUnidadesAportes();if(!member||user?.uid!==uid||(isAdmin&&['articulos','ejercicios','examenes'].includes(section)&&!window.MC325Publicaciones?.modoDocente()))return;
     let adjuntos=null;try{if(publicable(section))adjuntos=await import(new URL('adjuntos-mc325.js?v=6f-adjuntos1',firebaseURL).href);}catch{toast('No se pudo cargar el gestor de adjuntos. Recarga la página.');return;}
     if(user?.uid!==uid||!member)return;
     const directo=isAdmin&&publicable(section)&&window.MC325Publicaciones?.modoDocente();if(inlineHost&&!directo)return;const modal=inlineHost||modalAportes((directo?'Subir ':'Proponer ')+sectionNames[section].toLowerCase()),body=inlineHost||modal.querySelector('[data-aportes-body]');
@@ -350,7 +345,7 @@
   }
   function init(){if(member)document.querySelector('.mc325-group-uni')?.setAttribute('open','');mountAccount();mountAuthPage();mountMobileMenu();mountSearch();mountNavHighlight();setupContextActions();fixMaterialUnit();setupReviewPage();mountSharedFooter();
     // El lateral dinámico se necesita en TODAS las páginas que usan la barra,
-    // incluso Apuntes, Recursos, Foro y Contacto. Los lectores siguen siendo los originales.
+    // incluso Recursos, Foro y Contacto. Los lectores siguen siendo los originales.
     ready=true;if(pendingAccess){pendingAccess=false;openAccess();}
     if(document.querySelector('.mc325-side-nav')){
       const hoja=document.createElement('link');hoja.rel='stylesheet';

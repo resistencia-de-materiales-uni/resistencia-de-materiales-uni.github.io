@@ -138,13 +138,23 @@ $$
 
 ### 5. Criterios de fatiga
 
-Para una intersección interior en el primer cuadrante, $r<r_{crit}$ corresponde a Langer y $r>r_{crit}$ al criterio de fatiga. En la intersección coinciden. Se adopta el menor entre $n_f$ y $n_y$.
+Para carga proporcional en el primer cuadrante, con $0\lt S_e\lt S_y\lt S_{ut}$, la pendiente de carga es $r=\sigma_a/\sigma_m$. La pendiente crítica $r_{\mathrm{crit}}$ se determina para cada criterio mediante la tercera combinación.
 
 $$
-n_y=\frac{S_y}{\sigma_a+\sigma_m}.
+n=\begin{cases}
+n_f, & r\gt r_{\mathrm{crit}},\\
+n_y, & r\lt r_{\mathrm{crit}},\\
+n_f=n_y, & r=r_{\mathrm{crit}}.
+\end{cases}
 $$
 
-**Goodman:**
+**Factor de seguridad contra la fluencia (Langer), común a los tres criterios:**
+
+$$
+n_y=\frac{1}{\dfrac{\sigma_a}{S_y}+\dfrac{\sigma_m}{S_y}}=\frac{S_y}{\sigma_a+\sigma_m}.
+$$
+
+**Goodman:** Factor de seguridad contra fatiga aplicable cuando $r\gt r_{\mathrm{crit}}$. Si $r\lt r_{\mathrm{crit}}$, se utiliza $n_y$ de Langer.
 
 $$
 \frac{S_a}{S_e}+\frac{S_m}{S_{ut}}=1,\qquad
@@ -165,7 +175,7 @@ S_m=\frac{(S_y-S_e)S_{ut}}{S_{ut}-S_e},\qquad
 S_a=S_y-S_m,\qquad r_{\mathrm{crit}}=\frac{S_a}{S_m}.
 $$
 
-**Gerber:**
+**Gerber:** Factor de seguridad contra fatiga aplicable cuando $r\gt r_{\mathrm{crit}}$. Si $r\lt r_{\mathrm{crit}}$, se utiliza $n_y$ de Langer.
 
 $$
 \frac{S_a}{S_e}+\left(\frac{S_m}{S_{ut}}\right)^2=1,
@@ -190,7 +200,7 @@ S_m=\frac{S_{ut}^2}{2S_e}
 \qquad S_a=S_y-S_m,\qquad r_{\mathrm{crit}}=\frac{S_a}{S_m}.
 $$
 
-**ASME (ASME-elíptica):**
+**ASME (ASME-elíptica):** Factor de seguridad contra fatiga aplicable cuando $r\gt r_{\mathrm{crit}}$. Si $r\lt r_{\mathrm{crit}}$, se utiliza $n_y$ de Langer.
 
 $$
 \left(\frac{S_a}{S_e}\right)^2+\left(\frac{S_m}{S_y}\right)^2=1,
@@ -217,6 +227,7 @@ $$
 $$
 \frac{S_a}{S_y}+\frac{S_m}{S_y}=1 \quad\Longrightarrow\quad S_a=\frac{rS_y}{1+r},\qquad S_m=\frac{S_y}{1+r}.
 $$
+
 
 ### 6. Torsión y combinación de modos
 
