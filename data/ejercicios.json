@@ -184,6 +184,20 @@
     "seccion": "propuestos"
   },
   {
+    "id": "c1d0f6b8-6706-4b08-98da-c5dc5a912669",
+    "origen": "estudiante",
+    "unidad": "unidad4",
+    "titulo": "Ejercicio N.º 3: Desplazamientos y giro de una barra semicircular",
+    "descripcion": "Cálculo de desplazamientos y giro en el extremo libre por el teorema de Castigliano",
+    "autor": "Docente",
+    "formato": "web",
+    "fecha": null,
+    "ruta": "ejercicios/articulos/c1d0f6b8-6706-4b08-98da-c5dc5a912669.md",
+    "enunciadoRuta": null,
+    "orden": 7,
+    "seccion": "propuestos"
+  },
+  {
     "id": "1dc81492-884c-4c7e-8d65-68b2825da3c3",
     "origen": "estudiante",
     "unidad": "unidad5",
