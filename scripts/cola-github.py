@@ -19,6 +19,8 @@ def ids_publicados(root):
 
 def candidatos(root):
     existentes = ids_publicados(root)
+    retiros=root/"data/retiros-github.json"
+    if retiros.exists(): existentes.update(pub.load_json(retiros))
     q = {'from':[{'collectionId':'publicaciones'}],
          'where':{'fieldFilter':{'field':{'fieldPath':'githubQueue'},'op':'EQUAL','value':{'booleanValue':True}}},
          'select':{'fields':[{'fieldPath':'githubQueue'}]},

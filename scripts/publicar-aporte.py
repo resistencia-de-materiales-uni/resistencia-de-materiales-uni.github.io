@@ -130,6 +130,8 @@ def apply(root, item):
     require(not re.search(r'<\s*/?\s*script\b',pat.sub('',md),re.I), 'Se detectó un script distinto de TikZ.')
     # Los identificadores coinciden con los que usa el catálogo Firebase hoy.
     entry_id='firebase-'+ident
+    retiros=safe_path(root,'data/retiros-github.json')
+    require(not retiros.exists() or entry_id not in load_json(retiros),'Este aporte fue retirado; no se puede republicar.')
     route=f'articulos/{unit}/{entry_id}.md' if section=='articulos' else f'{section}/articulos/{entry_id}.md'
     catalog=safe_path(root,f'data/{section}.json')
     out=safe_path(root,route)

@@ -187,6 +187,14 @@ service cloud.firestore {
           && listaOrden(request.resource.data.grupos,'pc') && listaOrden(request.resource.data.grupos,'parcial')
           && listaOrden(request.resource.data.grupos,'final') && listaOrden(request.resource.data.grupos,'sustitutorio')));
     }
+    // Operaciones autorizadas e inmutables: solo el administrador puede encolarlas.
+    match /gestion_github/{id} {
+      allow get, list: if admin();
+      allow create: if admin() && id.matches('[A-Za-z0-9_-]{1,100}')
+        && request.resource.data.keys().hasOnly(['payload','publico','creado'])
+        && texto(request.resource.data.payload, 2, 400000)
+        && request.resource.data.publico == true && request.resource.data.creado == request.time;
+    }
     match /{document=**} {
       allow read, write: if false;
     }

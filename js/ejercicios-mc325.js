@@ -61,7 +61,7 @@
     }
     document.querySelector('.content-area').scrollTo?.({top:0,behavior:vista==='lector'?'instant':'smooth'});
   }
-  function actualizar() { const base=D.combinar(estado.publicados); estado.ejercicios=[...base,...estado.nube.filter(n=>!base.some(a=>String(a.id)===String(n.id)))]; renderizar(); }
+  function actualizar() { const base=D.combinar(estado.publicados).filter(MC325Publicaciones.vigente); estado.ejercicios=[...base,...estado.nube.filter(n=>!base.some(a=>String(a.id)===String(n.id)))]; renderizar(); }
   function crearCard(e, indiceUnidad, totalUnidad, bloqueadoPorBusqueda=false) {
     const esWeb=e.formato==='web';
     const icono=esWeb?'fa-book-open':'fa-file-pdf';
@@ -246,7 +246,7 @@
   }
   async function editar(id) {
     if (!estado.admin||!MC325Publicaciones.modoDocente()) return;
-    const e=estado.ejercicios.find(x=>String(x.id)===String(id));if(!e)return;if(e.publicacionId)return MC325Publicaciones.gestionar(e);
+    const e=estado.ejercicios.find(x=>String(x.id)===String(id));if(!e)return;if(e.publicacionId)return MC325Publicaciones.gestionar(e);if(e.formato==='web')return MC325Publicaciones.gestionarGit('ejercicios',e);
     abrirEditor(e.origen);
     estado.editandoId=e.id;
     $('ex-editor-titulo').textContent=`Editar ejercicio: ${e.titulo}`;
@@ -335,7 +335,7 @@
   function borrar(id) {
     if (!estado.admin||!MC325Publicaciones.modoDocente()) return;
     const e=estado.ejercicios.find(x=>String(x.id)===String(id));
-    if(e?.publicacionId)return MC325Publicaciones.gestionar(e,true);
+    if(e?.publicacionId)return MC325Publicaciones.gestionar(e,true);if(e)return MC325Publicaciones.gestionarGit('ejercicios',e,true);
     if(!e || !confirm(`¿Retirar el ejercicio «${e.titulo}»? Se preparará su eliminación al exportar a GitHub.`))return;
     D.eliminarCambio(id,estado.publicados); actualizar();setEstado('El ejercicio se ha retirado del borrador local. Para retirar su versión pública, exporta los cambios.');
   }
@@ -522,7 +522,7 @@
           out.prepend(seccion);
         }
         return crearIndice();
-      },!!e.publicacionId,!e.publicacionId && /^firebase-[A-Za-z0-9_-]{1,100}$/.test(String(e.id)));
+      },!!e.publicacionId,!e.publicacionId && (e.tikzEditorial===true || /^firebase-[A-Za-z0-9_-]{1,100}$/.test(String(e.id))));
     } catch(err) {
       if (version===estado.lecturaVersion) out.textContent='No se pudo abrir el ejercicio: '+err.message;
     }

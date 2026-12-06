@@ -61,7 +61,20 @@
       const j=await get('/actions/runs/'+id+'/jobs?per_page=30');if(!Array.isArray(j.jobs))throw new Error('Respuesta de trabajos no reconocida.');
       const nodes=[el('p','Ejecución asociada al aporte · '+fecha(artifact.created_at)),jobList(j.jobs),link('Ver ejecución y errores / reintentar en GitHub',runURL(id))];
       const deployment=j.jobs.find(x=>x.name==='solicitar_despliegue');
-      if(deployment?.conclusion==='success')nodes.push(el('p','Despliegue solicitado. La publicación solo se confirma cuando el catálogo servido por la web incorpora este aporte.','mc325-track-muted'));
+      // Confirmar la entrega efectiva en el sitio (no confundir dispatch con despliegue).
+      if(deployment?.conclusion==='success')try{
+        const [rr,cc]=await Promise.all([fetch('data/gestion-github.json',{cache:'no-store'}),fetch('data/retiros-github.json',{cache:'no-store'})]);
+        if(!rr.ok||!cc.ok)throw new Error('Catálogo no disponible');
+        const [reg,ret]=await Promise.all([rr.json(),cc.json()]);
+        let confirmado=reg.operaciones?.[item.id]?.estado==='aplicada'||Object.prototype.hasOwnProperty.call(ret,'firebase-'+item.id);
+        if(!confirmado&&['articulos','ejercicios','examenes'].includes(item.section)){
+          const c=await fetch('data/'+item.section+'.json',{cache:'no-store'});if(c.ok){const records=await c.json();confirmado=Array.isArray(records)&&records.some(x=>String(x.id)==='firebase-'+item.id);}
+        }
+        if(confirmado&&location.hostname==='resistencia-de-materiales-uni.github.io')nodes.push(el('p','Despliegue efectivo y confirmación en el sitio: correctos.','mc325-track-ok'));
+        else if(reg.operaciones?.[item.id]?.estado==='rechazada')nodes.push(el('p','Operación rechazada: '+reg.operaciones[item.id].motivo,'mc325-track-error'));
+        else nodes.push(el('p','Confirmación del despliegue: aún no disponible en el catálogo consultado.','mc325-track-muted'));
+      }catch(_){nodes.push(el('p','No se pudo verificar el catálogo servido.','mc325-track-muted'));}
+      if(deployment?.conclusion==='success')nodes.push(el('p','Solicitud de despliegue aceptada; el catálogo servido es la confirmación final.','mc325-track-muted'));
       else if(j.jobs.some(x=>['failure','timed_out','cancelled'].includes(x.conclusion)))nodes.push(el('p','Se detectó un trabajo fallido o cancelado. Revisa sus registros. La cola se conserva; una ejecución posterior puede reintentar el aporte.','mc325-track-error'));
       out.replaceChildren(...nodes);
     }catch(e){out.replaceChildren(el('p','No se pudieron verificar las etapas: '+failure(e),'mc325-track-muted'));}finally{button.disabled=false;}});

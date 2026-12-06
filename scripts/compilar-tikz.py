@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Compila figuras TikZ pesadas de Desarrollo del Curso sin alterar Markdown."""
-import argparse, hashlib, os, re, shutil, subprocess, tempfile
+import argparse, hashlib, os, re, shutil, subprocess, tempfile, json
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -45,9 +45,12 @@ def main():
     if not (raiz/'articulos').is_dir(): parser.error('No se encontró articulos/ en --root')
     salida=raiz/CARPETA; salida.mkdir(parents=True,exist_ok=True)
     esperados=set(); errores=[]
+    editoriales={e.get("ruta") for e in json.loads((raiz/"data/articulos.json").read_text(encoding="utf-8-sig")) if e.get("tikzEditorial") is True}
+    registro=raiz/"data/gestion-github.json"
+    if registro.exists(): editoriales.update(json.loads(registro.read_text(encoding="utf-8-sig")).get("rutas",{}))
     for archivo in sorted((raiz/'articulos').rglob('*.md')):
         # Aportes exportados: solo compilación aislada; SVG persistentes en v2.
-        if re.fullmatch(r'firebase-[A-Za-z0-9_-]{1,100}\.md', archivo.name): continue
+        if archivo.relative_to(raiz).as_posix() in editoriales or re.fullmatch(r'firebase-[A-Za-z0-9_-]{1,100}\.md', archivo.name): continue
         for n,bloque in enumerate(PATRON.finditer(archivo.read_text(encoding='utf-8')),1):
             codigo=normalizar(bloque.group(1)); tamano=len(codigo.encode('utf-8'))
             if tamano<=LIMITE: continue

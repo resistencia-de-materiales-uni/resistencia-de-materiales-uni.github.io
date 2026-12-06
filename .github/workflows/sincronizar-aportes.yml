@@ -36,6 +36,7 @@ jobs:
     outputs:
       hay: ${{ steps.preparar.outputs.hay }}
       aporte_id: ${{ steps.preparar.outputs.aporte_id }}
+      editorial: ${{ steps.preparar.outputs.editorial }}
     steps:
       - name: Obtener codigo confiable de main
         uses: actions/checkout@v6
@@ -82,12 +83,18 @@ jobs:
           elif [[ "$MODO" == publicar_main ]]; then
             python3 scripts/publicar-aporte.py leer --id "$ID" --salida "$DEST"
           else
-            python3 scripts/cola-github.py --root . --salida "$DEST"
+            python3 scripts/editorial-github.py elegir --root . --entrada "$DEST"
+            if [[ ! -f "$DEST" ]]; then python3 scripts/cola-github.py --root . --salida "$DEST"; fi
           fi
           if [[ -f "$DEST" ]]; then
-            python3 scripts/publicar-aporte.py aplicar --root . --entrada "$DEST"
-            # El ID ya fue validado por publicar-aporte.py aplicar.
-            APORTE_ID=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["id"])' "$DEST")
+            if python3 -c 'import json,sys; sys.exit(0 if "opid" in json.load(open(sys.argv[1])) else 1)' "$DEST"; then
+              echo 'editorial=true' >> "$GITHUB_OUTPUT"
+              APORTE_ID=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["opid"])' "$DEST")
+            else
+              python3 scripts/publicar-aporte.py aplicar --root . --entrada "$DEST"
+              echo 'editorial=false' >> "$GITHUB_OUTPUT"
+              APORTE_ID=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["id"])' "$DEST")
+            fi
             [[ "$APORTE_ID" =~ ^[A-Za-z0-9_-]{1,100}$ ]]
             printf 'aporte_id=%s\n' "$APORTE_ID" >> "$GITHUB_OUTPUT"
             echo 'hay=true' >> "$GITHUB_OUTPUT"
@@ -123,7 +130,11 @@ jobs:
       - name: Preparar imagen de compilacion sin contenido estudiantil
         run: docker build -t mc325-tikz-piloto:local - < scripts/tikz-piloto.Dockerfile
       - name: Compilar y validar sin red ni credenciales
-        run: python3 scripts/integrar-aporte.py compilar --root . --entrada "$RUNNER_TEMP/mc325-transferencia/mc325-aporte.json" --salida "$RUNNER_TEMP/mc325-svg-integrados"
+        env:
+          EDITORIAL: ${{ needs.preparar.outputs.editorial }}
+        run: |
+          if [[ "$EDITORIAL" == true ]]; then SCRIPT=editorial-github.py; else SCRIPT=integrar-aporte.py; fi
+          python3 "scripts/$SCRIPT" compilar --root . --entrada "$RUNNER_TEMP/mc325-transferencia/mc325-aporte.json" --salida "$RUNNER_TEMP/mc325-svg-integrados"
       - name: Adjuntar SVG validados
         uses: actions/upload-artifact@v6
         with:
@@ -152,13 +163,17 @@ jobs:
           name: mc325-svg-integrados
           path: ${{ runner.temp }}/mc325-svg-integrados
       - name: Verificar coincidencia e integrar archivos
-        run: python3 scripts/integrar-aporte.py integrar --root . --entrada "$RUNNER_TEMP/mc325-transferencia/mc325-aporte.json" --salida "$RUNNER_TEMP/mc325-svg-integrados"
+        env:
+          EDITORIAL: ${{ needs.preparar.outputs.editorial }}
+        run: |
+          if [[ "$EDITORIAL" == true ]]; then SCRIPT=editorial-github.py; else SCRIPT=integrar-aporte.py; fi
+          python3 "scripts/$SCRIPT" integrar --root . --entrada "$RUNNER_TEMP/mc325-transferencia/mc325-aporte.json" --salida "$RUNNER_TEMP/mc325-svg-integrados"
       - name: Guardar en main mediante push normal
         run: |
           set -euo pipefail
           MAIN=$(git ls-remote origin refs/heads/main | cut -f1)
           test "$MAIN" = "$GITHUB_SHA" || { echo '::error::main cambio durante la compilacion. Reintenta desde main.'; exit 1; }
-          git add -- data/articulos.json data/ejercicios.json data/examenes.json articulos ejercicios examenes
+          git add -- data/articulos.json data/ejercicios.json data/examenes.json data/documentos.json data/gestion-github.json data/retiros-github.json articulos ejercicios examenes
           if [[ -d assets/tikz-precompilado/v2 ]]; then git add -- assets/tikz-precompilado/v2; fi
           if git diff --cached --quiet; then echo 'El material ya esta guardado. Sin duplicados.'; exit 0; fi
           git config user.name 'github-actions[bot]'
