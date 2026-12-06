@@ -117,6 +117,19 @@
     "orden": 1
   },
   {
+    "id": "29ef8049-7a58-48aa-b5ea-197541136c27",
+    "origen": "estudiante",
+    "unidad": "unidad4",
+    "titulo": "Ejercicio N°2",
+    "descripcion": "Desplazamientos y giro de un arco circular",
+    "autor": "Docente",
+    "formato": "web",
+    "fecha": null,
+    "ruta": "ejercicios/articulos/29ef8049-7a58-48aa-b5ea-197541136c27.md",
+    "enunciadoRuta": null,
+    "orden": 2
+  },
+  {
     "id": "3da43c18-ba3e-47a0-aeb9-f45692ae3820",
     "origen": "estudiante",
     "unidad": "unidad4",
