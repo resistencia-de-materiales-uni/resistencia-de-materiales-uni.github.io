@@ -914,7 +914,8 @@ M=\frac{PR}{2}\bigl(1-|\cos\theta|\bigr).
 $$
 
 <script type="text/tikz">
-\begin{tikzpicture}[>=stealth,font=\itshape\normalsize,scale=0.75]
+\begin{tikzpicture}[>=stealth,font=\itshape\normalsize,scale=1]
+\path[use as bounding box] (-5.15,-0.75) rectangle (5.15,5.3);
 \foreach \x in {0,1,...,180} {\draw[red!15,line width=2pt,line cap=butt] (\x:4) -- (\x:{4+(-0.9*abs(cos(\x)))});}
 \foreach \x in {0,5,...,180} {\draw[red!60!black,very thin] (\x:4) -- (\x:{4+(-0.9*abs(cos(\x)))});}
 \draw[red!60!black,thin] plot[domain=180:0,samples=61] (\x:{4+(-0.9*abs(cos(\x)))});
@@ -924,16 +925,17 @@ $$
 \draw[thin,fill=white] (4,0)--(3.78,-.4)--(4.22,-.4)--cycle;
 \foreach \x in {3.88,4.12}{\draw[thin] (\x,-.48) circle (.08);}
 \draw[thin] (3.65,-.56)--(4.35,-.56);
-\node[font=\itshape\small] at (-4.5,0.3) {$-\frac{P}{2}$};
-\node[font=\itshape\small] at (4.5,0.3) {$-\frac{P}{2}$};
-\node[font=\itshape\small] at (0,3.8) {$N=0$};
+\node[font=\itshape\normalsize] at (-4.5,0.3) {$-\frac{P}{2}$};
+\node[font=\itshape\normalsize] at (4.5,0.3) {$-\frac{P}{2}$};
+\node[font=\itshape\normalsize] at (0,3.8) {$N=0$};
 \end{tikzpicture}
 </script>
 
 Figura 8a: Diagrama de fuerza normal. La compresión máxima es $N=-P/2$ en ambos apoyos y el máximo algebraico es $N=0$ en la cúspide.
 
 <script type="text/tikz">
-\begin{tikzpicture}[>=stealth,font=\itshape\normalsize,scale=0.75]
+\begin{tikzpicture}[>=stealth,font=\itshape\normalsize,scale=1]
+\path[use as bounding box] (-5.15,-0.75) rectangle (5.15,5.3);
 \foreach \x in {0,1,...,90} {\draw[blue!15,line width=2pt,line cap=butt] (\x:4) -- (\x:{4+(0.9*sin(\x))});}
 \foreach \x in {0,5,...,90} {\draw[blue!60!black,very thin] (\x:4) -- (\x:{4+(0.9*sin(\x))});}
 \draw[blue!60!black,thin] plot[domain=90:0,samples=61] (\x:{4+(0.9*sin(\x))});
@@ -946,17 +948,18 @@ Figura 8a: Diagrama de fuerza normal. La compresión máxima es $N=-P/2$ en ambo
 \draw[thin,fill=white] (4,0)--(3.78,-.4)--(4.22,-.4)--cycle;
 \foreach \x in {3.88,4.12}{\draw[thin] (\x,-.48) circle (.08);}
 \draw[thin] (3.65,-.56)--(4.35,-.56);
-\node[font=\itshape\small] at (-0.65,2.8) {$-\frac{P}{2}$};
-\node[font=\itshape\small] at (0.7,4.65) {$+\frac{P}{2}$};
-\node[font=\itshape\small] at (-4.4,0.3) {$0$};
-\node[font=\itshape\small] at (4.4,0.3) {$0$};
+\node[font=\itshape\normalsize] at (-0.65,2.8) {$-\frac{P}{2}$};
+\node[font=\itshape\normalsize] at (0.7,4.65) {$+\frac{P}{2}$};
+\node[font=\itshape\normalsize] at (-4.4,0.3) {$0$};
+\node[font=\itshape\normalsize] at (4.4,0.3) {$0$};
 \end{tikzpicture}
 </script>
 
 Figura 8b: Diagrama de fuerza cortante. El cortante es nulo en ambos apoyos y sus límites en la cúspide son $+P/2$ por el lado de $C$ y $-P/2$ por el lado de $A$, con un salto de $-P$ al recorrer el arco de $C$ a $A$.
 
 <script type="text/tikz">
-\begin{tikzpicture}[>=stealth,font=\itshape\normalsize,scale=0.75]
+\begin{tikzpicture}[>=stealth,font=\itshape\normalsize,scale=1]
+\path[use as bounding box] (-5.15,-0.75) rectangle (5.15,5.3);
 \foreach \x in {0,1,...,180} {\draw[green!20,line width=2pt,line cap=butt] (\x:4) -- (\x:{4+(-1.2*(1-abs(cos(\x))))});}
 \foreach \x in {0,5,...,180} {\draw[green!50!black,very thin] (\x:4) -- (\x:{4+(-1.2*(1-abs(cos(\x))))});}
 \draw[green!50!black,thin] plot[domain=180:0,samples=61] (\x:{4+(-1.2*(1-abs(cos(\x))))});
@@ -966,9 +969,9 @@ Figura 8b: Diagrama de fuerza cortante. El cortante es nulo en ambos apoyos y su
 \draw[thin,fill=white] (4,0)--(3.78,-.4)--(4.22,-.4)--cycle;
 \foreach \x in {3.88,4.12}{\draw[thin] (\x,-.48) circle (.08);}
 \draw[thin] (3.65,-.56)--(4.35,-.56);
-\node[font=\itshape\small] at (0,2.15) {$+\frac{PR}{2}$};
-\node[font=\itshape\small] at (-4.4,0.3) {$0$};
-\node[font=\itshape\small] at (4.4,0.3) {$0$};
+\node[font=\itshape\normalsize] at (0,2.15) {$+\frac{PR}{2}$};
+\node[font=\itshape\normalsize] at (-4.4,0.3) {$0$};
+\node[font=\itshape\normalsize] at (4.4,0.3) {$0$};
 \end{tikzpicture}
 </script>
 
