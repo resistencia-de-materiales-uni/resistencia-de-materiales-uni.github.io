@@ -201,3 +201,15 @@ html[data-theme="dark"] .ex-markdown .ex-tabla-caso {
   .ex-markdown .ex-tabla-caso {padding:16px 11px;}
   .ex-markdown .ex-tabla-caso .pcr-panel-body {font-size:.85rem;}
 }
+
+.ex-markdown .ex-figura-elementos-curvos {
+  margin: 1.5rem auto;
+  max-width: 100%;
+}
+.ex-markdown .ex-figura-elementos-curvos .tikz-figure {
+  margin: 0 auto;
+}
+.ex-markdown .ex-figura-elementos-curvos > .article-caption {
+  margin: 12px 0 0;
+  text-align: center;
+}
