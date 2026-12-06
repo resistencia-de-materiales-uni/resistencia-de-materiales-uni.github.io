@@ -1,6 +1,6 @@
 /* MC325: catálogo Firestore adicional, separado de los borradores Git. */
 (function(){
-  const url=new URL('publicaciones-firebase.js?v=20261203-docente1',document.currentScript.src).href;
+  const url=new URL('publicaciones-firebase.js?v=20261206-6d2',document.currentScript.src).href;
   const api=()=>import(url);
   function informar(error){console.warn('MC325 publicaciones:',error);let el=document.getElementById('mc325-publicaciones-aviso');if(!el){el=document.createElement('p');el.id='mc325-publicaciones-aviso';el.setAttribute('role','status');el.style.cssText='padding:10px;border:1px solid currentColor;border-radius:6px;margin:8px 0;';document.querySelector('.page-header')?.after(el);}el.textContent='No se pudo sincronizar los aportes publicados. El material de GitHub sigue disponible. Recarga para reintentar.';}
   const unidades=['unidad1','unidad8','unidad3','unidad4','unidad5','unidad6','unidad9','unidad7'];

@@ -44,7 +44,11 @@ def compilar(root, entrada, salida, imagen):
             if destino.exists():
                 tikz.validar_svg(destino.read_bytes())
             else:
-                destino.write_bytes(tikz.compilar(codigo, imagen))
+                existente = pub.safe_path(root, CARPETA+'/'+nombre)
+                if existente.is_file():
+                    destino.write_bytes(tikz.validar_svg(existente.read_bytes()))
+                else:
+                    destino.write_bytes(tikz.compilar(codigo, imagen))
         except Exception:
             raise ValueError(f'Figura {i}/{len(hashes)}: error de compilación o validación. No se guardará el aporte.') from None
         print(f'Figura {i}/{len(hashes)}: OK', flush=True)

@@ -87,7 +87,8 @@ service cloud.firestore {
     // Aportes privados: el autor envía, el equipo docente revisa.
     function aporteValido(d) {
       return d.keys().hasAll(['title','section','unit','description','attachmentName','attachmentText','authorId','authorName','status','created','updated','reviewNote','reviewerId'])
-        && d.keys().hasOnly(['title','section','unit','description','attachmentName','attachmentText','authorId','authorName','status','created','updated','reviewNote','reviewerId','examType','examPc','examCycle'])
+        && d.keys().hasOnly(['title','section','unit','description','attachmentName','attachmentText','authorId','authorName','status','created','updated','reviewNote','reviewerId','examType','examPc','examCycle','githubQueue'])
+        && (!('githubQueue' in d) || (d.githubQueue == true && d.status == 'Aprobado' && publicable(d.section)))
         && texto(d.title,3,100) && d.section in ['articulos','ejercicios','examenes','apuntes','recursos']
         && d.unit in ['unidad1','unidad8','unidad3','unidad4','unidad5','unidad6','unidad9','unidad7']
         && texto(d.description,0,20000) && (d.description.size() > 0 || d.attachmentText.size() > 0) && texto(d.attachmentName,0,120) && texto(d.attachmentText,0,60000)
@@ -102,10 +103,11 @@ service cloud.firestore {
       allow list: if request.query.limit <= 100 && (admin() || (miembro() && resource.data.authorId == request.auth.uid));
       allow create: if miembro() && aporteValido(request.resource.data)
         && request.resource.data.authorId == request.auth.uid
+        && !('githubQueue' in request.resource.data)
         && request.resource.data.status == 'Pendiente' && request.resource.data.reviewNote == '' && request.resource.data.reviewerId == ''
         && request.resource.data.created == request.time && request.resource.data.updated == request.time;
-      allow update: if admin() && aporteValido(request.resource.data)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewNote','reviewerId','updated','examType','examPc','examCycle'])
+      allow update: if admin() && !resource.data.get('githubQueue',false) && aporteValido(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewNote','reviewerId','updated','examType','examPc','examCycle','githubQueue'])
         && request.resource.data.reviewerId == request.auth.uid && request.resource.data.updated == request.time
         && revisionPublicacion(id,request.resource.data);
       allow delete: if admin();
@@ -122,7 +124,9 @@ service cloud.firestore {
     function rutaContenido(id) { return /databases/$(database)/documents/publicaciones/$(id)/contenido/texto; }
     function metaCoincide(p,a) {
       return p.keys().hasAll(['section','unit','title','authorName','examType','examPc','examCycle','published'])
-        && p.keys().hasOnly(['section','unit','title','authorName','examType','examPc','examCycle','published'])
+        && p.keys().hasOnly(['section','unit','title','authorName','examType','examPc','examCycle','published','githubQueue'])
+        && (!('githubQueue' in p) || p.githubQueue == true)
+        && p.get('githubQueue',false) == a.get('githubQueue',false)
         && publicable(a.section) && a.status == 'Aprobado'
         && p.section == a.section && p.unit == a.unit && p.title == a.title && p.authorName == a.authorName
         && p.published == request.time
@@ -142,7 +146,8 @@ service cloud.firestore {
     function accesoPublicacion(s) { return s in ['articulos','ejercicios'] || (s == 'examenes' && miembro()); }
     function metaValida(p) {
       return p.keys().hasAll(['section','unit','title','authorName','examType','examPc','examCycle','published'])
-        && p.keys().hasOnly(['section','unit','title','authorName','examType','examPc','examCycle','published'])
+        && p.keys().hasOnly(['section','unit','title','authorName','examType','examPc','examCycle','published','githubQueue'])
+        && (!('githubQueue' in p) || p.githubQueue == true)
         && publicable(p.section) && p.unit in ['unidad1','unidad8','unidad3','unidad4','unidad5','unidad6','unidad9','unidad7']
         && texto(p.title,3,100) && texto(p.authorName,1,100) && p.published == request.time
         && ((p.section == 'examenes' && examenValido(p)) || (p.section != 'examenes' && p.examType == '' && p.examPc == null && p.examCycle == ''));
@@ -156,16 +161,17 @@ service cloud.firestore {
     match /publicaciones/{id} {
       allow get, list: if accesoPublicacion(resource.data.section);
       allow create: if admin() && metaValida(request.resource.data) && nuevaPublicacion(id);
-      allow update: if admin() && metaValida(request.resource.data)
+      allow update: if admin() && !resource.data.get('githubQueue',false) && metaValida(request.resource.data)
+        && (!request.resource.data.get('githubQueue',false) || nuevaPublicacion(id))
         && request.resource.data.section == resource.data.section && request.resource.data.authorName == resource.data.authorName
         && cuerpoValido(getAfter(rutaContenido(id)).data);
-      allow delete: if admin() && !existsAfter(rutaContenido(id));
+      allow delete: if admin() && (!exists(rutaPub(id)) || !resource.data.get('githubQueue',false)) && !existsAfter(rutaContenido(id));
       match /contenido/texto {
         allow get: if accesoPublicacion(get(rutaPub(id)).data.section);
         allow create: if admin() && cuerpoValido(request.resource.data) && nuevaPublicacion(id);
-        allow update: if admin() && cuerpoValido(request.resource.data)
+        allow update: if admin() && (!exists(rutaPub(id)) || !get(rutaPub(id)).data.get('githubQueue',false)) && cuerpoValido(request.resource.data)
           && metaValida(getAfter(rutaPub(id)).data);
-        allow delete: if admin() && !existsAfter(rutaPub(id));
+        allow delete: if admin() && (!exists(rutaPub(id)) || !get(rutaPub(id)).data.get('githubQueue',false)) && !existsAfter(rutaPub(id));
       }
     }
     // Orden editorial compartido: solo administradores pueden modificarlo.
