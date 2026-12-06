@@ -40,29 +40,58 @@ def api(path, payload=None):
     except (OSError, ValueError):
         raise Invalid('Error de conexión o respuesta de Firestore.') from None
 
-def query(limit=101):
+def query(limit=501):
+    # Solo metadatos: no leer cuerpos, autores, correos ni solicitudes privadas.
     return api(':runQuery', {'structuredQuery': {'from': [{'collectionId':'publicaciones'}],
-        'select': {'fields': [{'fieldPath':'section'}]}, 'limit':limit}})
+        'select': {'fields': [{'fieldPath':k} for k in ('section','githubQueue')]},
+        'orderBy':[{'field':{'fieldPath':'__name__'},'direction':'ASCENDING'}], 'limit':limit}})
 
 def field(doc, name, kind):
     value = doc.get('fields', {}).get(name, {})
     require(kind in value, 'Metadatos de publicación incompletos o inválidos.')
     return value[kind]
 
+INVENTORY_STATES=('en_github','retirados','en_cola','solo_firebase','revisar')
+
+def classify_inventory(root, rows):
+    catalogs={s:load_json(safe_path(root,f'data/{s}.json')) for s in SECTIONS}
+    require(all(isinstance(v,list) and all(isinstance(e,dict) and isinstance(e.get('id'),str) for e in v) for v in catalogs.values()), 'Catálogo no válido para inventario.')
+    rp=safe_path(root,'data/retiros-github.json')
+    removed=load_json(rp) if rp.exists() else {}
+    require(isinstance(removed,dict),'Registro de retiradas no válido.')
+    counts={s:{k:0 for k in INVENTORY_STATES} for s in (*SECTIONS,'otros')}
+    for d in rows:
+        name=d.get('name',''); ident=name.rsplit('/',1)[-1]
+        require(ID_RE.fullmatch(ident) and name=='projects/mc325-web/databases/(default)/documents/publicaciones/'+ident,'Documento de inventario inesperado.')
+        sec=d.get('fields',{}).get('section',{}).get('stringValue')
+        group=sec if sec in SECTIONS else 'otros'
+        q=d.get('fields',{}).get('githubQueue',{})
+        eid='firebase-'+ident
+        matches=[s for s,entries in catalogs.items() for e in entries if e['id']==eid]
+        if group=='otros' or (q and q.get('booleanValue') is not True and q.get('booleanValue') is not False) or (matches and matches!=[sec]) or (matches and eid in removed): state='revisar'
+        elif eid in removed: state='retirados'
+        elif matches: state='en_github'
+        elif q.get('booleanValue') is True: state='en_cola'
+        else: state='solo_firebase'
+        counts[group][state]+=1
+    return counts
+
 def preview_counts():
-    rows = [r['document'] for r in query() if 'document' in r]
-    counts = {s:0 for s in SECTIONS}
-    unknown = 0
-    for doc in rows:
-        section = doc.get('fields',{}).get('section',{}).get('stringValue')
-        if section in counts:
-            counts[section] += 1
-        else:
-            unknown += 1
-    print('Inventario de publicaciones existentes (solo metadatos, hasta 101):')
-    for s,n in counts.items(): print(f'{s}: {n}')
-    print(f'Otros registros: {unknown}')
-    if len(rows) == 101: print('Inventario limitado; no representa el total.')
+    root=Path(__file__).resolve().parent.parent
+    rows=[r['document'] for r in query() if 'document' in r]
+    limited=len(rows)>=501
+    counts=classify_inventory(root,rows[:500])
+    print('MC325 - Inventario fase 6E.1 (solo metadatos, sin escritura)')
+    print('Seccion | En GitHub | Retirados | En cola | Solo Firebase | Revisar')
+    for section,values in counts.items():
+        print(section+' | '+' | '.join(str(values[k]) for k in INVENTORY_STATES))
+    total={k:sum(v[k] for v in counts.values()) for k in INVENTORY_STATES}
+    print('TOTAL | '+' | '.join(str(total[k]) for k in INVENTORY_STATES))
+    print('Registros analizados:',sum(total.values()))
+    print('Inventario PARCIAL (limite 500); no usar para limpieza.' if limited else 'Inventario completo dentro del limite de consulta.')
+    print('En GitHub: presencia del ID en el catalogo de este commit, no prueba de igualdad de contenido ni de despliegue.')
+    print('Solo Firebase: sin autorizacion registrada para GitHub; requiere revision antes de transferir.')
+    print('No se han transferido ni eliminado documentos.')
 
 def snapshot(docid):
     require(ID_RE.fullmatch(docid), 'Identificador inválido. Usa el ID de Firestore sin el prefijo firebase-.')
