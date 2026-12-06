@@ -14,6 +14,11 @@
       "estado": "aplicada",
       "seccion": "articulos",
       "accion": "order"
+    },
+    "MvBHklbsLoQGOSHJJe7f": {
+      "estado": "aplicada",
+      "seccion": "articulos",
+      "accion": "delete"
     }
   },
   "orden": {
