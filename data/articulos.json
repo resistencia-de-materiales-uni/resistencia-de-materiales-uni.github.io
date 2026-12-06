@@ -40,7 +40,7 @@
     "titulo": "Placas Planas Rectangulares",
     "revision": "8cbfe1d0",
     "ruta": "articulos/unidad5/1794561295175-Placas-Planas-Rectangulares.md",
-    "orden": 0,
+    "orden": 1,
     "modoLectura": "capitulos",
     "numeroCapitulos": 12,
     "ejercicioId": "a137e931-f343-4a57-96ba-1a9a563c0001"
@@ -51,7 +51,7 @@
     "titulo": "Tablas de Placas Rectangulares",
     "revision": "pcr-restaurado-20261122-v2",
     "ruta": "articulos/unidad5/Tablas-de-Placas-Rectangulares.md",
-    "orden": 1,
+    "orden": 2,
     "modoLectura": "capitulos",
     "numeroCapitulos": 2
   },
@@ -61,7 +61,7 @@
     "titulo": "Placas Circulares: Cargas de Forma Axisimétrica",
     "revision": "66c2f669",
     "ruta": "articulos/unidad5/1794631200976-Placas-Circulares-Cargas-de-Forma-Axisimetrica.md",
-    "orden": 2,
+    "orden": 3,
     "modoLectura": "capitulos",
     "numeroCapitulos": 2
   },
@@ -270,7 +270,7 @@
     "fecha": "2026-12-06T08:15:27.013Z",
     "unidad": "unidad5",
     "revision": "9cf0f4beb65e9740",
-    "orden": 3,
+    "orden": 0,
     "tikzEditorial": true
   }
 ]

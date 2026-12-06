@@ -9,15 +9,20 @@
       "estado": "aplicada",
       "seccion": "articulos",
       "accion": "order"
+    },
+    "UA3R9Dh7YYt49CFP1arX": {
+      "estado": "aplicada",
+      "seccion": "articulos",
+      "accion": "order"
     }
   },
   "orden": {
     "articulos": {
       "unidad5": [
+        "articulo:firebase-KQ717j0lmGgtuoWpG8Fd",
         "articulo:1794561295175",
         "articulo:tabla-placas-rectangulares",
         "articulo:1794631200976",
-        "articulo:firebase-KQ717j0lmGgtuoWpG8Fd",
         "articulo:9b57d27a-d9bf-4af2-bef2-b7f0dcb5c966",
         "articulo:firebase-KVwUbQkVfcmFyDye1Qvu"
       ]
