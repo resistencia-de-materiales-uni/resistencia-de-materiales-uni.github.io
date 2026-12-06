@@ -1,30 +1,58 @@
-name: MC325 - Conexion Firebase (diagnostico)
+name: MC325 - Transferencia de aportes (piloto 6B)
 
 on:
   workflow_dispatch:
+    inputs:
+      modo:
+        description: 'Inventario, simulacion o guardar en rama de prueba (nunca main)'
+        required: true
+        type: choice
+        default: inventario
+        options: [inventario, simular, guardar_prueba]
+      publicacion_id:
+        description: 'ID de Firestore en publicaciones (obligatorio para simular/guardar)'
+        required: false
+        type: string
+      confirmar_publico:
+        description: 'Confirmo que el aporte seleccionado puede guardarse en un repositorio publico'
+        type: boolean
+        default: false
 
-permissions:
-  contents: read
-  id-token: write
+permissions: {}
 
 concurrency:
   group: mc325-sincronizacion-diagnostico
   cancel-in-progress: false
 
 jobs:
-  diagnostico:
+  preparar:
     if: github.ref == 'refs/heads/main' && github.repository == 'resistencia-de-materiales-uni/resistencia-de-materiales-uni.github.io'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
     steps:
-      - name: Verificar configuracion
+      - name: Obtener codigo confiable de main
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verificar configuracion y consentimiento
         env:
           WIF: ${{ vars.MC325_WIF_PROVIDER }}
           SA: ${{ vars.MC325_WIF_SERVICE_ACCOUNT }}
+          MODO: ${{ inputs.modo }}
+          ID: ${{ inputs.publicacion_id }}
+          PUBLICO: ${{ inputs.confirmar_publico }}
         run: |
-          if [ -z "$WIF" ] || [ -z "$SA" ]; then
-            echo '::error::Faltan MC325_WIF_PROVIDER o MC325_WIF_SERVICE_ACCOUNT en Actions Variables.'
-            exit 1
+          test -n "$WIF" && test -n "$SA" || { echo '::error::Faltan variables WIF.'; exit 1; }
+          case "$MODO" in
+            inventario) test -z "$ID" || { echo '::error::Deja ID vacio para inventario.'; exit 1; } ;;
+            simular|guardar_prueba) [[ "$ID" =~ ^[A-Za-z0-9_-]{1,100}$ ]] || { echo '::error::Indica el ID valido del documento.'; exit 1; } ;;
+            *) exit 1 ;;
+          esac
+          if [[ "$MODO" == guardar_prueba && "$PUBLICO" != true ]]; then
+            echo '::error::El repositorio es publico. Confirma permiso de difusion antes de guardar.'; exit 1
           fi
       - name: Obtener identidad temporal de Google Cloud
         id: auth
@@ -38,26 +66,75 @@ jobs:
           access_token_scopes: https://www.googleapis.com/auth/datastore
           create_credentials_file: false
           export_environment_variables: false
-      - name: Comprobar lectura de publicaciones (sin mostrar contenido)
+      - name: Leer exclusivamente publicaciones aprobadas
         env:
           ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          MODO: ${{ inputs.modo }}
+          ID: ${{ inputs.publicacion_id }}
+        run: |
+          if [[ "$MODO" == inventario ]]; then
+            python3 scripts/publicar-aporte.py inventario
+          else
+            python3 scripts/publicar-aporte.py leer --id "$ID" --salida "$RUNNER_TEMP/mc325-aporte.json"
+          fi
+      - name: Simular transferencia sobre catalogos actuales
+        if: inputs.modo != 'inventario'
+        run: python3 scripts/publicar-aporte.py aplicar --root . --entrada "$RUNNER_TEMP/mc325-aporte.json"
+      - name: Transferir datos autorizados al trabajo de escritura
+        if: inputs.modo == 'guardar_prueba'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mc325-aporte-publico
+          path: ${{ runner.temp }}/mc325-aporte.json
+          if-no-files-found: error
+          retention-days: 1
+      - name: Resultado de la preparacion
+        run: echo 'Lectura y preparacion correctas. Firestore no fue modificado.'
+
+  guardar:
+    if: inputs.modo == 'guardar_prueba' && inputs.confirmar_publico && github.ref == 'refs/heads/main' && github.repository == 'resistencia-de-materiales-uni/resistencia-de-materiales-uni.github.io'
+    needs: preparar
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Obtener codigo confiable de main
+        uses: actions/checkout@v6
+      - name: Recuperar datos aprobados (sin credenciales de Google)
+        uses: actions/download-artifact@v4
+        with:
+          name: mc325-aporte-publico
+          path: ${{ runner.temp }}/mc325-transferencia
+      - name: Generar Markdown y catalogo
+        run: python3 scripts/publicar-aporte.py aplicar --root . --entrada "$RUNNER_TEMP/mc325-transferencia/mc325-aporte.json"
+      - name: Guardar en rama aislada sin sobrescribir main
         shell: bash
         run: |
-          python3 - <<'PY'
-          import json, os, urllib.request, urllib.error
-          endpoint = 'https://firestore.googleapis.com/v1/projects/mc325-web/databases/(default)/documents:runQuery'
-          data = {'structuredQuery': {'from': [{'collectionId': 'publicaciones'}], 'select': {'fields': [{'fieldPath': 'section'}]}, 'limit': 1}}
-          req = urllib.request.Request(endpoint, data=json.dumps(data).encode(), headers={'Authorization': 'Bearer '+os.environ['ACCESS_TOKEN'], 'Content-Type': 'application/json'}, method='POST')
-          try:
-              with urllib.request.urlopen(req, timeout=30) as response:
-                  result = json.load(response)
-                  if not isinstance(result, list):
-                      raise ValueError('Respuesta inesperada')
-          except urllib.error.HTTPError as error:
-              print(f'::error::Firestore devolvio HTTP {error.code}. Verifica API, IAM y proyecto.')
-              raise SystemExit(1)
-          except (OSError, ValueError):
-              print('::error::No se pudo verificar la respuesta de Firestore.')
-              raise SystemExit(1)
-          print('Conexion WIF y lectura Firestore: OK. No se modificaron documentos ni archivos.')
-          PY
+          set -euo pipefail
+          BRANCH=mc325-prueba-publicacion
+          # No se publican cambios si main avanzó durante la prueba.
+          MAIN=$(git ls-remote origin refs/heads/main | cut -f1)
+          test "$MAIN" = "$GITHUB_SHA" || { echo '::error::main cambio durante la prueba. Vuelve a ejecutar.'; exit 1; }
+          # Solo se escriben archivos Markdown y catalogos de las tres secciones.
+          git add -- data/articulos.json data/ejercicios.json data/examenes.json articulos ejercicios examenes
+          if git diff --cached --quiet; then
+            echo 'No hay cambios que guardar.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -c core.hooksPath=/dev/null commit -m 'MC325: prueba aislada de transferencia de aporte'
+          EXISTING=$(git ls-remote origin "refs/heads/$BRANCH" | cut -f1)
+          if [[ -n "$EXISTING" ]]; then
+            git fetch --no-tags --depth=1 origin "refs/heads/$BRANCH"
+            if [[ "$(git rev-parse 'FETCH_HEAD^{tree}')" == "$(git rev-parse 'HEAD^{tree}')" ]]; then
+              echo 'La rama de prueba ya contiene exactamente estos archivos. Sin duplicados.'
+              exit 0
+            fi
+            echo '::error::Ya hay una prueba distinta en la rama aislada. Revisala y elimina solo esa rama antes de otra prueba.'
+            exit 1
+          fi
+          # Push normal, nunca force push. La rama no es main.
+          git push origin "HEAD:refs/heads/$BRANCH"
+          echo 'Guardado correcto en mc325-prueba-publicacion. No se desplego GitHub Pages ni se modifico Firestore.'
