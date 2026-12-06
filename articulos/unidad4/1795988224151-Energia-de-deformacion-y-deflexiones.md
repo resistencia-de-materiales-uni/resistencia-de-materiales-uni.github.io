@@ -833,6 +833,10 @@ $$
 }
 $$
 
+![Puente ferroviario de armadura metálica](1795988224151-8.jpg)
+
+*Figura 21: Puente ferroviario de armadura metálica.*
+
 <!-- ESPACIO PARA INSERTAR IMAGEN: PUENTE DE ARMADURA -->
 
 ### 4.2 Vigas de eje recto
@@ -848,6 +852,10 @@ Si estamos interesados en obtener el desplazamiento de tal conjunto de fuerzas e
 $$
 \boxed{\Delta=\frac{\partial U}{\partial P}=\int_0^L\frac{N}{EA}\left(\frac{\partial N}{\partial P}\right)dx+\int_0^L\frac{M}{EI}\left(\frac{\partial M}{\partial P}\right)dx+\int_0^L\frac{\alpha V}{AG}\left(\frac{\partial V}{\partial P}\right)dx}
 $$
+
+![Estructura metálica conformada por vigas de eje recto](1795988224151-9.jpg)
+
+*Figura 22: Estructura metálica conformada por vigas de eje recto.*
 
 Si como ocurre en muchos de los casos de análisis de vigas de ejes rectos, la fuerza axial es cero, la expresión anterior puede reducirse a la siguiente expresión:
 
