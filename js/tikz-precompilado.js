@@ -70,7 +70,7 @@
         svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
         return svg;
     }
-    async function mostrar(contenedor, codigo) {
+    async function mostrar(contenedor, codigo, version = "v1") {
         const aviso = document.createElement('p');
         aviso.className = 'tikz-aviso';
         aviso.setAttribute('role', 'status');
@@ -85,7 +85,7 @@
         try {
             const id = await clave(codigo);
             if (!vigente()) return;
-            const url = new URL('assets/tikz-precompilado/v1/' + id + '.svg', document.baseURI);
+            const url = new URL('assets/tikz-precompilado/' + (version === 'v2' ? 'v2' : 'v1') + '/' + id + '.svg', document.baseURI);
             if (url.origin !== location.origin) throw new Error('Origen no permitido');
             const respuesta = await fetch(url, {cache:'no-cache', mode:'same-origin', redirect:'error'});
             if (!respuesta.ok) throw new Error('HTTP ' + respuesta.status);

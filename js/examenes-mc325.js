@@ -14,7 +14,7 @@
   const fechaBonita=x=>x&&!Number.isNaN(Date.parse(x))?new Date(x).toLocaleDateString('es-PE',{year:'numeric',month:'short',day:'2-digit'}):'Sin fecha';
   function mensaje(t,error=false){const b=$('em-mensaje');b.textContent=t;b.classList.toggle('em-error',error);b.hidden=!t;}
   function hayCambios(){const v=D.local();return Object.keys(v.cambios).length>0||v.eliminados.length>0;}
-  function refrescar(){S.items=[...D.combinar(S.publicados),...S.nube];render();}
+  function refrescar(){const base=D.combinar(S.publicados);S.items=[...base,...S.nube.filter(n=>!base.some(a=>String(a.id)===String(n.id)))];render();}
   function ordenar(a,b){
     const prioridad=a.tipo===b.tipo?MC325Publicaciones.prioridad('examenes',a.tipo,a.id,b.id):0;if(prioridad)return prioridad;
     const ao=Number.isFinite(a.orden)?a.orden:null,bo=Number.isFinite(b.orden)?b.orden:null;
@@ -261,7 +261,7 @@
         .replace(/\//g,'\\mbox{/}')+'$')
       .trim();
   }
-  function renderMarkdown(md,contenedor,nube=false){
+  function renderMarkdown(md,contenedor,nube=false,precompiladoGit=false){
     contenedor.replaceChildren();
     if(!window.marked||!window.DOMPurify){
       const p=document.createElement('pre');p.textContent=md;contenedor.appendChild(p);return;
@@ -271,14 +271,14 @@
     // El fuente TikZ real queda fuera del proceso Markdown/DOMPurify.
     let raw=String(md).replace(/<script\s+type=["']text\/tikz["']([^>]*)>([\s\S]*?)<\/script\s*>/gi,(_,attrs,codigo)=>{
       const claseReal=/\bdata-real\b/i.test(attrs)?' tikz-real':'';
-      const indice=dibujos.push(nube?codigo:prepararCodigoTikz(codigo))-1;
+      const indice=dibujos.push(nube||precompiladoGit?codigo:prepararCodigoTikz(codigo))-1;
       return `\n\n<div class="tikz-figure${claseReal}" data-em-tikz="${indice}"></div>\n\n`;
     });
     raw=raw.replace(/\$\$([\s\S]+?)\$\$/g,(_,tex)=>`\n\n<div class="ex-mathblock" data-em-math="${bloques.push(tex)-1}"></div>\n\n`);
     raw=raw.replace(/\$((?:\\.|[^$\n])+?)\$/g,(_,tex)=>`EMINLINEFORMULA${inline.push(tex)-1}FIN`);
     contenedor.innerHTML=window.DOMPurify.sanitize(window.marked.parse(raw),{
       USE_PROFILES:{html:true},ADD_ATTR:['data-em-math','data-em-tikz'],
-      FORBID_TAGS:['script','iframe','object','embed','style',...(nube?['form','input','button','select','textarea']:[])],FORBID_ATTR:['style',...(nube?['id','name']:[])]
+      FORBID_TAGS:['script','iframe','object','embed','style',...(nube||precompiladoGit?['form','input','button','select','textarea']:[])],FORBID_ATTR:['style',...(nube||precompiladoGit?['id','name']:[])]
     });
     contenedor.querySelectorAll('[data-em-math]').forEach(el=>{
       el.textContent=`$$${bloques[Number(el.dataset.emMath)]}$$`;
@@ -305,6 +305,7 @@
       const i=Number(figure.getAttribute('data-em-tikz'));
       figure.removeAttribute('data-em-tikz');
       if(!dibujos[i])return;
+      if(precompiladoGit){window.MC325Tikz.mostrar(figure,dibujos[i],"v2");return;}
       if(nube){MC325Publicaciones.tikz(figure,dibujos[i]);return;}
       const script=document.createElement('script');
       script.type='text/tikz';
@@ -314,7 +315,7 @@
     if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([contenedor]).catch(console.warn);
     // Mismo disparador usado en materiales.html para TikZJax v1.
     // Sus fuentes se insertaron después del onload inicial de la página.
-    if(!nube && dibujos.length && typeof window.onload==='function'){
+    if(!nube && !precompiladoGit && dibujos.length && typeof window.onload==='function'){
       setTimeout(()=>{if(contenedor.isConnected)window.onload();},60);
     }
   }
@@ -386,7 +387,7 @@
       const markdown=e.publicacionId?await MC325Publicaciones.leer(e):await D.markdown(e);
       // Evita que una respuesta antigua reemplace un examen abierto después.
       if(solicitud!==solicitudLecturaWeb)return;
-      renderMarkdown(markdown,out,!!e.publicacionId);
+      renderMarkdown(markdown,out,!!e.publicacionId,!e.publicacionId && /^firebase-[A-Za-z0-9_-]{1,100}$/.test(String(e.id)));
       crearIndice();
       actualizarNavegacionWeb(e);
       if(window.MathJax?.typesetPromise && !$('em-lector-indice').hidden){

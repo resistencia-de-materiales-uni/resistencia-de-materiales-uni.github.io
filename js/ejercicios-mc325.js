@@ -61,7 +61,7 @@
     }
     document.querySelector('.content-area').scrollTo?.({top:0,behavior:vista==='lector'?'instant':'smooth'});
   }
-  function actualizar() { estado.ejercicios=[...D.combinar(estado.publicados),...estado.nube]; renderizar(); }
+  function actualizar() { const base=D.combinar(estado.publicados); estado.ejercicios=[...base,...estado.nube.filter(n=>!base.some(a=>String(a.id)===String(n.id)))]; renderizar(); }
   function crearCard(e, indiceUnidad, totalUnidad, bloqueadoPorBusqueda=false) {
     const esWeb=e.formato==='web';
     const icono=esWeb?'fa-book-open':'fa-file-pdf';
@@ -339,7 +339,7 @@
     if(!e || !confirm(`¿Retirar el ejercicio «${e.titulo}»? Se preparará su eliminación al exportar a GitHub.`))return;
     D.eliminarCambio(id,estado.publicados); actualizar();setEstado('El ejercicio se ha retirado del borrador local. Para retirar su versión pública, exporta los cambios.');
   }
-  function renderMarkdownSegura(md, contenedor, alPrepararDom, nube=false) {
+  function renderMarkdownSegura(md, contenedor, alPrepararDom, nube=false, precompiladoGit=false) {
     contenedor.replaceChildren();
     if(!window.marked || !window.DOMPurify) {const pre=document.createElement('pre');pre.textContent=md;contenedor.appendChild(pre);if(typeof alPrepararDom==='function')alPrepararDom();return;}
     const bloquesTikz=[];const bloques=[];const lineas=[];
@@ -354,7 +354,7 @@
         .replace(/\$\\val\$/g,'\\val')
         .replace(/\$([^$]+)\$/g,(_,formulaTikz)=>'$'+formulaTikz.replace(/(\d)\.(\d)/g,'$1\\mbox{.}$2').replace(/\//g,'\\mbox{/}')+'$')
         .trim();
-      const idx=bloquesTikz.push(nube?codigoTikz:codigoLimpio)-1;
+      const idx=bloquesTikz.push(nube||precompiladoGit?codigoTikz:codigoLimpio)-1;
       return `\n\n<div class="tikz-figure${claseReal}" data-ex-tikz="${idx}"></div>\n\n`;
     });
     preparado=preparado.replace(/\$\$([\s\S]+?)\$\$/g,(_match,tex)=>{
@@ -362,7 +362,7 @@
     });
     preparado=preparado.replace(/\$((?:\\.|[^$\n])+?)\$/g,(_match,tex)=>`EXINLINEFORMULA${lineas.push(tex)-1}FIN`);
     const html=window.marked.parse(preparado);
-    contenedor.innerHTML=window.DOMPurify.sanitize(html,{USE_PROFILES:{html:true},ADD_ATTR:['data-ex-tikz','data-ex-math'],FORBID_TAGS:['style','script','iframe','object','embed',...(nube?['form','input','button','select','textarea']:[])],FORBID_ATTR:['style',...(nube?['id','name']:[])]});
+    contenedor.innerHTML=window.DOMPurify.sanitize(html,{USE_PROFILES:{html:true},ADD_ATTR:['data-ex-tikz','data-ex-math'],FORBID_TAGS:['style','script','iframe','object','embed',...(nube||precompiladoGit?['form','input','button','select','textarea']:[])],FORBID_ATTR:['style',...(nube||precompiladoGit?['id','name']:[])]});
     contenedor.querySelectorAll('[data-ex-math]').forEach(el=>{
       const idx=Number(el.dataset.exMath);if(Number.isInteger(idx)&&idx>=0&&idx<bloques.length)el.textContent=`$$${bloques[idx]}$$`;
     });
@@ -391,13 +391,14 @@
       el.removeAttribute('data-ex-tikz');
       const codigo=bloquesTikz[idx];
       if(!codigo)return;
+      if(precompiladoGit){window.MC325Tikz.mostrar(el,codigo,"v2");return;}
       if(nube){MC325Publicaciones.tikz(el,codigo);return;}
       const scriptTikz=document.createElement('script');
       scriptTikz.type='text/tikz';
       scriptTikz.textContent=codigo;
       el.appendChild(scriptTikz);
     });
-    if(!nube && bloquesTikz.length>0 && typeof window.onload==='function'){
+    if(!nube && !precompiladoGit && bloquesTikz.length>0 && typeof window.onload==='function'){
       setTimeout(()=>{ window.onload(); },60);
     }
   }
@@ -521,7 +522,7 @@
           out.prepend(seccion);
         }
         return crearIndice();
-      },!!e.publicacionId);
+      },!!e.publicacionId,!e.publicacionId && /^firebase-[A-Za-z0-9_-]{1,100}$/.test(String(e.id)));
     } catch(err) {
       if (version===estado.lecturaVersion) out.textContent='No se pudo abrir el ejercicio: '+err.message;
     }

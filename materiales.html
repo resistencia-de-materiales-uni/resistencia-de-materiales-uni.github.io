@@ -34,7 +34,7 @@
 <!-- MOTOR TIKZJAX (Agregado para leer los gráficos vectoriales) -->
     <link rel="stylesheet" type="text/css" href="https://tikzjax.com/v1/fonts.css">
     <script src="https://tikzjax.com/v1/tikzjax.js"></script>
-    <script src="js/tikz-precompilado.js?v=3"></script>
+    <script src="js/tikz-precompilado.js?v=6d1"></script>
     <!-- ESTILOS DE LECTURA: afectan únicamente a los artículos, no al resto del sitio -->
     <style>
         @media (max-width: 1350px) {
@@ -1020,7 +1020,7 @@
 
         let articulosGuardados = [];
         let articulosNube = [];
-        const todosArticulos = () => [...articulosGuardados, ...articulosNube];
+        const todosArticulos = () => [...articulosGuardados, ...articulosNube.filter(n=>!articulosGuardados.some(a=>String(a.id)===String(n.id)))];
         let documentosGuardados = [];
         let materialesListos = false;
         function escaparHTMLMaterial(valor) {
@@ -1137,7 +1137,7 @@
                 const titulo=document.createElement('h4'); titulo.className='clickable-title'; titulo.textContent=art.titulo;
                 titulo.style.cssText='cursor:pointer;color:var(--uni-red-dark)';
                 titulo.addEventListener('click',()=>abrirVistaLectura(art.id));
-                const descripcion=document.createElement('p'); descripcion.textContent = art.publicacionId ? 'Aporte aprobado · '+art.autor : art.modoLectura === 'capitulos' ? 'Artículo interactivo · ' + (art.numeroCapitulos ? art.numeroCapitulos + (art.numeroCapitulos === 1 ? ' capítulo' : ' capítulos') : 'Lectura por capítulos') : 'Artículo interactivo (Teoría)';
+                const descripcion=document.createElement('p'); descripcion.textContent = (art.publicacionId || /^firebase-[A-Za-z0-9_-]{1,100}$/.test(String(art.id))) ? 'Aporte aprobado · '+art.autor : art.modoLectura === 'capitulos' ? 'Artículo interactivo · ' + (art.numeroCapitulos ? art.numeroCapitulos + (art.numeroCapitulos === 1 ? ' capítulo' : ' capítulos') : 'Lectura por capítulos') : 'Artículo interactivo (Teoría)';
                 detalle.append(titulo,descripcion);
                 const acciones=document.createElement('div'); acciones.className='btn-article-actions';
                 if(esModoDocenteActivo()){
@@ -1791,6 +1791,7 @@ capitulos.forEach((c,i) => {
             const versionActual = ++versionLectura;
             const articulo = todosArticulos().find(a => String(a.id) === String(idArticulo));
             if (!articulo) return;
+            const precompiladoGit = !articulo.publicacionId && /^firebase-[A-Za-z0-9_-]{1,100}$/.test(String(articulo.id));
 
             document.getElementById('vista-lectura-articulo').dataset.catalogoId = String(articulo.id);
             document.getElementById('lectura-titulo').innerText = articulo.titulo;
@@ -1834,7 +1835,7 @@ capitulos.forEach((c,i) => {
                 const claseReal = /\bdata-real\b/i.test(attrs) ? ' tikz-real' : '';
                 // Identificar los bloques pesados antes de limpiar el código,
                 // para que el hash coincida con el texto fuente del Markdown.
-                const pesado = !articulo.publicacionId && window.MC325Tikz.esPesado(codigoTikz);
+                const pesado = !articulo.publicacionId && (precompiladoGit || window.MC325Tikz.esPesado(codigoTikz));
                 if(articulo.publicacionId){const indice=bloquesTikz.push({codigo:codigoTikz})-1;return '\n\n<div class="tikz-figure" data-tikz-block="'+indice+'"></div>\n\n';}
                 if (pesado) {
                     const indice = bloquesTikz.push({pesado:true, codigo:codigoTikz}) - 1;
@@ -1870,7 +1871,7 @@ capitulos.forEach((c,i) => {
 
             const lector = document.getElementById('lectura-contenido');
             if (window.MathJax && typeof MathJax.typesetClear === 'function') MathJax.typesetClear([lector]);
-            if(articulo.publicacionId){
+            if(articulo.publicacionId || precompiladoGit){
                 if(!window.DOMPurify){lector.textContent='No se pudo cargar la protección de contenido. Recarga la página.';return;}
                 lector.innerHTML=DOMPurify.sanitize(marked.parse(contenidoCrudo),{USE_PROFILES:{html:true},FORBID_TAGS:['script','style','iframe','object','embed','form','input','button'],FORBID_ATTR:['style','id','name'],ADD_ATTR:['data-math-block','data-tikz-block']});
                 lector.querySelectorAll('a').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer';});
@@ -1988,7 +1989,7 @@ capitulos.forEach((c,i) => {
                 if (!bloque || !bloque.codigo) return;
                 if(articulo.publicacionId){MC325Publicaciones.tikz(contenedorTikz,bloque.codigo);return;}
                 if (bloque.pesado) {
-                    window.MC325Tikz.mostrar(contenedorTikz, bloque.codigo);
+                    window.MC325Tikz.mostrar(contenedorTikz, bloque.codigo, precompiladoGit ? "v2" : "v1");
                     return; // Nunca recompilar un gráfico pesado con TikZJax.
                 }
                 const scriptTikz = document.createElement('script');

@@ -1,14 +1,14 @@
-name: MC325 - Transferencia de aportes (piloto 6B)
+name: MC325 - Transferencia e integracion (piloto 6D.1)
 
 on:
   workflow_dispatch:
     inputs:
       modo:
-        description: 'Inventario, simulacion o guardar en rama de prueba (nunca main)'
+        description: 'Inventario, simulacion o guardar/integrar en rama de prueba (nunca main)'
         required: true
         type: choice
         default: inventario
-        options: [inventario, simular, guardar_prueba]
+        options: [inventario, simular, guardar_prueba, integrar_prueba]
       publicacion_id:
         description: 'ID de Firestore en publicaciones (obligatorio para simular/guardar)'
         required: false
@@ -48,10 +48,10 @@ jobs:
           test -n "$WIF" && test -n "$SA" || { echo '::error::Faltan variables WIF.'; exit 1; }
           case "$MODO" in
             inventario) test -z "$ID" || { echo '::error::Deja ID vacio para inventario.'; exit 1; } ;;
-            simular|guardar_prueba) [[ "$ID" =~ ^[A-Za-z0-9_-]{1,100}$ ]] || { echo '::error::Indica el ID valido del documento.'; exit 1; } ;;
+            simular|guardar_prueba|integrar_prueba) [[ "$ID" =~ ^[A-Za-z0-9_-]{1,100}$ ]] || { echo '::error::Indica el ID valido del documento.'; exit 1; } ;;
             *) exit 1 ;;
           esac
-          if [[ "$MODO" == guardar_prueba && "$PUBLICO" != true ]]; then
+          if [[ ( "$MODO" == guardar_prueba || "$MODO" == integrar_prueba ) && "$PUBLICO" != true ]]; then
             echo '::error::El repositorio es publico. Confirma permiso de difusion antes de guardar.'; exit 1
           fi
       - name: Obtener identidad temporal de Google Cloud
@@ -81,7 +81,7 @@ jobs:
         if: inputs.modo != 'inventario'
         run: python3 scripts/publicar-aporte.py aplicar --root . --entrada "$RUNNER_TEMP/mc325-aporte.json"
       - name: Transferir datos autorizados al trabajo de escritura
-        if: inputs.modo == 'guardar_prueba'
+        if: inputs.modo == 'guardar_prueba' || inputs.modo == 'integrar_prueba'
         uses: actions/upload-artifact@v6
         with:
           name: mc325-aporte-publico
@@ -138,3 +138,79 @@ jobs:
           # Push normal, nunca force push. La rama no es main.
           git push origin "HEAD:refs/heads/$BRANCH"
           echo 'Guardado correcto en mc325-prueba-publicacion. No se desplego GitHub Pages ni se modifico Firestore.'
+
+
+  compilar_integrado:
+    if: inputs.modo == 'integrar_prueba' && inputs.confirmar_publico && github.ref == 'refs/heads/main' && github.repository == 'resistencia-de-materiales-uni/resistencia-de-materiales-uni.github.io'
+    needs: preparar
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: Obtener compilador confiable de main
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Recuperar exclusivamente datos autorizados
+        uses: actions/download-artifact@v7
+        with:
+          name: mc325-aporte-publico
+          path: ${{ runner.temp }}/mc325-transferencia
+      - name: Preparar imagen sin material de estudiantes
+        run: docker build -t mc325-tikz-piloto:local - < scripts/tikz-piloto.Dockerfile
+      - name: Compilar y validar sin red ni credenciales de Google
+        run: python3 scripts/integrar-aporte.py compilar --root . --entrada "$RUNNER_TEMP/mc325-transferencia/mc325-aporte.json" --salida "$RUNNER_TEMP/mc325-svg-integrados"
+      - name: Transferir SVG e informe validados
+        uses: actions/upload-artifact@v6
+        with:
+          name: mc325-svg-integrados
+          path: ${{ runner.temp }}/mc325-svg-integrados/
+          retention-days: 1
+          if-no-files-found: error
+
+  guardar_integrado:
+    if: inputs.modo == 'integrar_prueba' && inputs.confirmar_publico && github.ref == 'refs/heads/main' && github.repository == 'resistencia-de-materiales-uni/resistencia-de-materiales-uni.github.io'
+    needs: compilar_integrado
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Obtener codigo confiable de main
+        uses: actions/checkout@v6
+      - name: Recuperar Markdown autorizado
+        uses: actions/download-artifact@v7
+        with:
+          name: mc325-aporte-publico
+          path: ${{ runner.temp }}/mc325-transferencia
+      - name: Recuperar SVG validados
+        uses: actions/download-artifact@v7
+        with:
+          name: mc325-svg-integrados
+          path: ${{ runner.temp }}/mc325-svg-integrados
+      - name: Verificar coincidencia e integrar Markdown, catalogo y SVG
+        run: python3 scripts/integrar-aporte.py integrar --root . --entrada "$RUNNER_TEMP/mc325-transferencia/mc325-aporte.json" --salida "$RUNNER_TEMP/mc325-svg-integrados"
+      - name: Guardar en rama integrada sin tocar main
+        shell: bash
+        run: |
+          set -euo pipefail
+          BRANCH=mc325-prueba-integrada
+          MAIN=$(git ls-remote origin refs/heads/main | cut -f1)
+          test "$MAIN" = "$GITHUB_SHA" || { echo '::error::main cambio durante la prueba. Vuelve a ejecutar.'; exit 1; }
+          git add -- data/articulos.json data/ejercicios.json data/examenes.json articulos ejercicios examenes
+          if [[ -d assets/tikz-precompilado/v2 ]]; then git add -- assets/tikz-precompilado/v2; fi
+          if git diff --cached --quiet; then echo 'No hay cambios que guardar.'; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -c core.hooksPath=/dev/null commit -m 'MC325: piloto integrado Markdown y SVG'
+          EXISTING=$(git ls-remote origin "refs/heads/$BRANCH" | cut -f1)
+          if [[ -n "$EXISTING" ]]; then
+            git fetch --no-tags --depth=1 origin "refs/heads/$BRANCH"
+            if [[ "$(git rev-parse 'FETCH_HEAD^{tree}')" == "$(git rev-parse 'HEAD^{tree}')" ]]; then
+              echo 'La rama integrada ya contiene el mismo resultado. Sin duplicados.'; exit 0
+            fi
+            echo '::error::Ya existe una prueba distinta. No se sobrescribe la rama.'; exit 1
+          fi
+          git push origin "HEAD:refs/heads/$BRANCH"
+          echo 'Guardado correcto en mc325-prueba-integrada. No se desplego Pages ni se modifico Firestore.'

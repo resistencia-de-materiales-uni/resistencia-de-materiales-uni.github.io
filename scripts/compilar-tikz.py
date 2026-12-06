@@ -46,6 +46,8 @@ def main():
     salida=raiz/CARPETA; salida.mkdir(parents=True,exist_ok=True)
     esperados=set(); errores=[]
     for archivo in sorted((raiz/'articulos').rglob('*.md')):
+        # Aportes exportados: solo compilación aislada; SVG persistentes en v2.
+        if re.fullmatch(r'firebase-[A-Za-z0-9_-]{1,100}\.md', archivo.name): continue
         for n,bloque in enumerate(PATRON.finditer(archivo.read_text(encoding='utf-8')),1):
             codigo=normalizar(bloque.group(1)); tamano=len(codigo.encode('utf-8'))
             if tamano<=LIMITE: continue
