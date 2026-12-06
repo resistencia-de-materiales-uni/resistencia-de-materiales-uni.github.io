@@ -143,6 +143,19 @@
     "orden": 3
   },
   {
+    "id": "cc621774-135a-4712-9fbe-889989673e70",
+    "origen": "estudiante",
+    "unidad": "unidad4",
+    "titulo": "Ejercicio N°4",
+    "descripcion": "Deflexiones y giro en una estructura de eje curvo y recto",
+    "autor": "Docente",
+    "formato": "web",
+    "fecha": null,
+    "ruta": "ejercicios/articulos/cc621774-135a-4712-9fbe-889989673e70.md",
+    "enunciadoRuta": null,
+    "orden": 4
+  },
+  {
     "id": "1dc81492-884c-4c7e-8d65-68b2825da3c3",
     "origen": "estudiante",
     "unidad": "unidad5",
