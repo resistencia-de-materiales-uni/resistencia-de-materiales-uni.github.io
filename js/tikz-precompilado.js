@@ -92,6 +92,8 @@
             const texto = await respuesta.text();
             if (!vigente()) return;
             const svg = integrar(texto);
+            // Los diagramas nuevos siguen el tema original, salvo data-real.
+            if (version === "v2") svg.classList.add("tikz-precompilado-v2");
             if (vigente()) contenedor.replaceChildren(svg);
         } catch (error) {
             console.warn('MC325: no se pudo insertar el gráfico precompilado.', error);

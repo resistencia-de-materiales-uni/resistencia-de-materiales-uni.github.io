@@ -634,13 +634,13 @@ html[data-theme="dark"] .foro-page .foro-row-title,
 html[data-theme="dark"] .foro-page .foro-post-card h2 { color: var(--dm-text); }
 /* Los esquemas TikZ (diagramas técnicos) se adaptan al tema oscuro:
    inversión de luminosidad preservando matices + fusión screen sobre --dm-surface.
-   Las figuras que representan objetos reales (.tikz-real y .tikz-precompilado)
-   conservan sus colores originales sobre fondo claro para preservar fidelidad y contraste. */
+   Los SVG nuevos (v2) se adaptan igual que TikZJax, excepto los marcados data-real.
+   Los precompilados originales (v1) y .tikz-real conservan su fondo claro. */
 html[data-theme="dark"] .tikz-figure:not(.tikz-real) {
   background: var(--dm-surface);
   border-radius: 8px;
 }
-html[data-theme="dark"] .tikz-figure:not(.tikz-real) svg:not(.tikz-precompilado) {
+html[data-theme="dark"] .tikz-figure:not(.tikz-real) svg:is(:not(.tikz-precompilado), .tikz-precompilado-v2) {
   background: #ffffff;
   border-radius: 6px;
   padding: 6px;
@@ -648,7 +648,7 @@ html[data-theme="dark"] .tikz-figure:not(.tikz-real) svg:not(.tikz-precompilado)
   mix-blend-mode: screen;
 }
 html[data-theme="dark"] .tikz-figure.tikz-real svg,
-html[data-theme="dark"] .tikz-figure .tikz-precompilado {
+html[data-theme="dark"] .tikz-figure .tikz-precompilado:not(.tikz-precompilado-v2) {
   background: #ffffff;
   border-radius: 6px;
   padding: 8px;
@@ -657,13 +657,13 @@ html[data-theme="dark"] .tikz-figure .tikz-precompilado {
 }
 /* En subfiguras lado a lado (.multi-figure-row), el fondo claro se aplica al
    contenedor estirado para garantizar el mismo nivel superior, base y altura. */
-html[data-theme="dark"] .multi-figure-item > .tikz-figure:has(.tikz-precompilado),
+html[data-theme="dark"] .multi-figure-item > .tikz-figure:has(.tikz-precompilado:not(.tikz-precompilado-v2)),
 html[data-theme="dark"] .multi-figure-item > .tikz-figure.tikz-real {
   background: #ffffff;
   border-radius: 6px;
   padding: 8px;
 }
-html[data-theme="dark"] .multi-figure-item > .tikz-figure .tikz-precompilado,
+html[data-theme="dark"] .multi-figure-item > .tikz-figure .tikz-precompilado:not(.tikz-precompilado-v2),
 html[data-theme="dark"] .multi-figure-item > .tikz-figure.tikz-real svg {
   background: transparent;
   border-radius: 0;
