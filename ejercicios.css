@@ -29,6 +29,7 @@
 .ex-section-body {background:#fff;border:1px solid var(--border-color);border-top:0;border-radius:0 0 8px 8px;overflow:hidden;}
 .ex-unit-head{background:#f8f9fa;padding:11px 18px;border-top:1px solid #eceff2;border-bottom:1px solid #eceff2;color:#47515a;font-size:.83rem;font-weight:700;}
 .ex-unit-head:first-child{border-top:0;}
+.ex-propuestos-head{margin:0;}
 .ex-card{display:flex;align-items:center;gap:15px;padding:17px 18px;border-bottom:1px solid #ebedef;}
 .ex-card:last-child{border-bottom:0;}
 .ex-fileicon{flex:0 0 52px;height:50px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;font-weight:800;font-size:.72rem;}

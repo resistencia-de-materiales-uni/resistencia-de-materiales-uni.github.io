@@ -93,20 +93,22 @@
   // cuando ya existe un orden manual.
   const fechaEjercicio = e => Date.parse(e.fecha||0)||0;
   const posicionEditorial = e => Number.isSafeInteger(e.orden) && e.orden>=0 ? e.orden : Number.MAX_SAFE_INTEGER;
+  const esProblemaPropuesto = e => e.unidad==='unidad4' && e.seccion==='propuestos';
+  function compararSeccion(a,b) { return Number(esProblemaPropuesto(a))-Number(esProblemaPropuesto(b)); }
   function compararOrdenEditorial(a,b) {
-    return (a.unidad===b.unidad?MC325Publicaciones.prioridad('ejercicios',a.unidad,a.id,b.id):0) || posicionEditorial(a)-posicionEditorial(b)
+    return compararSeccion(a,b) || (a.unidad===b.unidad?MC325Publicaciones.prioridad('ejercicios',a.unidad,a.id,b.id):0) || posicionEditorial(a)-posicionEditorial(b)
       || fechaEjercicio(b)-fechaEjercicio(a)
       || String(a.id).localeCompare(String(b.id));
   }
   function ordenarEjercicios(arr) {
     const orden=$('ex-orden').value;
-    return arr.sort((a,b)=>orden==='titulo'
+    return arr.sort((a,b)=>compararSeccion(a,b) || (esProblemaPropuesto(a) ? compararOrdenEditorial(a,b) : orden==='titulo'
       ? String(a.titulo).localeCompare(String(b.titulo),'es')
       : orden==='antiguos'
         ? fechaEjercicio(a)-fechaEjercicio(b)
         : orden==='recientes'
           ? fechaEjercicio(b)-fechaEjercicio(a)
-          : compararOrdenEditorial(a,b));
+          : compararOrdenEditorial(a,b)));
   }
   // Las flechas funcionan exclusivamente dentro de la misma unidad.
   // Guardar solo los registros cuya posición cambió evita alterar ejercicios
@@ -114,8 +116,9 @@
   function moverEjercicio(id, desplazamiento) {
     if(!estado.admin||!MC325Publicaciones.modoDocente()||![-1,1].includes(desplazamiento)||$('ex-buscar').value.trim()||$('ex-orden').value!=='personalizado')return;
     const e=estado.ejercicios.find(x=>String(x.id)===String(id));if(!e)return;
-    const ids=estado.ejercicios.filter(x=>x.unidad===e.unidad).sort(compararOrdenEditorial).map(x=>String(x.id));
-    const vecino=ids[ids.indexOf(String(id))+desplazamiento];if(vecino)MC325Publicaciones.mover('ejercicios',e.unidad,ids,id,vecino);
+    const grupo=estado.ejercicios.filter(x=>x.unidad===e.unidad).sort(compararOrdenEditorial);
+    const vecino=grupo[grupo.findIndex(x=>String(x.id)===String(id))+desplazamiento];
+    if(vecino && !compararSeccion(e,vecino))MC325Publicaciones.mover('ejercicios',e.unidad,grupo.map(x=>String(x.id)),id,vecino.id);
   }
   function unidadesEnOrden(arr) {
     const ordenUnidad=new Map(estado.unidades.map((u,i)=>[u.id,i]));
@@ -165,7 +168,7 @@
     const unidad=$('ex-filtro-unidad').value;
     const arr=estado.ejercicios.filter(e=>
       (unidad==='todas'||e.unidad===unidad) &&
-      terminos.every(t => normalizar(`${e.titulo} ${e.descripcion||''} ${e.autor||''} ${nombreUnidad(e.unidad)}`).includes(t))
+      terminos.every(t => normalizar(`${e.titulo} ${e.descripcion||''} ${e.autor||''} ${nombreUnidad(e.unidad)} ${esProblemaPropuesto(e)?'Problemas propuestos':''}`).includes(t))
     );
     $('ex-count-total').textContent=`${arr.length} ${arr.length===1?'ejercicio':'ejercicios'}`;
     const contenedor=$('ex-lista-unificada');
@@ -177,9 +180,14 @@
     const buscando=Boolean($('ex-buscar').value.trim()) || $('ex-orden').value!=='personalizado';
     contenedor.innerHTML=ids.map(id=>{
       const grupoCompleto=estado.ejercicios.filter(e=>e.unidad===id).sort(compararOrdenEditorial);
-      const posiciones=new Map(grupoCompleto.map((e,i)=>[String(e.id),i]));
-      return `<div class="ex-unit-head">${escapar(nombreUnidad(id))}</div>${ordenarEjercicios(arr.filter(e=>e.unidad===id))
-        .map(e=>crearCard(e,posiciones.get(String(e.id)),grupoCompleto.length,buscando)).join('')}`;
+      const renderGrupo = items => {
+        const posiciones=new Map(grupoCompleto.filter(e=>!compararSeccion(e,items[0])).map((e,i)=>[String(e.id),i]));
+        return items.map(e=>crearCard(e,posiciones.get(String(e.id)),posiciones.size,buscando)).join('');
+      };
+      const ordenados=ordenarEjercicios(arr.filter(e=>e.unidad===id));
+      const resueltos=ordenados.filter(e=>!esProblemaPropuesto(e));
+      const propuestos=ordenados.filter(esProblemaPropuesto);
+      return `<div class="ex-unit-head">${escapar(nombreUnidad(id))}</div>${resueltos.length?renderGrupo(resueltos):''}${propuestos.length?`<h3 class="ex-unit-head ex-propuestos-head">Problemas propuestos</h3>${renderGrupo(propuestos)}`:''}`;
     }).join('');
     return arr.length;
   }
@@ -305,6 +313,7 @@
       autor, formato,
       fecha:anterior?.fecha || new Date().toISOString(),
       ...(anterior?.unidad===$('ex-unidad').value && posicionEditorial(anterior)!==Number.MAX_SAFE_INTEGER ? {orden:anterior.orden} : {}),
+      ...(anterior?.seccion==='propuestos' && $('ex-unidad').value==='unidad4' ? {seccion:anterior.seccion} : {}),
       ruta:anterior?.ruta||null,
       archivoLocalId: formato==='pdf'?(anterior?.formato==='pdf'?anterior.archivoLocalId||null:null):null,
       enunciadoRuta: formato==='web' && anterior?.formato==='web' ? anterior.enunciadoRuta||null : null,
@@ -354,7 +363,9 @@
         .replace(/\$\\val\$/g,'\\val')
         .replace(/\$([^$]+)\$/g,(_,formulaTikz)=>'$'+formulaTikz.replace(/(\d)\.(\d)/g,'$1\\mbox{.}$2').replace(/\//g,'\\mbox{/}')+'$')
         .trim();
-      const idx=bloquesTikz.push(nube||precompiladoGit?codigoTikz:codigoLimpio)-1;
+      // Los contornos SVG conservan los rótulos TikZ sin depender de fuentes web.
+      const usarSvgLocal=!nube && /(?:^|\s)data-precompilado\s*=\s*(["\u0027])true\1/i.test(attrs);
+      const idx=bloquesTikz.push({codigo:nube||precompiladoGit||usarSvgLocal?codigoTikz:codigoLimpio,usarSvgLocal})-1;
       return `\n\n<div class="tikz-figure${claseReal}" data-ex-tikz="${idx}"></div>\n\n`;
     });
     preparado=preparado.replace(/\$\$([\s\S]+?)\$\$/g,(_match,tex)=>{
@@ -389,16 +400,16 @@
       
       const idx=Number(el.dataset.exTikz);
       el.removeAttribute('data-ex-tikz');
-      const codigo=bloquesTikz[idx];
+      const {codigo,usarSvgLocal}=bloquesTikz[idx]||{};
       if(!codigo)return;
-      if(precompiladoGit){window.MC325Tikz.mostrar(el,codigo,"v2");return;}
+      if(precompiladoGit||usarSvgLocal){window.MC325Tikz.mostrar(el,codigo,"v2");return;}
       if(nube){MC325Publicaciones.tikz(el,codigo);return;}
       const scriptTikz=document.createElement('script');
       scriptTikz.type='text/tikz';
       scriptTikz.textContent=codigo;
       el.appendChild(scriptTikz);
     });
-    if(!nube && !precompiladoGit && bloquesTikz.length>0 && typeof window.onload==='function'){
+    if(!nube && !precompiladoGit && bloquesTikz.some(bloque=>!bloque.usarSvgLocal) && typeof window.onload==='function'){
       setTimeout(()=>{ window.onload(); },60);
     }
   }
@@ -487,7 +498,7 @@
     $('ex-lector-titulo').textContent=e.titulo;
     $('ex-lector-enunciado').hidden=!tieneEnunciado(e);
     const fechaTexto=formatoFecha(e.fecha);
-    $('ex-lector-meta').textContent=`${nombreUnidad(e.unidad)} · ${e.origen==='clase'?'Hecho en clase':'Aporte de estudiante'} · ${e.autor||'Sin autor'}${fechaTexto?` · ${fechaTexto}`:''}`;
+    $('ex-lector-meta').textContent=`${nombreUnidad(e.unidad)} · ${esProblemaPropuesto(e)?'Problemas propuestos · ':''}${e.origen==='clase'?'Hecho en clase':'Aporte de estudiante'} · ${e.autor||'Sin autor'}${fechaTexto?` · ${fechaTexto}`:''}`;
     const out=$('ex-lector-contenido');out.replaceChildren();out.textContent='Cargando ejercicio...';$('ex-lector-indice').hidden=true;
     try {
       const markdown=e.publicacionId?await MC325Publicaciones.leer(e):await D.obtenerMarkdown(e);

@@ -57,7 +57,7 @@
     }
     expand(group, open) {
       group.classList.toggle('toc-expanded', open);
-      group.querySelector('.toc-expand')?.setAttribute('aria-expanded', String(open));
+      group.querySelector(':scope > .toc-section-row > .toc-expand')?.setAttribute('aria-expanded', String(open));
     }
     activate(id) {
       const selected = this.links.get(id) || [];
@@ -71,8 +71,9 @@
       // No cerrar grupos que el usuario abrió manualmente (incluye otros capítulos).
       if (this.active !== id) {
         selected.forEach(a => {
-          const group = a.closest('.toc-section');
-          if (group) this.expand(group,true);
+          for (let group = a.closest('.toc-section'); group; group = group.parentElement.closest('.toc-section')) {
+            this.expand(group,true);
+          }
         });
         this.active = id;
       }
@@ -140,10 +141,10 @@
           this.register(item.id, a);
           return a;
         };
-        groups.forEach(group => {
+        const appendGroup = (parent, group) => {
           const li = document.createElement('li'); li.className = 'toc-section';
           const row = document.createElement('div'); row.className = 'toc-section-row';
-          row.append(makeLink(group)); li.append(row); list.append(li);
+          row.append(makeLink(group)); li.append(row); parent.append(li);
           if (!group.children?.length) return;
           const sub = document.createElement('ul'); sub.className = 'toc-children';
           const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'toc-expand';
@@ -153,12 +154,14 @@
           this.expand(li, !!group.open);
           btn.addEventListener('click', () => this.expand(li, !li.classList.contains('toc-expanded')));
           group.children.forEach(item => {
+            if (item.children?.length) { appendGroup(sub,item); return; }
             const child = document.createElement('li'), a = makeLink(item);
             a.classList.add('toc-sub-link');
             if (item.level4) a.classList.add('toc-sub-nivel4');
             child.append(a); sub.append(child);
           });
-        });
+        };
+        groups.forEach(group => appendGroup(list,group));
         if (groups.length) dest.append(list);
         else if (this.emptyMessage) {
           const notice = document.createElement('p');
@@ -170,7 +173,7 @@
       this.schedule();
       return this.destinations;
     }
-    build(content = this.content) {
+    build(content = this.content, {seccionAnidada} = {}) {
       this.reset();
       const headings = this.setHeadings(content.querySelectorAll('h2,h3,h4'));
       const hasH2 = headings.some(h => h.tagName === 'H2');
@@ -178,7 +181,11 @@
       headings.forEach(h => {
         const item = {id:h.id, text:h.textContent.trim(), heading:h, level4:h.tagName==='H4', children:[]};
         if (h.tagName === 'H2' || !groups.length || (!hasH2 && h.tagName === 'H3')) groups.push(item);
-        else groups.at(-1).children.push(item);
+        else {
+          const group = groups.at(-1);
+          const parent = group.text === seccionAnidada && item.level4 ? group.children.at(-1) : null;
+          (parent && !parent.level4 ? parent : group).children.push(item);
+        }
       });
       return this.render(groups);
     }

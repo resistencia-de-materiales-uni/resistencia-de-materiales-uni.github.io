@@ -160,7 +160,12 @@
         const subt=htmlTag('div','mc325-hybrid-leaves');
         const items=S.items.filter(x=>x.unidad===u.id);
         const arr=items;
+        let propuestos=false;
         arr.forEach(item=>{
+          if(!art && u.id==='unidad4' && item.seccion==='propuestos' && !propuestos){
+            subt.append(htmlTag('strong','mc325-hybrid-entry','Problemas propuestos'));
+            propuestos=true;
+          }
           const dest=art?'materiales.html?articulo='+en(item.id):'ejercicios.html?ejercicio='+en(item.id);
           subt.append(createEntry(item.titulo||'Sin título',dest,'item',{unit:u.id,item:item.id},S.item===idKey(item)));
         });
@@ -296,7 +301,7 @@
     const data=window.MC325CatalogoLateral;
     if(!data||data.seccion!==area)return;
     const items=data.items.filter(isWeb);
-    const fingerprint=JSON.stringify(data.unidades.map(u=>[u.id,u.nombre]))+JSON.stringify(items.map(x=>[x.id,x.unidad,x.titulo,x.ciclo,x.pc,x.tipo,x.formato]));
+    const fingerprint=JSON.stringify(data.unidades.map(u=>[u.id,u.nombre]))+JSON.stringify(items.map(x=>[x.id,x.unidad,x.titulo,x.ciclo,x.pc,x.tipo,x.formato,x.seccion]));
     const changed=!S.ready||fingerprint!==S.signature;
     if(changed){S.unidades=data.unidades;S.items=items;S.signature=fingerprint;S.ready=true;}
     syncSelection();if(changed)render();
