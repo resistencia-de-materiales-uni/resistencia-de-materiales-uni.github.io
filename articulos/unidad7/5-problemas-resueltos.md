@@ -2451,6 +2451,1504 @@ que resulta constante en toda la viga: en la punta $h\to 0$, pero $V$ también t
 * *Perfil de altura:* $h(x)=h_0\,x/L$, con $x$ medida desde el extremo libre (perfil triangular).
 * *Constante:* $h_0=L\sqrt{\dfrac{3w}{b\,\sigma_{\mathrm{adm}}}}$, es decir, $\sigma_{\mathrm{adm}}=\dfrac{3wL^2}{b\,h_0^2}$.
 * *Esfuerzo cortante máximo:* $\tau=\dfrac{3wL}{2\,b\,h_0}$, constante en toda la viga. *Ahorro de material:* $50\,\%$ frente a la viga prismática de altura $h_0$.
+
+### Problema 7: voladizo troncocónico circular ($3d \to d$) bajo carga triangular
+
+*Enunciado.* Determine el esfuerzo normal máximo $\sigma_{\max}$, la posición de la sección crítica, el giro y la deflexión en el extremo libre de un voladizo troncocónico de longitud $L$, diámetro $3d$ en el empotramiento y $d$ en la punta, sometido a una carga distribuida triangular que crece linealmente desde $0$ en el empotramiento hasta $q$ en el extremo libre.
+
+*Datos y supuestos.* Longitud $L$; diámetro en $x=0$ igual a $3d$; diámetro en $x=L$ igual a $d$; módulo de elasticidad $E$. La carga actúa verticalmente hacia abajo con intensidad lineal $q(\xi)=q\,\xi/L$. Se desprecia el peso propio.
+
+<script type="text/tikz">
+\begin{tikzpicture}[>=stealth]
+  \draw[->,>=stealth,black!75,line width=0.7pt] (0,0)--(9.65,0) node[right,font=\scriptsize]{$x$};
+  \draw[->,>=stealth,black!75,line width=0.7pt] (0,0)--(0,2.45) node[above,font=\scriptsize]{$y$};
+  % empotramiento circular 3D
+  \fill[gray!22] (-0.85,1.55)--(0,1.55)--(0,-1.55)--(-0.85,-1.55)--cycle;
+  \fill[gray!22] (-0.85,0) ellipse (0.403cm and 1.55cm);
+  \draw[line width=1.25pt] (-0.85,1.55)--(0,1.55) (-0.85,-1.55)--(0,-1.55);
+  \draw[line width=1.25pt] (-0.85,1.55) arc[start angle=90,end angle=270,x radius=0.403cm,y radius=1.55cm];
+  \draw[fill=gray!18,line width=1.25pt] (0,0) ellipse (0.403cm and 1.55cm);
+  % tronco de cono 3D
+  \fill[cyan!20] (0,1.2)--(8,0.4)--(8,-0.4)--(0,-1.2)--cycle;
+  \fill[cyan!20] (8,0) ellipse (0.104cm and 0.4cm);
+  \draw[line width=1.25pt] (0,1.2)--(8,0.4) (0,-1.2)--(8,-0.4);
+  \draw[line width=1.25pt] (0,1.2) arc[start angle=90,end angle=270,x radius=0.312cm,y radius=1.2cm];
+  \draw[dashed,black!40,line width=0.75pt] (0,-1.2) arc[start angle=-90,end angle=90,x radius=0.312cm,y radius=1.2cm];
+  \draw[line width=1.25pt] (8,0) ellipse (0.104cm and 0.4cm);
+  \draw[dashdotted,black!55,line width=0.7pt] (-0.15,0)--(8.25,0);
+  % carga triangular
+  \draw[green!55!black,very thick] (0,1.2)--(8,2.05) node[right,font=\small]{$q$};
+  \foreach \i in {1,2,...,8}{\draw[->,>=stealth,green!55!black,thick] (\i,{1.2+0.10625*\i})--(\i,{1.2-0.1*\i+0.04});}
+  \draw[->,>=stealth,red!75!black,very thick] (5.333,2.55)--(5.333,1.82);
+  \node[red!75!black,font=\scriptsize,anchor=south] at (5.333,2.58){$W=\frac{1}{2}qL\ (x_G=\frac{2}{3}L)$};
+  % cotas
+  \draw[gray!65,line width=0.55pt] (-1.85,1.2)--(-0.85,1.2) (-1.85,-1.2)--(-0.85,-1.2);
+  \draw[<->,>=stealth,blue!70!black,thick] (-1.65,-1.2)--(-1.65,1.2) node[midway,left,font=\scriptsize]{$3d$};
+  \draw[gray!65,line width=0.55pt] (8,0.4)--(8.85,0.4) (8,-0.4)--(8.85,-0.4);
+  \draw[<->,>=stealth,blue!70!black,thick] (8.65,-0.4)--(8.65,0.4);
+  \node[blue!70!black,font=\scriptsize,right] at (8.68,0.24){$d$};
+  \draw[gray!65,line width=0.55pt,dotted] (0,-1.62)--(0,-2.25) (8,-0.45)--(8,-2.25);
+  \draw[<->,>=stealth,blue!70!black,thick] (0,-2.12)--(8,-2.12) node[midway,above,font=\scriptsize]{$L$};
+\end{tikzpicture}
+</script>
+
+Figura 37.1: Problema 37: voladizo troncocónico $3d\to d$ bajo carga triangular $q(\xi)=q\xi/L$.
+
+**Paso 1: fórmulas geométricas de la sección y equilibrio global en el empotramiento.** Colocamos el origen $x=0$ en el empotramiento izquierdo y definimos la coordenada adimensional $\alpha=x/L\in[0,1]$. Interpolando linealmente el diámetro entre $x=0$ ($3d$) y $x=L$ ($d$):
+
+$$
+d_x = d_{\mathrm{inicial}}+\frac{d_{\mathrm{final}}-d_{\mathrm{inicial}}}{L}\,x = 3d+\frac{d-3d}{L}\,x = 3d-2d\,\frac{x}{L} = d(3-2\alpha)
+$$
+
+*Verificación en extremos:* si $\alpha=0\implies d_0=3d$; si $\alpha=1\implies d_L=d(3-2)=d$. Para una sección circular maciza de diámetro $D=d_x$, el momento de inercia centroidal $I_x$ y el módulo resistente elástico $S_x$ son:
+
+$$
+\begin{aligned}
+I_x &= \frac{\pi\,d_x^4}{64} = \frac{\pi\big[d(3-2\alpha)\big]^4}{64} = \frac{\pi\,d^4}{64}(3-2\alpha)^4, \\
+S_x &= \frac{I_x}{d_x/2} = \frac{\pi\,d_x^3}{32} = \frac{\pi\,d^3}{32}(3-2\alpha)^3.
+\end{aligned}
+$$
+
+La carga triangular tiene base $L$ y altura $q$, por lo que su resultante total es $W=\frac{1}{2}qL$ hacia abajo, ubicada en el centroide del triángulo a $x_G=\frac{2}{3}L$ del empotramiento:
+
+$$
+\begin{aligned}
+\sum F_y &= 0 \implies R_A = W = \frac{1}{2}qL\ (\uparrow), \\
+\sum M_A &= 0 \implies M_A = W\cdot x_G = \left(\frac{1}{2}qL\right)\left(\frac{2}{3}L\right) = \frac{1}{3}qL^2\ (\circlearrowleft).
+\end{aligned}
+$$
+
+**Paso 2: corte transversal y cálculo de $V_x$ y $M_x$ desde cero.** Hacemos un corte imaginario en $x=\alpha L$ y aislamos el **tramo libre derecho** $[x,L]$, de longitud $\Delta L=L-x=L(1-\alpha)$ (Figura 37.2b). En la sección de corte la ordenada de la carga vale $q(x)=q\frac{x}{L}=q\alpha$, mientras que en la punta vale $q$. La carga distribuida sobre el tramo aislado forma un **trapecio** de base menor $q\alpha$, base mayor $q$ y longitud $L(1-\alpha)$, que descomponemos en dos figuras elementales:
+
+1. **Rectángulo inferior** de altura $q\alpha$ y base $L(1-\alpha)$: su resultante es $F_1=qL\alpha(1-\alpha)$, aplicada en su centro geométrico a distancia $d_1=\frac{L(1-\alpha)}{2}$ de la sección de corte.
+2. **Triángulo superior** de altura $q(1-\alpha)$ y base $L(1-\alpha)$: su resultante es $F_2=\frac{qL}{2}(1-\alpha)^2$, aplicada en su centroide (a $2/3$ desde el vértice agudo en el corte) a distancia $d_2=\frac{2}{3}L(1-\alpha)$ de la sección de corte.
+
+<script type="text/tikz">
+\begin{tikzpicture}[>=stealth]
+  % (a) Viga completa y plano de corte
+  \node[font=\small\bfseries,blue!60!black,anchor=west] at (-1.5,3.45){(a) Viga completa y plano de corte $x$-$x$};
+  \fill[gray!22] (-0.8,1.45)--(0,1.45)--(0,-1.45)--(-0.8,-1.45)--cycle;
+  \fill[gray!22] (-0.8,0) ellipse (0.377cm and 1.45cm);
+  \draw[line width=1.25pt] (-0.8,1.45)--(0,1.45) (-0.8,-1.45)--(0,-1.45);
+  \draw[line width=1.25pt] (-0.8,1.45) arc[start angle=90,end angle=270,x radius=0.377cm,y radius=1.45cm];
+  \draw[fill=gray!18,line width=1.25pt] (0,0) ellipse (0.377cm and 1.45cm);
+  \fill[cyan!20] (0,1.12)--(8.4,0.38)--(8.4,-0.38)--(0,-1.12)--cycle;
+  \fill[cyan!20] (8.4,0) ellipse (0.099cm and 0.38cm);
+  \draw[line width=1.25pt] (0,1.12)--(8.4,0.38) (0,-1.12)--(8.4,-0.38);
+  \draw[line width=1.25pt] (0,1.12) arc[start angle=90,end angle=270,x radius=0.291cm,y radius=1.12cm];
+  \draw[dashed,black!40,line width=0.75pt] (0,-1.12) arc[start angle=-90,end angle=90,x radius=0.291cm,y radius=1.12cm];
+  \draw[line width=1.25pt] (8.4,0) ellipse (0.099cm and 0.38cm);
+  \draw[dashdotted,black!55,line width=0.7pt] (-0.15,0)--(8.65,0);
+  \draw[green!55!black,very thick] (0,1.12)--(8.4,1.95) node[right,font=\small]{$q$};
+  \foreach \i in {1.05,2.10,...,7.35}{\draw[->,>=stealth,green!55!black,thick] (\i,{1.12+0.0988*\i})--(\i,{1.12-0.0881*\i+0.04});}
+  \draw[->,>=stealth,green!55!black,thick] (8.4,1.95)--(8.4,0.42);
+  \draw[green!55!black,dashed,thick] (3.36,0) ellipse (0.19cm and 0.824cm);
+  \node[green!55!black,font=\scriptsize,anchor=north] at (3.36,-0.92){corte $x$-$x$};
+  \draw[gray!65,line width=0.55pt,dotted] (0,1.60)--(0,2.55) (3.36,1.52)--(3.36,2.55) (8.4,2.02)--(8.4,2.55);
+  \draw[<->,>=stealth,green!55!black,thick] (0,2.42)--(3.36,2.42) node[midway,above,font=\scriptsize]{$x=\alpha L$};
+  \draw[<->,>=stealth,blue!70!black,thick] (3.36,2.42)--(8.4,2.42) node[midway,above,font=\scriptsize]{$L(1-\alpha)$};
+
+  % (b) Tramo libre en equilibrio
+  \begin{scope}[yshift=-5.55cm]
+    \node[font=\small\bfseries,blue!60!black,anchor=west] at (-1.5,2.35){(b) Tramo libre $[x,L]$ (rect\'angulo + tri\'angulo)};
+    \fill[cyan!20] (0,0.824)--(5.04,0.38)--(5.04,-0.38)--(0,-0.824)--cycle;
+    \fill[cyan!20] (5.04,0) ellipse (0.099cm and 0.38cm);
+    \draw[line width=1.25pt] (0,0.824)--(5.04,0.38) (0,-0.824)--(5.04,-0.38);
+    \draw[line width=1.25pt] (0,0.824) arc[start angle=90,end angle=270,x radius=0.214cm,y radius=0.824cm];
+    \draw[dashed,black!40,line width=0.75pt] (0,-0.824) arc[start angle=-90,end angle=90,x radius=0.214cm,y radius=0.824cm];
+    \draw[line width=1.25pt] (5.04,0) ellipse (0.099cm and 0.38cm);
+    \draw[dashdotted,black!55,line width=0.7pt] (-0.15,0)--(5.29,0);
+    \draw[green!55!black,dashed,thick] (0,0) ellipse (0.19cm and 0.824cm);
+    \fill[green!12] (0,1.25)--(0,1.45)--(5.04,1.95)--(5.04,1.25)--cycle;
+    \draw[green!55!black,very thick] (0,1.45)--(5.04,1.95) node[right,font=\scriptsize]{$q$};
+    \draw[green!55!black,dashed,thick] (0,1.45)--(5.04,1.45);
+    \draw[green!55!black,thick] (0,1.25)--(5.04,1.25);
+    \node[green!55!black,font=\scriptsize,left] at (-0.06,1.35){$q\alpha$};
+    \draw[->,>=stealth,red!75!black,very thick] (2.52,1.21)--(2.52,0.58) node[left,pos=0.48,font=\scriptsize]{$F_1$};
+    \draw[->,>=stealth,red!75!black,very thick] (3.36,1.21)--(3.36,0.52) node[right,pos=0.48,font=\scriptsize]{$F_2$};
+    \draw[->,>=stealth,red!75!black,very thick] (-0.42,-0.92)--(-0.42,0.48) node[left,font=\scriptsize,pos=0.88]{$V_x$};
+    \draw[->,>=stealth,red!75!black,very thick] (-1.05,0.62) arc[start angle=100,end angle=265,radius=0.68];
+    \node[font=\scriptsize,red!75!black] at (-1.58,0){$M_x$};
+    \draw[gray!65,line width=0.55pt,dotted] (0,-0.88)--(0,-1.65) (5.04,-0.42)--(5.04,-1.65);
+    \draw[<->,>=stealth,blue!70!black,thick] (0,-1.52)--(5.04,-1.52) node[midway,below,font=\scriptsize]{$L-x=L(1-\alpha)$};
+  \end{scope}
+
+  % (c) Sección transversal
+  \begin{scope}[xshift=9.35cm,yshift=-5.55cm]
+    \node[font=\small\bfseries,blue!60!black] at (0,2.35){(c) Secci\'on $x$-$x$};
+    \draw[fill=green!12,draw=green!55!black,line width=1.25pt] (0,0) circle (0.76);
+    \draw[dashdotted,black!55,line width=0.7pt] (-1.05,0)--(1.05,0) node[right,font=\scriptsize]{$z$};
+    \draw[<->,>=stealth,blue!70!black,thick] (-0.76,0)--(0.76,0);
+    \node[blue!70!black,font=\scriptsize,fill=white,inner sep=1.2pt] at (0,0.24){$d_x$};
+    \node[font=\scriptsize,gray!75!black] at (0,-1.18){$d_x=d(3-2\alpha)$};
+    \node[font=\scriptsize,gray!75!black] at (0,-1.62){$S_x=\frac{\pi}{32}d^3(3-2\alpha)^3$};
+  \end{scope}
+\end{tikzpicture}
+</script>
+
+Figura 37.2: Problema 37: método de las secciones con descomposición trapezoidal de la carga sobre $[x,L]$.
+
+Aplicamos equilibrio estático al tramo libre $[x,L]$ ($\sum F_y=0$ y $\sum M_{\text{corte}}=0$):
+
+$$
+\begin{aligned}
+V_x &= F_1 + F_2 = qL\alpha(1-\alpha) + \frac{qL}{2}(1-\alpha)^2 = \frac{q\,L}{2}(1-\alpha^2), \\[4pt]
+M_x &= F_1 d_1 + F_2 d_2 = qL\alpha(1-\alpha)\cdot\frac{L(1-\alpha)}{2} + \frac{qL}{2}(1-\alpha)^2\cdot\frac{2}{3}L(1-\alpha) \\
+    &= \frac{q\,L^2}{6}(1-\alpha)^2\big[3\alpha+2(1-\alpha)\big] = \frac{q\,L^2}{6}(1-\alpha)^2(2+\alpha).
+\end{aligned}
+$$
+
+*Comprobación:* En $\alpha=0$, $V_0=\frac{1}{2}qL=R_A$ y $M_0=\frac{1}{3}qL^2=M_A$. Además, expandiendo $(1-\alpha)^2(2+\alpha)=2-3\alpha+\alpha^3$, se verifica $\frac{dM_x}{dx}=\frac{1}{L}\frac{dM_x}{d\alpha}=\frac{qL}{6}(-3+3\alpha^2)=-V_x$.
+
+**Paso 3: esfuerzo normal máximo y localización de la sección crítica.** Sustituimos $M_x$ y $S_x$ en la fórmula de Navier $\sigma_x=M_x/S_x$:
+
+$$
+\sigma_x = \frac{M_x}{S_x} = \frac{\frac{qL^2}{6}(1-\alpha)^2(2+\alpha)}{\frac{\pi d^3}{32}(3-2\alpha)^3} = \frac{16\,q\,L^2}{3\,\pi\,d^3}\,\underbrace{\frac{(1-\alpha)^2(2+\alpha)}{(3-2\alpha)^3}}_{\sigma'(\alpha)}
+$$
+
+Para hallar el máximo de $\sigma'(\alpha)=u(\alpha)/v(\alpha)$ aplicamos la regla del cociente con $u(\alpha)=(1-\alpha)^2(2+\alpha)$ ($u'=-3(1-\alpha)(1+\alpha)$) y $v(\alpha)=(3-2\alpha)^3$ ($v'=-6(3-2\alpha)^2$):
+
+$$
+\begin{aligned}
+\frac{d\sigma'}{d\alpha} &= \frac{-3(1-\alpha)(1+\alpha)(3-2\alpha)^3 - (1-\alpha)^2(2+\alpha)\big[-6(3-2\alpha)^2\big]}{(3-2\alpha)^6} \\
+&= \frac{3(1-\alpha)\big[(-3-\alpha+2\alpha^2) + (4-2\alpha-2\alpha^2)\big]}{(3-2\alpha)^4} = \frac{3(1-\alpha)(1-3\alpha)}{(3-2\alpha)^4} = 0.
+\end{aligned}
+$$
+
+En el interior de la viga ($\alpha<1$), el numerador se anula únicamente cuando $1-3\alpha=0\implies\alpha^*=\frac{1}{3}$. Analizando el signo: para $0\le\alpha<1/3$, $(1-3\alpha)>0\implies\frac{d\sigma'}{d\alpha}>0$ (creciente); para $1/3<\alpha<1$, $(1-3\alpha)<0\implies\frac{d\sigma'}{d\alpha}<0$ (decreciente). Por tanto, $x^*=L/3$ ($d_{x^*}=\frac{7}{3}d$) es un **máximo absoluto**:
+
+$$
+\sigma_{\max} = \frac{16\,q\,L^2}{3\,\pi\,d^3}\cdot\frac{(1-1/3)^2(2+1/3)}{(7/3)^3} = \frac{16\,q\,L^2}{3\,\pi\,d^3}\cdot\frac{(2/3)^2(7/3)}{(7/3)^3} = \frac{64\,q\,L^2}{147\,\pi\,d^3}
+$$
+
+<script type="text/tikz">
+\begin{tikzpicture}[>=stealth,xscale=9.2,yscale=34]
+  \node[font=\small\bfseries,blue!60!black] at (0.5,0.128){Perfil del esfuerzo normal adimensional $\sigma'(\alpha)=\sigma_x/(16qL^2/3\pi d^3)$};
+  \foreach \y in {0.02,0.04,0.06,0.08,0.10}{\draw[gray!20] (0,\y)--(1,\y);}
+  \foreach \x in {0.2,0.4,0.6,0.8,1.0}{\draw[gray!20] (\x,0)--(\x,0.10);}
+  \fill[cyan!14] (0,0)--(0,0.0741)--(0.1,0.0775)--(0.2,0.0801)--(0.3333,0.0816)--(0.5,0.0781)--(0.65,0.0661)--(0.8,0.0408)--(0.9,0.0168)--(1,0)--cycle;
+  \draw[blue!60!black,very thick] plot[smooth] coordinates {(0,0.0741)(0.1,0.0775)(0.2,0.0801)(0.3333,0.0816)(0.5,0.0781)(0.65,0.0661)(0.8,0.0408)(0.9,0.0168)(1,0)};
+  \draw[green!55!black,dashed,thick] (0,0.0741)--(1,0.0741);
+  \draw[red!75!black,dotted,thick] (0.3333,0)--(0.3333,0.0816);
+  \node[circle,fill=red!75!black,inner sep=1.6pt] at (0.3333,0.0816) {};
+  \node[red!75!black,font=\scriptsize,anchor=south west] at (0.35,0.083){$\sigma'_{\max}=4/49\approx0{,}0816$ ($\alpha^*=1/3$)};
+  \node[green!55!black,font=\scriptsize,anchor=north west,fill=cyan!14,inner sep=1.5pt] at (0.02,0.0715){Viga prism\'atica $3d$: $\sigma'_{\mathrm{ref}}=2/27\approx0{,}0741$};
+  \draw[->,>=stealth,black!75,line width=0.7pt] (0,0)--(1.04,0) node[right,font=\scriptsize]{$\alpha=x/L$};
+  \draw[->,>=stealth,black!75,line width=0.7pt] (0,0)--(0,0.112) node[above,font=\scriptsize]{$\sigma'(\alpha)$};
+  \foreach \x/\t in {0/{0,0},0.2/{0,2},0.4/{0,4},0.6/{0,6},0.8/{0,8},1/{1,0}}{\draw (\x,0)--(\x,-0.002) node[below,font=\scriptsize]{\t};}
+  \foreach \y/\t in {0/{0,00},0.02/{0,02},0.04/{0,04},0.06/{0,06},0.08/{0,08},0.10/{0,10}}{\draw (0,\y)--(-0.012,\y) node[left,font=\scriptsize]{\t};}
+\end{tikzpicture}
+</script>
+
+Figura 37.3: Problema 37: perfil del esfuerzo normal $\sigma'(\alpha)$ con pico en $x^*=L/3$.
+
+**Paso 4: integración paso a paso de giro y deflexión en el extremo libre.** Como el empotramiento en $x=0$ impide tanto el giro ($\theta_0=0$) como la flecha ($w_0=0$), por los teoremas de Mohr:
+
+$$
+\frac{M_x}{EI_x} = \frac{\frac{qL^2}{6}(1-\alpha)^2(2+\alpha)}{E\frac{\pi d^4}{64}(3-2\alpha)^4} = \frac{32\,q\,L^2}{3\,E\,\pi\,d^4}\frac{(1-\alpha)^2(2+\alpha)}{(3-2\alpha)^4}
+$$
+
+Hacemos el cambio de variable $c=3-2\alpha$ ($\alpha=\frac{3-c}{2}$, $1-\alpha=\frac{c-1}{2}$, $2+\alpha=\frac{7-c}{2}$, $dx=-\frac{L}{2}\,dc$, límites $c\in[1,3]$). Como $(1-\alpha)^2(2+\alpha)=\frac{-c^3+9c^2-15c+7}{8}$, dividimos entre $c^4$ e integramos para el giro $\theta$:
+
+$$
+\begin{aligned}
+\theta &= \int_0^L\frac{M_x}{EI_x}\,dx = \frac{32qL^2}{3E\pi d^4}\int_1^3\frac{-c^3+9c^2-15c+7}{8c^4}\,\frac{L}{2}\,dc = \frac{2qL^3}{3E\pi d^4}\int_1^3\left(-\frac{1}{c}+\frac{9}{c^2}-\frac{15}{c^3}+\frac{7}{c^4}\right)dc \\
+       &= \frac{2qL^3}{3E\pi d^4}\left[-\ln c-\frac{9}{c}+\frac{15}{2c^2}-\frac{7}{3c^3}\right]_1^3 = \frac{2qL^3}{3E\pi d^4}\left[\left(-\ln 3-\frac{365}{162}\right)-\left(-\frac{621}{162}\right)\right] \\
+       &= \frac{2qL^3}{3E\pi d^4}\left(\frac{128}{81}-\ln 3\right) \approx 0{,}3211\,\frac{q\,L^3}{E\,\pi\,d^4}.
+\end{aligned}
+$$
+
+Para la deflexión $\delta_{\max}$, multiplicamos por $L-x=L\frac{c-1}{2}$. Expandiendo $(c-1)(-c^3+9c^2-15c+7)=-c^4+10c^3-24c^2+22c-7$ y dividiendo entre $c^4$:
+
+$$
+\begin{aligned}
+\delta_{\max} &= \int_0^L(L-x)\,\frac{M_x}{EI_x}\,dx = \frac{qL^4}{3E\pi d^4}\int_1^3\left(-1+\frac{10}{c}-\frac{24}{c^2}+\frac{22}{c^3}-\frac{7}{c^4}\right)dc \\
+              &= \frac{qL^4}{3E\pi d^4}\left[-c+10\ln c+\frac{24}{c}-\frac{11}{c^2}+\frac{7}{3c^3}\right]_1^3 = \frac{qL^4}{3E\pi d^4}\left[\left(10\ln 3+\frac{313}{81}\right)-\frac{1161}{81}\right] \\
+              &= \frac{qL^4}{3E\pi d^4}\left(10\ln 3-\frac{848}{81}\right) \approx 0{,}1723\,\frac{q\,L^4}{E\,\pi\,d^4}.
+\end{aligned}
+$$
+
+**Paso 5: comparación con la viga prismática de diámetro $3d$.** Para un cilindro uniforme de diámetro $3d$ ($I_{\max}=\frac{81\pi d^4}{64}$), $\sigma_{\mathrm{ref}}=\frac{32qL^2}{81\pi d^3}$, $\theta_{\mathrm{ref}}=\frac{8qL^3}{81E\pi d^4}$ y $\delta_{\mathrm{ref}}=\frac{88qL^4}{1215E\pi d^4}$:
+
+$$
+\frac{\sigma_{\max}}{\sigma_{\mathrm{ref}}}=\frac{64/147}{32/81}=\frac{54}{49}\approx1{,}102,\qquad \frac{\delta_{\max}}{\delta_{\mathrm{ref}}}\approx2{,}380,\qquad \frac{\theta}{\theta_{\mathrm{ref}}}\approx3{,}251
+$$
+
+**Resultados del Problema 37**
+
+- *Sección crítica:* $x^*=L/3$ ($d_{x^*}=7d/3$), con $\sigma_{\max}=\dfrac{64\,q\,L^2}{147\,\pi\,d^3}$ ($1{,}10\times$ la viga prismática).
+- *Deflexión en el extremo libre:* $\delta_{\max}=\dfrac{1}{3}\left(10\ln 3-\dfrac{848}{81}\right)\dfrac{qL^4}{E\pi d^4}\approx0{,}0549\,\dfrac{q\,L^4}{E\,d^4}$ ($2{,}38\times$ la viga prismática).
+- *Giro en el extremo libre:* $\theta=\dfrac{2}{3}\left(\dfrac{128}{81}-\ln 3\right)\dfrac{qL^3}{E\pi d^4}\approx0{,}1022\,\dfrac{q\,L^3}{E\,d^4}$ ($3{,}25\times$ la viga prismática).
+
+---
+
+### Problema 8: viga simplemente apoyada rectangular ($h \to 2h \to h$) con carga uniforme
+
+*Enunciado.* Determine el esfuerzo normal máximo $\sigma_{\max}$, las secciones críticas, el giro máximo en los apoyos y la deflexión máxima de una viga simplemente apoyada de sección rectangular de ancho constante $b$, cuya altura crece linealmente de $h$ en los apoyos a $2h$ en el centro del claro, sometida a una carga distribuida uniforme $q$.
+
+*Datos y supuestos.* Luz $L$; ancho constante $b$; altura simétrica respecto al centro: $h(0)=h(L)=h$ y $h(L/2)=2h$; módulo de elasticidad $E$. Inercia máxima central $I_{\max}=\frac{b(2h)^3}{12}=\frac{2}{3}bh^3$. Se desprecia el peso propio.
+
+<script type="text/tikz">
+\begin{tikzpicture}[>=stealth]
+  \draw[->,>=stealth,black!75,line width=0.7pt] (-0.3,0)--(9.1,0) node[right,font=\scriptsize]{$x$};
+  \draw[->,>=stealth,black!75,line width=0.7pt] (0,0)--(0,2.2) node[above,font=\scriptsize]{$y$};
+  % viga simétrica en altura 3D
+  \draw[fill=cyan!14,draw=black,line width=1.2pt,line join=round]
+    (0,0.4)--(4,0.8)--(8,0.4)--(8.55,0.78)--(4.55,1.18)--(0.55,0.78)--cycle;
+  \draw[fill=cyan!28,draw=black,line width=1.2pt,line join=round]
+    (8,0.4)--(8,-0.4)--(8.55,-0.02)--(8.55,0.78)--cycle;
+  \draw[fill=cyan!20,draw=black,line width=1.2pt,line join=round]
+    (0,0.4)--(4,0.8)--(8,0.4)--(8,-0.4)--(4,-0.8)--(0,-0.4)--cycle;
+  \draw[dashdotted,black!55,line width=0.7pt] (-0.15,0)--(8.25,0);
+  % apoyo fijo A
+  \fill[gray!18] (-0.55,-1.06) rectangle (0.55,-0.88);
+  \draw[line width=1.05pt] (-0.55,-0.88)--(0.55,-0.88);
+  \draw[fill=gray!28,draw=black,line width=1.1pt,line join=round] (0,-0.4)--(-0.28,-0.88)--(0.28,-0.88)--cycle;
+  % apoyo móvil B
+  \fill[gray!18] (7.45,-1.06) rectangle (8.55,-0.88);
+  \draw[line width=1.05pt] (7.45,-0.88)--(8.55,-0.88);
+  \draw[fill=gray!28,draw=black,line width=1.1pt,line join=round] (8,-0.4)--(7.72,-0.71)--(8.28,-0.71)--cycle;
+  \draw[fill=gray!28,draw=black,line width=0.9pt] (7.86,-0.795) circle (0.085) (8.14,-0.795) circle (0.085);
+  % reacciones y carga
+  \draw[->,>=stealth,blue!60!black,very thick] (0,-1.65)--(0,-0.95) node[left,pos=0.4,font=\scriptsize]{$R_A=\frac{1}{2}qL$};
+  \draw[->,>=stealth,blue!60!black,very thick] (8,-1.65)--(8,-0.95) node[right,pos=0.4,font=\scriptsize]{$R_B=\frac{1}{2}qL$};
+  \draw[green!55!black,very thick] (0,1.5)--(8,1.5) node[right,font=\small]{$q$};
+  \foreach \i in {0.4,1.2,2.0,2.8,3.6}{\draw[->,>=stealth,green!55!black,thick] (\i,1.47)--(\i,{0.4+0.1*\i+0.04});}
+  \draw[->,>=stealth,green!55!black,thick] (4.0,1.47)--(4.0,0.84);
+  \foreach \i in {4.4,5.2,6.0,6.8,7.6}{\draw[->,>=stealth,green!55!black,thick] (\i,1.47)--(\i,{1.2-0.1*\i+0.04});}
+  % cotas
+  \draw[gray!65,line width=0.55pt] (-1.2,0.4)--(0,0.4) (-1.2,-0.4)--(0,-0.4);
+  \draw[<->,>=stealth,blue!70!black,thick] (-1.0,-0.4)--(-1.0,0.4) node[midway,left,font=\scriptsize]{$h$};
+  \draw[<->,>=stealth,blue!70!black,thick] (4,-0.8)--(4,0.8);
+  \node[blue!70!black,font=\scriptsize,fill=cyan!20,inner sep=1.2pt] at (4,0.32){$2h$};
+  \draw[gray!65,line width=0.55pt,dotted] (0,-1.75)--(0,-2.35) (8,-1.75)--(8,-2.35);
+  \draw[<->,>=stealth,blue!70!black,thick] (0,-2.25)--(8,-2.25) node[midway,above,font=\scriptsize]{$L$ (ancho $b$ constante)};
+\end{tikzpicture}
+</script>
+
+Figura 38.1: Problema 38: viga simplemente apoyada simétrica de peralte variable ($h\to 2h\to h$) bajo carga uniforme $q$.
+
+**Paso 1: aprovechamiento de la simetría y geometría en la mitad izquierda $[0,L/2]$.** Tanto la geometría de la viga como la carga uniforme $q$ son **completamente simétricas** respecto al centro del claro $x=L/2$ ($\alpha=x/L=1/2$). Por ello basta estudiar el semitramo izquierdo $0\le x\le L/2$ ($0\le\alpha\le 1/2$), donde la altura $h_x$ aumenta linealmente desde $h$ hasta $2h$:
+
+$$
+\begin{aligned}
+h_x &= h + \frac{2h-h}{L/2}\,x = h + \frac{2h}{L}\,x = h(1+2\alpha), \\
+I_x &= \frac{b\,h_x^3}{12} = \frac{b\,h^3}{12}(1+2\alpha)^3, \qquad S_x = \frac{I_x}{h_x/2} = \frac{b\,h_x^2}{6} = \frac{b\,h^2}{6}(1+2\alpha)^2.
+\end{aligned}
+$$
+
+**Paso 2: cálculo de reacciones y momento flector en cualquier corte $x$.** La carga total sobre toda la luz $L$ es $W=qL$, aplicada en el centro de gravedad $x_G=L/2$. Planteando el equilibrio global de la viga:
+
+$$
+\begin{aligned}
+\sum M_A &= 0 \implies R_B\cdot L - (qL)\cdot\frac{L}{2} = 0 \implies R_B = \frac{q\,L}{2}\ (\uparrow), \\
+\sum F_y &= 0 \implies R_A + R_B - qL = 0 \implies R_A = qL - \frac{qL}{2} = \frac{q\,L}{2}\ (\uparrow).
+\end{aligned}
+$$
+
+Cortando a distancia $x=\alpha L$ desde el apoyo izquierdo $A$ y aislando el segmento $[0,x]$, sobre él actúan $R_A=\frac{qL}{2}$ hacia arriba en $x=0$ y la carga uniforme $qx$ hacia abajo con resultante en $x/2$:
+
+$$
+\begin{aligned}
+V_x &= R_A - qx = \frac{qL}{2} - q(\alpha L) = \frac{q\,L}{2}(1-2\alpha), \\
+M_x &= R_A\,x - (qx)\left(\frac{x}{2}\right) = \frac{qL}{2}(\alpha L) - \frac{q}{2}(\alpha L)^2 = \frac{q\,L^2}{2}\,\alpha(1-\alpha).
+\end{aligned}
+$$
+
+*Comprobación:* Se cumple $\frac{dM_x}{dx}=\frac{1}{L}\frac{dM_x}{d\alpha}=\frac{qL}{2}(1-2\alpha)=V_x$, y en el centro ($\alpha=1/2$) el momento máximo vale $M_{\max}=\frac{qL^2}{2}\left(\frac{1}{2}\right)\left(\frac{1}{2}\right)=\frac{qL^2}{8}$.
+
+**Paso 3: esfuerzo normal máximo y localización de las dos secciones críticas.** Dividiendo el momento flector $M_x$ entre el módulo resistente $S_x$:
+
+$$
+\sigma_x = \frac{M_x}{S_x} = \frac{\frac{qL^2}{2}\alpha(1-\alpha)}{\frac{bh^2}{6}(1+2\alpha)^2} = \frac{3\,q\,L^2}{b\,h^2}\,\underbrace{\frac{\alpha-\alpha^2}{(1+2\alpha)^2}}_{\sigma'(\alpha)}
+$$
+
+Derivamos $\sigma'(\alpha)$ aplicando la regla del cociente con $u(\alpha)=\alpha-\alpha^2$ ($u'=1-2\alpha$) y $v(\alpha)=(1+2\alpha)^2$ ($v'=4(1+2\alpha)$):
+
+$$
+\frac{d\sigma'}{d\alpha} = \frac{(1-2\alpha)(1+2\alpha)^2 - (\alpha-\alpha^2)\cdot 4(1+2\alpha)}{(1+2\alpha)^4} = \frac{1-4\alpha}{(1+2\alpha)^3} = 0 \implies \alpha^* = \frac{1}{4}
+$$
+
+Como $(1+2\alpha)^3>0$ en todo $[0,1/2]$, el numerador $1-4\alpha$ es positivo para $\alpha<1/4$ y negativo para $\alpha>1/4$, confirmando un máximo absoluto en $\alpha^*=1/4$. Por simetría existen **dos secciones críticas** ubicadas a los cuartos de luz: $x_1=L/4$ y $x_2=3L/4$, donde la altura de la sección es $h_{x^*}=h(1+2\cdot\frac{1}{4})=\frac{3}{2}h$:
+
+$$
+\sigma_{\max} = \frac{3\,q\,L^2}{b\,h^2}\cdot\frac{(1/4)(3/4)}{(3/2)^2} = \frac{3\,q\,L^2}{b\,h^2}\cdot\frac{3/16}{9/4} = \frac{q\,L^2}{4\,b\,h^2}
+$$
+
+*Contraste físico:* en el centro del claro ($x=L/2$), aunque el momento flector es máximo ($qL^2/8$), el peralte $2h$ cuadruplica el módulo resistente $S_x$, por lo que el esfuerzo allí vale solo $\sigma(L/2)=\frac{qL^2/8}{b(2h)^2/6}=\frac{3qL^2}{16bh^2}=\frac{3}{4}\sigma_{\max}$.
+
+<script type="text/tikz">
+\begin{tikzpicture}[>=stealth,xscale=9.2,yscale=34]
+  \node[font=\small\bfseries,blue!60!black] at (0.5,0.128){Perfil sim\'etrico del esfuerzo normal adimensional $\sigma'(\alpha)=\sigma_x/(3qL^2/bh^2)$};
+  \foreach \y in {0.02,0.04,0.06,0.08,0.10}{\draw[gray!20] (0,\y)--(1,\y);}
+  \foreach \x in {0.2,0.4,0.6,0.8,1.0}{\draw[gray!20] (\x,0)--(\x,0.10);}
+  \fill[cyan!14] (0,0)--(0.08,0.0547)--(0.16,0.0771)--(0.25,0.0833)--(0.375,0.0765)--(0.5,0.0625)--(0.625,0.0765)--(0.75,0.0833)--(0.84,0.0771)--(0.92,0.0547)--(1,0)--cycle;
+  \draw[blue!60!black,very thick] plot[smooth] coordinates {(0,0)(0.08,0.0547)(0.16,0.0771)(0.25,0.0833)(0.375,0.0765)(0.5,0.0625)};
+  \draw[blue!60!black,very thick] plot[smooth] coordinates {(0.5,0.0625)(0.625,0.0765)(0.75,0.0833)(0.84,0.0771)(0.92,0.0547)(1,0)};
+  \draw[green!55!black,dashed,thick] (0,0.0625)--(1,0.0625);
+  \draw[red!75!black,dotted,thick] (0.25,0)--(0.25,0.0833) (0.75,0)--(0.75,0.0833);
+  \node[circle,fill=red!75!black,inner sep=1.6pt] at (0.25,0.0833) {};
+  \node[circle,fill=red!75!black,inner sep=1.6pt] at (0.75,0.0833) {};
+  \node[red!75!black,font=\scriptsize,anchor=south] at (0.24,0.086){$\sigma'_{\max}=1/12$ ($\alpha_1^*=0{,}25$)};
+  \node[red!75!black,font=\scriptsize,anchor=south] at (0.76,0.086){$\sigma'_{\max}=1/12$ ($\alpha_2^*=0{,}75$)};
+  \node[green!55!black,font=\scriptsize,anchor=north,fill=cyan!14,inner sep=1.5pt] at (0.5,0.0585){Viga prism\'atica $2h$: $\sigma'_{\mathrm{ref}}=1/16=0{,}0625$};
+  \draw[->,>=stealth,black!75,line width=0.7pt] (0,0)--(1.04,0) node[right,font=\scriptsize]{$\alpha=x/L$};
+  \draw[->,>=stealth,black!75,line width=0.7pt] (0,0)--(0,0.112) node[above,font=\scriptsize]{$\sigma'(\alpha)$};
+  \foreach \x/\t in {0/{0,0},0.2/{0,2},0.4/{0,4},0.6/{0,6},0.8/{0,8},1/{1,0}}{\draw (\x,0)--(\x,-0.002) node[below,font=\scriptsize]{\t};}
+  \foreach \y/\t in {0/{0,00},0.02/{0,02},0.04/{0,04},0.06/{0,06},0.08/{0,08},0.10/{0,10}}{\draw (0,\y)--(-0.012,\y) node[left,font=\scriptsize]{\t};}
+\end{tikzpicture}
+</script>
+
+Figura 38.2: Problema 38: distribución simétrica de $\sigma'(\alpha)$ con máximos en los cuartos de luz.
+
+**Paso 4: integración paso a paso del giro en los apoyos y la deflexión máxima central.** Por simetría, la tangente a la elástica en el centro del claro ($x=L/2$) es horizontal ($\theta_C=0$). Aplicando los teoremas de Mohr entre el apoyo $A$ ($x=0$) y el centro $C$ ($x=L/2$), con el cambio de variable $u=1+2\alpha$ ($\alpha=\frac{u-1}{2}$, $1-\alpha=\frac{3-u}{2}$, $dx=\frac{L}{2}\,du$, límites $u\in[1,2]$):
+
+$$
+\begin{aligned}
+\theta_{\max} &= |\theta_A| = \int_0^{L/2}\frac{M_x}{EI_x}\,dx = \frac{6qL^2}{Ebh^3}\int_1^2\frac{-u^2+4u-3}{4u^3}\,\frac{L}{2}\,du = \frac{3qL^3}{4Ebh^3}\int_1^2\left(-\frac{1}{u}+\frac{4}{u^2}-\frac{3}{u^3}\right)du \\
+              &= \frac{3qL^3}{4Ebh^3}\left[-\ln u-\frac{4}{u}+\frac{3}{2u^2}\right]_1^2 = \frac{3qL^3}{4Ebh^3}\left[\left(-\ln 2-\frac{13}{8}\right)-\left(-\frac{20}{8}\right)\right] \\
+              &= \frac{3qL^3}{4Ebh^3}\left(\frac{7}{8}-\ln 2\right) \approx 0{,}1364\,\frac{q\,L^3}{E\,b\,h^3}.
+\end{aligned}
+$$
+
+Para la deflexión máxima $\delta_{\max}$, multiplicamos el integrando por $x=L\frac{u-1}{2}$. Expandiendo $(u-1)(-u^2+4u-3)=-u^3+5u^2-7u+3$ y dividiendo entre $u^3$:
+
+$$
+\begin{aligned}
+\delta_{\max} &= \int_0^{L/2}x\,\frac{M_x}{EI_x}\,dx = \frac{3qL^4}{8Ebh^3}\int_1^2\left(-1+\frac{5}{u}-\frac{7}{u^2}+\frac{3}{u^3}\right)du \\
+              &= \frac{3qL^4}{8Ebh^3}\left[-u+5\ln u+\frac{7}{u}-\frac{3}{2u^2}\right]_1^2 = \frac{3qL^4}{8Ebh^3}\left[\left(5\ln 2+\frac{9}{8}\right)-\frac{36}{8}\right] \\
+              &= \frac{3qL^4}{8Ebh^3}\left(5\ln 2-\frac{27}{8}\right) \approx 0{,}0340\,\frac{q\,L^4}{E\,b\,h^3}.
+\end{aligned}
+$$
+
+**Paso 5: comparación con la viga prismática de altura $2h$.** Para una viga prismática de sección $b\times 2h$ ($I_{\max}=\frac{2}{3}bh^3$), $\sigma_{\mathrm{ref}}=\frac{3qL^2}{16bh^2}$, $\theta_{\mathrm{ref}}=\frac{qL^3}{16Ebh^3}$ y $\delta_{\mathrm{ref}}=\frac{5qL^4}{256Ebh^3}$:
+
+$$
+\frac{\sigma_{\max}}{\sigma_{\mathrm{ref}}}=\frac{1/4}{3/16}=\frac{4}{3}\approx1{,}333,\qquad \frac{\delta_{\max}}{\delta_{\mathrm{ref}}}\approx1{,}741,\qquad \frac{\theta_{\max}}{\theta_{\mathrm{ref}}}\approx2{,}182
+$$
+
+**Resultados del Problema 38**
+
+- *Secciones críticas:* $x_1=L/4$ y $x_2=3L/4$ ($h_{x^*}=1{,}5h$), con $\sigma_{\max}=\dfrac{q\,L^2}{4\,b\,h^2}$ ($1{,}33\times$ la viga prismática).
+- *Deflexión máxima (en $x=L/2$):* $\delta_{\max}=\dfrac{3}{8}\left(5\ln 2-\dfrac{27}{8}\right)\dfrac{qL^4}{Ebh^3}\approx0{,}0340\,\dfrac{q\,L^4}{E\,b\,h^3}$ ($1{,}74\times$ la viga prismática).
+- *Giro máximo en los apoyos:* $\theta_{\max}=\dfrac{3}{4}\left(\dfrac{7}{8}-\ln 2\right)\dfrac{qL^3}{Ebh^3}\approx0{,}1364\,\dfrac{q\,L^3}{E\,b\,h^3}$ ($2{,}18\times$ la viga prismática).
+
+---
+
+### Problema 9: viga simplemente apoyada troncocónica ($d \to 2d \to d$) con carga puntual central
+
+*Enunciado.* Determine el esfuerzo normal máximo $\sigma_{\max}$, las secciones críticas, el giro en los apoyos y la deflexión máxima de una viga simplemente apoyada troncocónica simétrica de luz $L$, con diámetro $d$ en ambos apoyos y $2d$ en el centro del claro, sometida a una carga puntual $P$ en $x=L/2$.
+
+*Datos y supuestos.* Sección circular maciza simétrica respecto a $x=L/2$: $d(0)=d(L)=d$ y $d(L/2)=2d$; módulo de elasticidad $E$. Inercia máxima central $I_{\max}=\frac{\pi(2d)^4}{64}=\frac{\pi d^4}{4}$. Se desprecia el peso propio.
+
+<script type="text/tikz">
+\begin{tikzpicture}[>=stealth]
+  \draw[->,>=stealth,black!75,line width=0.7pt] (-0.3,0)--(9.1,0) node[right,font=\scriptsize]{$x$};
+  \draw[->,>=stealth,black!75,line width=0.7pt] (0,0)--(0,2.25) node[above,font=\scriptsize]{$y$};
+  % tronco izquierdo (d -> 2d)
+  \fill[cyan!20] (0,0.45)--(4,0.9)--(4,-0.9)--(0,-0.45)--cycle;
+  \fill[cyan!20] (4,0) ellipse (0.234cm and 0.9cm);
+  \draw[line width=1.25pt] (0,0.45)--(4,0.9) (0,-0.45)--(4,-0.9);
+  \draw[line width=1.25pt] (0,0.45) arc[start angle=90,end angle=270,x radius=0.117cm,y radius=0.45cm];
+  \draw[dashed,black!40,line width=0.75pt] (0,-0.45) arc[start angle=-90,end angle=90,x radius=0.117cm,y radius=0.45cm];
+  \draw[line width=1.25pt] (4,0) ellipse (0.234cm and 0.9cm);
+  % tronco derecho (2d -> d)
+  \fill[cyan!20] (4,0.9)--(8,0.45)--(8,-0.45)--(4,-0.9)--cycle;
+  \fill[cyan!20] (8,0) ellipse (0.117cm and 0.45cm);
+  \draw[line width=1.25pt] (4,0.9)--(8,0.45) (4,-0.9)--(8,-0.45);
+  \draw[line width=1.25pt] (8,0) ellipse (0.117cm and 0.45cm);
+  \draw[dashdotted,black!55,line width=0.7pt] (-0.15,0)--(8.25,0);
+  % apoyos
+  \fill[gray!18] (-0.55,-1.11) rectangle (0.55,-0.93);
+  \draw[line width=1.05pt] (-0.55,-0.93)--(0.55,-0.93);
+  \draw[fill=gray!28,draw=black,line width=1.1pt,line join=round] (0,-0.45)--(-0.28,-0.93)--(0.28,-0.93)--cycle;
+  \fill[gray!18] (7.45,-1.11) rectangle (8.55,-0.93);
+  \draw[line width=1.05pt] (7.45,-0.93)--(8.55,-0.93);
+  \draw[fill=gray!28,draw=black,line width=1.1pt,line join=round] (8,-0.45)--(7.72,-0.76)--(8.28,-0.76)--cycle;
+  \draw[fill=gray!28,draw=black,line width=0.9pt] (7.86,-0.845) circle (0.085) (8.14,-0.845) circle (0.085);
+  % reacciones y carga puntual
+  \draw[->,>=stealth,blue!60!black,very thick] (0,-1.7)--(0,-1.0) node[left,pos=0.4,font=\scriptsize]{$R_A=\frac{1}{2}P$};
+  \draw[->,>=stealth,blue!60!black,very thick] (8,-1.7)--(8,-1.0) node[right,pos=0.4,font=\scriptsize]{$R_B=\frac{1}{2}P$};
+  \draw[->,>=stealth,red!75!black,very thick] (4,2.1)--(4,0.95); \node[red!75!black,font=\small] at (4.35,1.92){$P$};
+  % cotas
+  \draw[gray!65,line width=0.55pt] (-1.1,0.45)--(0,0.45) (-1.1,-0.45)--(0,-0.45);
+  \draw[<->,>=stealth,blue!70!black,thick] (-0.9,-0.45)--(-0.9,0.45) node[midway,left,font=\scriptsize]{$d$};
+  \draw[<->,>=stealth,blue!70!black,thick] (4,-0.9)--(4,0.9);
+  \node[blue!70!black,font=\scriptsize,fill=cyan!20,inner sep=1.2pt] at (4,0.34){$2d$};
+  \draw[gray!65,line width=0.55pt,dotted] (0,-1.8)--(0,-2.35) (8,-1.8)--(8,-2.35);
+  \draw[<->,>=stealth,blue!70!black,thick] (0,-2.25)--(8,-2.25) node[midway,above,font=\scriptsize]{$L$};
+\end{tikzpicture}
+</script>
+
+Figura 39.1: Problema 39: viga simplemente apoyada de doble tronco de cono simétrico ($d\to 2d\to d$) con carga puntual $P$.
+
+**Paso 1: geometría simétrica, reacciones en los apoyos y fuerzas internas.** Por simetría estructural y de carga respecto a $x=L/2$ ($\alpha=x/L=1/2$), analizamos el semitramo izquierdo $0\le x\le L/2$ ($0\le\alpha\le 1/2$), donde el diámetro crece linealmente desde $d$ hasta $2d$:
+
+$$
+d_x = d(1+2\alpha), \qquad I_x = \frac{\pi\,d_x^4}{64} = \frac{\pi\,d^4}{64}(1+2\alpha)^4, \qquad S_x = \frac{\pi\,d_x^3}{32} = \frac{\pi\,d^3}{32}(1+2\alpha)^3
+$$
+
+Por equilibrio global ($\sum M_A=0\implies R_B\cdot L-P\cdot\frac{L}{2}=0$ y $\sum F_y=0\implies R_A+R_B-P=0$), las reacciones en los apoyos son $R_A=R_B=\frac{P}{2}$ hacia arriba. Cortando en $x=\alpha L\in[0,L/2]$ y equilibrando el segmento izquierdo $[0,x]$ (donde solo actúa $R_A$):
+
+$$
+V_x = R_A = \frac{P}{2}, \qquad M_x = R_A\,x = \frac{P}{2}(\alpha L) = \frac{P\,L}{2}\,\alpha
+$$
+
+El momento flector crece linealmente desde $0$ en $A$ hasta $M_{\max}=\frac{PL}{4}$ en el centro del claro ($\alpha=1/2$).
+
+**Paso 2: esfuerzo normal máximo y localización de las dos secciones críticas.** Aplicando $\sigma_x=M_x/S_x$ en el semitramo $[0,L/2]$ y derivando mediante la regla del cociente:
+
+$$
+\begin{aligned}
+\sigma_x &= \frac{M_x}{S_x} = \frac{\frac{PL}{2}\alpha}{\frac{\pi d^3}{32}(1+2\alpha)^3} = \frac{16\,P\,L}{\pi\,d^3}\,\underbrace{\frac{\alpha}{(1+2\alpha)^3}}_{\sigma'(\alpha)}, \\[4pt]
+\frac{d\sigma'}{d\alpha} &= \frac{1\cdot(1+2\alpha)^3 - \alpha\cdot 6(1+2\alpha)^2}{(1+2\alpha)^6} = \frac{1-4\alpha}{(1+2\alpha)^4} = 0 \implies \alpha^* = \frac{1}{4}.
+\end{aligned}
+$$
+
+El denominador $(1+2\alpha)^4$ es siempre positivo, mientras que el numerador $1-4\alpha$ pasa de positivo ($\alpha<1/4$) a negativo ($\alpha>1/4$), confirmando un máximo absoluto en $\alpha^*=1/4$. Por simetría existen **dos secciones críticas** en $x_1=L/4$ y $x_2=3L/4$, donde el diámetro vale $d_{x^*}=d(1+2\cdot\frac{1}{4})=\frac{3}{2}d=1{,}5d$:
+
+$$
+\sigma_{\max} = \frac{16\,P\,L}{\pi\,d^3}\cdot\frac{1/4}{(3/2)^3} = \frac{16\,P\,L}{\pi\,d^3}\cdot\frac{1/4}{27/8} = \frac{32\,P\,L}{27\,\pi\,d^3}
+$$
+
+*Contraste físico:* en el centro del claro ($x=L/2$), donde el momento es máximo ($PL/4$), el diámetro es $2d$ ($8$ veces más módulo resistente que en el apoyo) y el esfuerzo vale $\sigma(L/2)=\frac{PL/4}{\pi(2d)^3/32}=\frac{PL}{\pi d^3}=\frac{27}{32}\sigma_{\max}\approx0{,}844\,\sigma_{\max}$.
+
+<script type="text/tikz">
+\begin{tikzpicture}[>=stealth,xscale=9.2,yscale=36]
+  \node[font=\small\bfseries,blue!60!black] at (0.5,0.114){Perfil sim\'etrico del esfuerzo normal adimensional $\sigma'(\alpha)=\sigma_x/(16PL/\pi d^3)$};
+  \foreach \y in {0.02,0.04,0.06,0.08}{\draw[gray!20] (0,\y)--(1,\y);}
+  \foreach \x in {0.2,0.4,0.6,0.8,1.0}{\draw[gray!20] (\x,0)--(\x,0.09);}
+  \fill[cyan!14] (0,0)--(0.08,0.0513)--(0.16,0.0696)--(0.25,0.0741)--(0.375,0.0700)--(0.5,0.0625)--(0.625,0.0700)--(0.75,0.0741)--(0.84,0.0696)--(0.92,0.0513)--(1,0)--cycle;
+  \draw[blue!60!black,very thick] plot[smooth] coordinates {(0,0)(0.08,0.0513)(0.16,0.0696)(0.25,0.0741)(0.375,0.0700)(0.5,0.0625)};
+  \draw[blue!60!black,very thick] plot[smooth] coordinates {(0.5,0.0625)(0.625,0.0700)(0.75,0.0741)(0.84,0.0696)(0.92,0.0513)(1,0)};
+  \draw[green!55!black,dashed,thick] (0,0.0625)--(1,0.0625);
+  \draw[red!75!black,dotted,thick] (0.25,0)--(0.25,0.0741) (0.75,0)--(0.75,0.0741);
+  \node[circle,fill=red!75!black,inner sep=1.6pt] at (0.25,0.0741) {};
+  \node[circle,fill=red!75!black,inner sep=1.6pt] at (0.75,0.0741) {};
+  \node[red!75!black,font=\scriptsize,anchor=south] at (0.24,0.077){$\sigma'_{\max}=2/27$ ($\alpha_1^*=0{,}25$)};
+  \node[red!75!black,font=\scriptsize,anchor=south] at (0.76,0.077){$\sigma'_{\max}=2/27$ ($\alpha_2^*=0{,}75$)};
+  \node[green!55!black,font=\scriptsize,anchor=north,fill=cyan!14,inner sep=1.5pt] at (0.5,0.0585){Viga prism\'atica $2d$: $\sigma'_{\mathrm{ref}}=1/16=0{,}0625$};
+  \draw[->,>=stealth,black!75,line width=0.7pt] (0,0)--(1.04,0) node[right,font=\scriptsize]{$\alpha=x/L$};
+  \draw[->,>=stealth,black!75,line width=0.7pt] (0,0)--(0,0.098) node[above,font=\scriptsize]{$\sigma'(\alpha)$};
+  \foreach \x/\t in {0/{0,0},0.2/{0,2},0.4/{0,4},0.6/{0,6},0.8/{0,8},1/{1,0}}{\draw (\x,0)--(\x,-0.002) node[below,font=\scriptsize]{\t};}
+  \foreach \y/\t in {0/{0,00},0.02/{0,02},0.04/{0,04},0.06/{0,06},0.08/{0,08}}{\draw (0,\y)--(-0.012,\y) node[left,font=\scriptsize]{\t};}
+\end{tikzpicture}
+</script>
+
+Figura 39.2: Problema 39: perfil de esfuerzo normal $\sigma'(\alpha)$ con máximos en $x=L/4$ y $x=3L/4$.
+
+**Paso 3: integración paso a paso del giro en los apoyos y la deflexión máxima central.** Por simetría, la pendiente en $x=L/2$ es nula ($\theta_{L/2}=0$). Con el cambio de variable $u=1+2\alpha$ ($\alpha=\frac{u-1}{2}$, $dx=\frac{L}{2}\,du$, límites $u\in[1,2]$), aplicamos los teoremas de Mohr entre $x=0$ y $x=L/2$:
+
+$$
+\begin{aligned}
+\theta_{\max} &= |\theta_A| = \int_0^{L/2}\frac{M_x}{EI_x}\,dx = \frac{8PL^2}{E\pi d^4}\int_1^2\left(\frac{1}{u^3}-\frac{1}{u^4}\right)du \\
+              &= \frac{8PL^2}{E\pi d^4}\left[-\frac{1}{2u^2}+\frac{1}{3u^3}\right]_1^2 = \frac{8PL^2}{E\pi d^4}\left[\left(-\frac{1}{8}+\frac{1}{24}\right)-\left(-\frac{1}{2}+\frac{1}{3}\right)\right] = \frac{2\,P\,L^2}{3\,E\,\pi\,d^4}, \\[5pt]
+\delta_{\max} &= \int_0^{L/2}x\,\frac{M_x}{EI_x}\,dx = \frac{4PL^3}{E\pi d^4}\int_1^2\left(\frac{1}{u^2}-\frac{2}{u^3}+\frac{1}{u^4}\right)du \\
+              &= \frac{4PL^3}{E\pi d^4}\left[-\frac{1}{u}+\frac{1}{u^2}-\frac{1}{3u^3}\right]_1^2 = \frac{4PL^3}{E\pi d^4}\left[\left(-\frac{1}{2}+\frac{1}{4}-\frac{1}{24}\right)-\left(-1+1-\frac{1}{3}\right)\right] = \frac{P\,L^3}{6\,E\,\pi\,d^4}.
+\end{aligned}
+$$
+
+**Paso 4: comparación con la viga prismática de diámetro $2d$.** Con $I_{\max}=\frac{\pi d^4}{4}$, $\sigma_{\mathrm{ref}}=\frac{PL}{\pi d^3}$, $\theta_{\mathrm{ref}}=\frac{PL^2}{4E\pi d^4}$ y $\delta_{\mathrm{ref}}=\frac{PL^3}{12E\pi d^4}$:
+
+$$
+\frac{\sigma_{\max}}{\sigma_{\mathrm{ref}}}=\frac{32}{27}\approx1{,}185,\qquad \frac{\delta_{\max}}{\delta_{\mathrm{ref}}}=\frac{1/6}{1/12}=2{,}000,\qquad \frac{\theta_{\max}}{\theta_{\mathrm{ref}}}=\frac{2/3}{1/4}=\frac{8}{3}\approx2{,}667
+$$
+
+**Resultados del Problema 39**
+
+- *Secciones críticas:* $x_1=L/4$ y $x_2=3L/4$ ($d_{x^*}=1{,}5d$), con $\sigma_{\max}=\dfrac{32\,P\,L}{27\,\pi\,d^3}$ ($1{,}19\times$ la viga prismática).
+- *Deflexión máxima (en $x=L/2$):* $\delta_{\max}=\dfrac{P\,L^3}{6\,E\,\pi\,d^4}\approx0{,}0531\,\dfrac{P\,L^3}{E\,d^4}$ ($2{,}00\times$ la viga prismática).
+- *Giro máximo en los apoyos:* $\theta_{\max}=\dfrac{2\,P\,L^2}{3\,E\,\pi\,d^4}\approx0{,}2122\,\dfrac{P\,L^2}{E\,d^4}$ ($2{,}67\times$ la viga prismática).
+
+---
+
+### Problema 10: viga troncocónica ($d \to 2d$) con par concentrado en un apoyo
+
+*Enunciado.* Determine el esfuerzo normal máximo $\sigma_{\max}$, la sección crítica, los giros en los apoyos $A$ y $B$, y la deflexión máxima (con su posición) de una viga simplemente apoyada troncocónica de luz $L$, con diámetro $d$ en el apoyo $A$ y $2d$ en el apoyo $B$, sometida a un par concentrado $M_B$ en el apoyo $B$.
+
+*Datos y supuestos.* Luz $L$; sección circular maciza de diámetro lineal $d(0)=d$ y $d(L)=2d$; módulo de elasticidad $E$. Inercia máxima en $B$: $I_{\max}=\frac{\pi(2d)^4}{64}=\frac{\pi d^4}{4}$. Par $M_B$ aplicado en sentido antihorario en $B$ (flexión positiva en toda la luz). Se desprecia el peso propio.
+
+<script type="text/tikz">
+\begin{tikzpicture}[>=stealth]
+  \draw[->,>=stealth,black!75,line width=0.7pt] (-0.3,0)--(10.3,0) node[right,font=\scriptsize]{$x$};
+  \draw[->,>=stealth,black!75,line width=0.7pt] (0,0)--(0,1.85) node[above,font=\scriptsize]{$y$};
+  % tronco de cono (d -> 2d)
+  \fill[cyan!20] (0,0.45)--(8,0.9)--(8,-0.9)--(0,-0.45)--cycle;
+  \fill[cyan!20] (8,0) ellipse (0.234cm and 0.9cm);
+  \draw[line width=1.25pt] (0,0.45)--(8,0.9) (0,-0.45)--(8,-0.9);
+  \draw[line width=1.25pt] (0,0.45) arc[start angle=90,end angle=270,x radius=0.117cm,y radius=0.45cm];
+  \draw[dashed,black!40,line width=0.75pt] (0,-0.45) arc[start angle=-90,end angle=90,x radius=0.117cm,y radius=0.45cm];
+  \draw[line width=1.25pt] (8,0) ellipse (0.234cm and 0.9cm);
+  \draw[dashdotted,black!55,line width=0.7pt] (-0.15,0)--(8.25,0);
+  % apoyo fijo A
+  \fill[gray!18] (-0.55,-1.11) rectangle (0.55,-0.93);
+  \draw[line width=1.05pt] (-0.55,-0.93)--(0.55,-0.93);
+  \draw[fill=gray!28,draw=black,line width=1.1pt,line join=round] (0,-0.45)--(-0.28,-0.93)--(0.28,-0.93)--cycle;
+  % apoyo móvil B
+  \fill[gray!18] (7.45,-1.56) rectangle (8.55,-1.38);
+  \draw[line width=1.05pt] (7.45,-1.38)--(8.55,-1.38);
+  \draw[fill=gray!28,draw=black,line width=1.1pt,line join=round] (8,-0.9)--(7.72,-1.21)--(8.28,-1.21)--cycle;
+  \draw[fill=gray!28,draw=black,line width=0.9pt] (7.86,-1.295) circle (0.085) (8.14,-1.295) circle (0.085);
+  % reacciones y par M_B
+  \draw[->,>=stealth,blue!60!black,very thick] (0,-1.7)--(0,-1.0) node[left,pos=0.4,font=\scriptsize]{$R_A=\frac{M_B}{L}$};
+  \draw[->,>=stealth,blue!60!black,very thick] (8,-1.45)--(8,-2.15) node[right,pos=0.55,font=\scriptsize]{$R_B=\frac{M_B}{L}$};
+  \draw[->,>=stealth,red!75!black,very thick] (8.45,-0.55) arc[start angle=-55,end angle=85,radius=0.68];
+  \node[red!75!black,font=\small] at (8.95,0.42){$M_B$};
+  \node[font=\small\bfseries,blue!60!black] at (-0.35,0.75){$A$};
+  \node[font=\small\bfseries,blue!60!black] at (7.65,1.25){$B$};
+  % cotas
+  \draw[gray!65,line width=0.55pt] (-1.1,0.45)--(0,0.45) (-1.1,-0.45)--(0,-0.45);
+  \draw[<->,>=stealth,blue!70!black,thick] (-0.9,-0.45)--(-0.9,0.45) node[midway,left,font=\scriptsize]{$d$};
+  \draw[gray!65,line width=0.55pt] (8,0.9)--(9.9,0.9) (8,-0.9)--(9.9,-0.9);
+  \draw[<->,>=stealth,blue!70!black,thick] (9.75,-0.9)--(9.75,0.9);
+  \node[blue!70!black,font=\scriptsize,right] at (9.78,0.32){$2d$};
+  \draw[gray!65,line width=0.55pt,dotted] (0,-1.8)--(0,-2.45) (8,-2.2)--(8,-2.45);
+  \draw[<->,>=stealth,blue!70!black,thick] (0,-2.35)--(8,-2.35) node[midway,above,font=\scriptsize]{$L$};
+\end{tikzpicture}
+</script>
+
+Figura 40.1: Problema 40: viga troncocónica ($d\to 2d$) sometida a par concentrado $M_B$ en el apoyo derecho.
+
+**Paso 1: geometría variable, cálculo de reacciones y fuerzas internas.** Midiéndo $x$ desde el apoyo izquierdo $A$ y definiendo $\alpha=x/L\in[0,1]$, el diámetro varía linealmente desde $d$ hasta $2d$:
+
+$$
+d_x = d(1+\alpha), \qquad I_x = \frac{\pi\,d^4}{64}(1+\alpha)^4, \qquad S_x = \frac{\pi\,d^3}{32}(1+\alpha)^3
+$$
+
+Por equilibrio global ($\sum M_A=0\implies M_B - R_B\cdot L = 0$ y $\sum F_y=0\implies R_A - R_B = 0$), las reacciones en los apoyos son $R_A=\frac{M_B}{L}$ ($\uparrow$) y $R_B=\frac{M_B}{L}$ ($\downarrow$). Cortando a distancia $x=\alpha L$ desde $A$ y equilibrando el tramo izquierdo $[0,x]$ (donde solo actúa $R_A$):
+
+$$
+V_x = R_A = \frac{M_B}{L}, \qquad M_x = R_A\,x = M_B\,\alpha, \qquad M_{\max} = M_B\ (\text{en }B,\ \alpha=1)
+$$
+
+**Paso 2: esfuerzo normal máximo y localización de la sección crítica.** Dividiendo $M_x$ entre $S_x$ y derivando mediante la regla del cociente:
+
+$$
+\begin{aligned}
+\sigma_x &= \frac{M_x}{S_x} = \frac{M_B\,\alpha}{\frac{\pi d^3}{32}(1+\alpha)^3} = \frac{32\,M_B}{\pi\,d^3}\,\underbrace{\frac{\alpha}{(1+\alpha)^3}}_{\sigma'(\alpha)}, \\[4pt]
+\frac{d\sigma'}{d\alpha} &= \frac{1\cdot(1+\alpha)^3 - \alpha\cdot 3(1+\alpha)^2}{(1+\alpha)^6} = \frac{1-2\alpha}{(1+\alpha)^4} = 0 \implies \alpha^* = \frac{1}{2}.
+\end{aligned}
+$$
+
+Como $(1-2\alpha)>0$ para $\alpha<1/2$ y $(1-2\alpha)<0$ para $\alpha>1/2$, el esfuerzo normal máximo no ocurre en el apoyo $B$ (donde el momento es máximo, pero el módulo resistente es $8$ veces mayor que en $A$), sino exactamente en el **centro del claro** $x^*=L/2$ (donde $d_{x^*}=1{,}5d$):
+
+$$
+\sigma_{\max} = \frac{32\,M_B}{\pi\,d^3}\cdot\frac{1/2}{(3/2)^3} = \frac{32\,M_B}{\pi\,d^3}\cdot\frac{4}{27} = \frac{128\,M_B}{27\,\pi\,d^3} \approx 1{,}509\,\frac{M_B}{d^3}
+$$
+
+<script type="text/tikz">
+\begin{tikzpicture}[>=stealth,xscale=9.2,yscale=19]
+  \node[font=\small\bfseries,blue!60!black] at (0.5,0.222){Perfil del esfuerzo normal adimensional $\sigma'(\alpha)=\sigma_x/(32M_B/\pi d^3)$};
+  \foreach \y in {0.04,0.08,0.12,0.16}{\draw[gray!20] (0,\y)--(1,\y);}
+  \foreach \x in {0.2,0.4,0.6,0.8,1.0}{\draw[gray!20] (\x,0)--(\x,0.175);}
+  \fill[cyan!14] (0,0)--(0.15,0.0986)--(0.30,0.1366)--(0.50,0.1481)--(0.75,0.1399)--(1,0.1250)--(1,0)--cycle;
+  \draw[blue!60!black,very thick] plot[smooth] coordinates {(0,0)(0.15,0.0986)(0.30,0.1366)(0.50,0.1481)(0.75,0.1399)(1,0.1250)};
+  \draw[green!55!black,dashed,thick] (0,0.125)--(1,0.125);
+  \draw[red!75!black,dotted,thick] (0.5,0)--(0.5,0.1481);
+  \node[circle,fill=red!75!black,inner sep=1.6pt] at (0.5,0.1481) {};
+  \node[red!75!black,font=\scriptsize,anchor=south] at (0.5,0.152){$\sigma'_{\max}=4/27\approx0{,}1481$ ($\alpha^*=0{,}50$)};
+  \node[green!55!black,font=\scriptsize,anchor=north west,fill=cyan!14,inner sep=1.5pt] at (0.52,0.120){Viga prism\'atica $2d$: $\sigma'_{\mathrm{ref}}=1/8=0{,}1250$};
+  \draw[->,>=stealth,black!75,line width=0.7pt] (0,0)--(1.04,0) node[right,font=\scriptsize]{$\alpha=x/L$};
+  \draw[->,>=stealth,black!75,line width=0.7pt] (0,0)--(0,0.192) node[above,font=\scriptsize]{$\sigma'(\alpha)$};
+  \foreach \x/\t in {0/{0,0},0.2/{0,2},0.4/{0,4},0.6/{0,6},0.8/{0,8},1/{1,0}}{\draw (\x,0)--(\x,-0.004) node[below,font=\scriptsize]{\t};}
+  \foreach \y/\t in {0/{0,00},0.04/{0,04},0.08/{0,08},0.12/{0,12},0.16/{0,16}}{\draw (0,\y)--(-0.012,\y) node[left,font=\scriptsize]{\t};}
+\end{tikzpicture}
+</script>
+
+Figura 40.2: Problema 40: perfil de $\sigma'(\alpha)$ con máximo central en $x^*=L/2$ pese a que $M_{\max}$ ocurre en $B$.
+
+**Paso 3: integración paso a paso de los giros en los apoyos y la deflexión máxima.** Con el cambio de variable $u=1+\alpha$ ($\alpha=u-1$, $dx=L\,du$, límites $u\in[1,2]$), aplicamos los teoremas de Mohr para el cambio de pendiente $\theta_B-\theta_A$ y la desviación tangencial $t_{B/A}$ (con brazo $L-x=L(2-u)$):
+
+$$
+\begin{aligned}
+\theta_B - \theta_A &= \int_0^L\frac{M_x}{EI_x}\,dx = \frac{64M_B L}{E\pi d^4}\int_1^2\left(\frac{1}{u^3}-\frac{1}{u^4}\right)du \\
+                    &= \frac{64M_B L}{E\pi d^4}\left[-\frac{1}{2u^2}+\frac{1}{3u^3}\right]_1^2 = \frac{64M_B L}{E\pi d^4}\left[\left(-\frac{1}{8}+\frac{1}{24}\right)-\left(-\frac{1}{2}+\frac{1}{3}\right)\right] = \frac{16\,M_B\,L}{3\,E\,\pi\,d^4}, \\[5pt]
+t_{B/A} &= \int_0^L(L-x)\,\frac{M_x}{EI_x}\,dx = \frac{64M_B L^2}{E\pi d^4}\int_1^2\left(-\frac{1}{u^2}+\frac{3}{u^3}-\frac{2}{u^4}\right)du \\
+        &= \frac{64M_B L^2}{E\pi d^4}\left[\frac{1}{u}-\frac{3}{2u^2}+\frac{2}{3u^3}\right]_1^2 = \frac{64M_B L^2}{E\pi d^4}\left(\frac{5}{24}-\frac{4}{24}\right) = \frac{8\,M_B\,L^2}{3\,E\,\pi\,d^4}.
+\end{aligned}
+$$
+
+Como $w_A=w_B=0$, se cumple $|\theta_A|=t_{B/A}/L$, de donde obtenemos los giros en ambos apoyos:
+
+$$
+|\theta_A| = \frac{t_{B/A}}{L} = \frac{8\,M_B\,L}{3\,E\,\pi\,d^4}\ (\text{horario}), \qquad \theta_B = -\frac{8M_B L}{3E\pi d^4} + \frac{16M_B L}{3E\pi d^4} = +\frac{8\,M_B\,L}{3\,E\,\pi\,d^4}\ (\text{antihorario})
+$$
+
+Integrando la curvatura desde $A$ ($v=1$) hasta una sección genérica $u$ obtenemos la función pendiente $\theta(u)$ y la condición de flecha máxima $\theta(u^*)=0$:
+
+$$
+\begin{aligned}
+\theta(u) &= \theta_A + \int_1^u\frac{64M_B L}{E\pi d^4}\left(\frac{1}{v^3}-\frac{1}{v^4}\right)dv = -\frac{8M_B L}{3E\pi d^4} + \frac{64M_B L}{E\pi d^4}\left[-\frac{1}{2v^2}+\frac{1}{3v^3}\right]_1^u \\
+          &= \frac{64M_B L}{24E\pi d^4}\left(3-\frac{12}{u^2}+\frac{8}{u^3}\right) = 0 \implies 3u^3 - 12u + 8 = 0 \implies u^* \approx 1{,}48447\ (x^* \approx 0{,}4845\,L).
+\end{aligned}
+$$
+
+Integrando $\theta(v)$ desde $A$ ($v=1$) hasta $u^*$ se obtiene la deflexión máxima vertical:
+
+$$
+\begin{aligned}
+w(u^*) &= \int_1^{u^*}\theta(v)\,L\,dv = \frac{64M_B L^2}{E\pi d^4}\int_1^{u^*}\left(\frac{1}{8}-\frac{1}{2v^2}+\frac{1}{3v^3}\right)dv = \frac{64M_B L^2}{E\pi d^4}\left[\frac{v}{8}+\frac{1}{2v}-\frac{1}{6v^2}\right]_1^{u^*} \\
+       &= \frac{64M_B L^2}{E\pi d^4}\left(\frac{u^*}{8}+\frac{1}{2u^*}-\frac{1}{6u^{*2}}-\frac{11}{24}\right) \approx -0{,}7415\,\frac{M_B\,L^2}{E\,\pi\,d^4}.
+\end{aligned}
+$$
+
+**Paso 4: comparación con la viga prismática de diámetro $2d$.** Con $I_{\max}=\frac{\pi d^4}{4}$, $\sigma_{\mathrm{ref}}=\frac{4M_B}{\pi d^3}$, $\theta_{B,\mathrm{ref}}=\frac{4M_B L}{3E\pi d^4}$ y $\delta_{\mathrm{ref}}=\frac{4M_B L^2}{9\sqrt{3}E\pi d^4}$:
+
+$$
+\frac{\sigma_{\max}}{\sigma_{\mathrm{ref}}}=\frac{32}{27}\approx1{,}185,\qquad \frac{|\theta_A|}{\theta_{B,\mathrm{ref}}}=\frac{\theta_B}{\theta_{B,\mathrm{ref}}}=2{,}000,\qquad \frac{\delta_{\max}}{\delta_{\mathrm{ref}}}\approx2{,}889
+$$
+
+**Resultados del Problema 40**
+
+- *Sección crítica:* $x^*=L/2$ ($d_{x^*}=1{,}5d$), con $\sigma_{\max}=\dfrac{128\,M_B}{27\,\pi\,d^3}$ ($1{,}19\times$ la viga prismática).
+- *Giros en los apoyos:* $|\theta_A|=\theta_B=\dfrac{8\,M_B\,L}{3\,E\,\pi\,d^4}$ ($2{,}00\times$ el giro $\theta_B$ de la viga prismática).
+- *Deflexión máxima:* $\delta_{\max}\approx0{,}7415\,\dfrac{M_B\,L^2}{E\,\pi\,d^4}$ en $x^*\approx0{,}4845\,L$ ($2{,}89\times$ la viga prismática).
+
+---
+
+### Problema 11: viga de altura constante y ancho variable ($b \to 2b \to b$) con peso propio
+
+*Enunciado.* Determine los esfuerzos normales máximos $\sigma_{\max}$ debidos al peso propio, la posición de las secciones críticas, así como los giros y deflexión máxima de una viga simplemente apoyada de luz $L$, altura constante $h$ y ancho que crece linealmente de $b$ en los apoyos a $2b$ en el centro del claro.
+
+*Datos y supuestos.* Luz $L$; altura constante $h$; ancho simétrico $b(0)=b(L)=b$ y $b(L/2)=2b$; peso específico $\gamma$; módulo de elasticidad $E$. Carga única: peso propio distribuido $q(x)=\gamma\,A(x)$.
+
+<script type="text/tikz">
+\begin{tikzpicture}[>=stealth]
+  \draw[->,>=stealth,black!75,line width=0.7pt] (-0.35,0)--(9.1,0) node[right,font=\scriptsize]{$x$};
+  \draw[->,>=stealth,black!75,line width=0.7pt] (0,0)--(0,2.15) node[above,font=\scriptsize]{$y$};
+  % viga simétrica en planta 3D (b -> 2b -> b)
+  \draw[fill=cyan!14,draw=black,line width=1.2pt,line join=round]
+    (-0.28,0.27)--(3.44,0.09)--(7.72,0.27)--(8.28,0.63)--(4.56,0.81)--(0.28,0.63)--cycle;
+  \draw[fill=cyan!20,draw=black,line width=1.2pt,line join=round]
+    (-0.28,0.27)--(3.44,0.09)--(3.44,-0.81)--(-0.28,-0.63)--cycle;
+  \draw[fill=cyan!20,draw=black,line width=1.2pt,line join=round]
+    (3.44,0.09)--(7.72,0.27)--(7.72,-0.63)--(3.44,-0.81)--cycle;
+  \draw[fill=cyan!28,draw=black,line width=1.2pt,line join=round]
+    (7.72,0.27)--(8.28,0.63)--(8.28,-0.27)--(7.72,-0.63)--cycle;
+  \draw[dashdotted,black!55,line width=0.7pt] (-0.25,0)--(8.35,0);
+  % apoyos
+  \fill[gray!18] (-0.55,-1.11) rectangle (0.55,-0.93);
+  \draw[line width=1.05pt] (-0.55,-0.93)--(0.55,-0.93);
+  \draw[fill=gray!28,draw=black,line width=1.1pt,line join=round] (0,-0.45)--(-0.28,-0.93)--(0.28,-0.93)--cycle;
+  \fill[gray!18] (7.45,-1.11) rectangle (8.55,-0.93);
+  \draw[line width=1.05pt] (7.45,-0.93)--(8.55,-0.93);
+  \draw[fill=gray!28,draw=black,line width=1.1pt,line join=round] (8,-0.45)--(7.72,-0.76)--(8.28,-0.76)--cycle;
+  \draw[fill=gray!28,draw=black,line width=0.9pt] (7.86,-0.845) circle (0.085) (8.14,-0.845) circle (0.085);
+  % reacciones y peso propio
+  \draw[->,>=stealth,blue!60!black,very thick] (0,-1.75)--(0,-1.05) node[left,pos=0.45,font=\scriptsize]{$R_A=\frac{3}{4}\gamma bhL$};
+  \draw[->,>=stealth,blue!60!black,very thick] (8,-1.75)--(8,-1.05) node[right,pos=0.45,font=\scriptsize]{$R_B=\frac{3}{4}\gamma bhL$};
+  \fill[red!75!black] (4,0) circle (2pt);
+  \node[red!75!black,font=\scriptsize,above right] at (4.03,0.01){$G$};
+  \draw[->,>=stealth,red!75!black,very thick] (4,0)--(4,-1.68);
+  \node[red!75!black,font=\scriptsize,right] at (4.12,-1.35){$Q=\frac{3}{2}\gamma bhL$};
+  % cotas
+  \draw[gray!65,line width=0.55pt] (-1.35,0.27)--(-0.28,0.27) (-1.35,-0.63)--(-0.28,-0.63);
+  \draw[<->,>=stealth,blue!70!black,thick] (-1.15,-0.63)--(-1.15,0.27) node[midway,left,font=\scriptsize]{$h$};
+  \draw[gray!65,line width=0.55pt] (-0.28,0.27)--(-0.72,0.96) (0.28,0.63)--(-0.16,1.32);
+  \draw[<->,>=stealth,blue!70!black,thick] (-0.65,0.85)--(-0.09,1.21);
+  \node[blue!70!black,font=\scriptsize,anchor=east] at (-0.42,1.12){$b$};
+  \draw[gray!65,line width=0.55pt] (3.44,0.09)--(3.00,0.78) (4.56,0.81)--(4.12,1.50);
+  \draw[<->,>=stealth,blue!70!black,thick] (3.07,0.67)--(4.19,1.39);
+  \node[blue!70!black,font=\scriptsize,anchor=south east] at (3.58,1.06){$2b$};
+  \draw[gray!65,line width=0.55pt,dotted] (0,-1.85)--(0,-2.45) (8,-1.85)--(8,-2.45);
+  \draw[<->,>=stealth,blue!70!black,thick] (0,-2.35)--(8,-2.35) node[midway,above,font=\scriptsize]{$L$};
+\end{tikzpicture}
+</script>
+
+Figura 41.1: Problema 41: viga de altura constante $h$ y ancho simétrico $b\to 2b\to b$ bajo su peso propio $Q$.
+
+**Paso 1: geometría variable, cálculo del peso propio total $Q$, centroide $x_G$ y reacciones.** En la mitad izquierda $0\le x\le L/2$ ($\alpha=x/L\in[0,1/2]$), el ancho crece linealmente desde $b$ hasta $2b$ manteniendo constante el peralte $h$:
+
+$$
+\begin{aligned}
+b_x &= b + \frac{2b-b}{L/2}\,x = b(1+2\alpha), & A_x &= b_x\,h = b\,h(1+2\alpha), \\
+I_x &= \frac{b\,h^3}{12}(1+2\alpha), & S_x &= \frac{b\,h^2}{6}(1+2\alpha).
+\end{aligned}
+$$
+
+Un elemento diferencial de longitud $dx$ tiene volumen $d\mathcal{V}=A_x\,dx$ y pesa $dW=\gamma\,A_x\,dx$, por lo que la carga distribuida debida al peso propio es $q(x)=\gamma\,A_x=\gamma bh(1+2\alpha)$. Integrando sobre ambas mitades simétricas ($dx=L\,d\alpha$):
+
+$$
+Q = 2\int_0^{L/2}\gamma\,A_x\,dx = 2\gamma bhL\int_0^{1/2}(1+2\alpha)\,d\alpha = 2\gamma bhL\Big[\alpha+\alpha^2\Big]_0^{1/2} = \frac{3}{2}\,\gamma\,b\,h\,L
+$$
+
+*Verificación geométrica:* en planta, cada mitad es un trapecio de bases $b$ y $2b$ y longitud $L/2$; el volumen total es $\mathcal{V}=2\left[\frac{b+2b}{2}\cdot\frac{L}{2}\right]h=\frac{3}{2}bhL$. Por simetría, el centro de gravedad $G$ está en $x_G=L/2$ y las reacciones en ambos apoyos valen $R_A=R_B=\frac{Q}{2}=\frac{3}{4}\,\gamma\,b\,h\,L$ ($\uparrow$).
+
+**Paso 2: fuerza cortante $V_x$ y momento flector $M_x$ por descomposición de carga.** Aislamos el tramo izquierdo $[0,x]$ con $0\le\alpha\le 1/2$. Sobre este segmento actúa $R_A=\frac{3}{4}\gamma bhL$ hacia arriba y la carga trapezoidal de peso propio hacia abajo, descompuesta en:
+
+1. **Parte uniforme (rectángulo)** de intensidad $q_0=\gamma bh$ y longitud $x=\alpha L$: peso $W_1=\gamma bh(\alpha L)$, ubicado a distancia $d_1=\frac{\alpha L}{2}$ del corte.
+2. **Parte lineal (triángulo)** de altura $(q_x-q_0)=2\gamma bh\alpha$ y base $\alpha L$: peso $W_2=\frac{1}{2}(\alpha L)(2\gamma bh\alpha)=\gamma bhL\alpha^2$, ubicado en su centroide a distancia $d_2=\frac{\alpha L}{3}$ del corte.
+
+Por equilibrio del tramo $[0,x]$ obtenemos directamente $V_x$ y $M_x$:
+
+$$
+\begin{aligned}
+V_x &= R_A - (W_1 + W_2) = \frac{3}{4}\gamma bhL - \gamma bhL(\alpha+\alpha^2) = \gamma\,b\,h\,L\left(\frac{3}{4}-\alpha-\alpha^2\right), \\[4pt]
+M_x &= R_A\,x - W_1 d_1 - W_2 d_2 = \frac{3}{4}\gamma bhL(\alpha L) - \gamma bhL\alpha\left(\frac{\alpha L}{2}\right) - \gamma bhL\alpha^2\left(\frac{\alpha L}{3}\right) \\
+    &= \gamma\,b\,h\,L^2\left(\frac{3}{4}\alpha-\frac{\alpha^2}{2}-\frac{\alpha^3}{3}\right).
+\end{aligned}
+$$
+
+*Comprobación diferencial:* $\frac{dM_x}{dx}=\frac{1}{L}\frac{dM_x}{d\alpha}=\gamma bhL\left(\frac{3}{4}-\alpha-\alpha^2\right)=V_x$, y en el centro ($\alpha=1/2$), $V_{L/2}=0$ y $M_{\max}=\gamma bhL^2\left(\frac{3}{8}-\frac{1}{8}-\frac{1}{24}\right)=\frac{5}{24}\gamma bhL^2$.
+
+**Paso 3: esfuerzo normal máximo y localización de las dos secciones críticas.** Sustituimos $M_x=\frac{1}{12}\gamma bhL^2(9\alpha-6\alpha^2-4\alpha^3)$ y $S_x=\frac{1}{6}bh^2(1+2\alpha)$ en $\sigma_x=M_x/S_x$, derivamos e igualamos a cero el numerador:
+
+$$
+\begin{aligned}
+\sigma_x &= \frac{M_x}{S_x} = \frac{\frac{1}{12}\gamma bhL^2(9\alpha-6\alpha^2-4\alpha^3)}{\frac{1}{6}bh^2(1+2\alpha)} = \frac{\gamma\,L^2}{2h}\,\frac{9\alpha-6\alpha^2-4\alpha^3}{1+2\alpha}, \\[4pt]
+(9&-12\alpha-12\alpha^2)(1+2\alpha) - 2(9\alpha-6\alpha^2-4\alpha^3) = 9-12\alpha-24\alpha^2-16\alpha^3 = 0.
+\end{aligned}
+$$
+
+Observando que $2(2\alpha+1)^3=16\alpha^3+24\alpha^2+12\alpha+2$, la ecuación cúbica se reescribe de forma exacta como $11-2(2\alpha+1)^3=0$:
+
+$$
+(2\alpha+1)^3 = \frac{11}{2} = 5{,}5 \implies \alpha^* = \frac{\sqrt[3]{5{,}5}-1}{2} \approx 0{,}3826
+$$
+
+Por simetría hay **dos secciones críticas** en $x_1\approx0{,}3826\,L$ y $x_2\approx0{,}6174\,L$, con esfuerzo máximo:
+
+$$
+\sigma_{\max} = \frac{\gamma\,L^2}{2h}\cdot\frac{9(0{,}38259)-6(0{,}38259)^2-4(0{,}38259)^3}{1+2(0{,}38259)} \approx 0{,}6631\,\frac{\gamma\,L^2}{h}
+$$
+
+<script type="text/tikz">
+\begin{tikzpicture}[>=stealth,xscale=9.2,yscale=4.0]
+  \node[font=\small\bfseries,blue!60!black] at (0.5,1.07){Perfil sim\'etrico del esfuerzo normal adimensional $\sigma_x/(\gamma L^2/h)$};
+  \foreach \y in {0.2,0.4,0.6,0.8}{\draw[gray!20] (0,\y)--(1,\y);}
+  \foreach \x in {0.2,0.4,0.6,0.8,1.0}{\draw[gray!20] (\x,0)--(\x,0.85);}
+  \fill[cyan!14] (0,0)--(0.12,0.3979)--(0.25,0.6042)--(0.3826,0.6631)--(0.50,0.6250)--(0.6174,0.6631)--(0.75,0.6042)--(0.88,0.3979)--(1,0)--cycle;
+  \draw[blue!60!black,very thick] plot[smooth] coordinates {(0,0)(0.12,0.3979)(0.25,0.6042)(0.3826,0.6631)(0.50,0.6250)};
+  \draw[blue!60!black,very thick] plot[smooth] coordinates {(0.50,0.6250)(0.6174,0.6631)(0.75,0.6042)(0.88,0.3979)(1,0)};
+  \draw[green!55!black,dashed,thick] (0,0.75)--(1,0.75);
+  \node[green!55!black,font=\scriptsize,anchor=south] at (0.5,0.76){Viga prism\'atica $2b\times h$: $\sigma_{\mathrm{ref}}/(\gamma L^2/h)=0{,}750$};
+  \draw[red!75!black,dotted,thick] (0.3826,0)--(0.3826,0.6631) (0.6174,0)--(0.6174,0.6631);
+  \node[circle,fill=red!75!black,inner sep=1.6pt] at (0.3826,0.6631) {};
+  \node[circle,fill=red!75!black,inner sep=1.6pt] at (0.6174,0.6631) {};
+  \node[red!75!black,font=\scriptsize,anchor=north,fill=cyan!14,inner sep=1.5pt] at (0.5,0.55){$\sigma_{\max}=0{,}663\,\gamma L^2/h$ ($\alpha^*=0{,}383$ y $0{,}617$)};
+  \draw[->,>=stealth,black!75,line width=0.7pt] (0,0)--(1.04,0) node[right,font=\scriptsize]{$\alpha=x/L$};
+  \draw[->,>=stealth,black!75,line width=0.7pt] (0,0)--(0,0.93) node[above,font=\scriptsize]{$\sigma_x/(\gamma L^2/h)$};
+  \foreach \x/\t in {0/{0,0},0.2/{0,2},0.4/{0,4},0.6/{0,6},0.8/{0,8},1/{1,0}}{\draw (\x,0)--(\x,-0.018) node[below,font=\scriptsize]{\t};}
+  \foreach \y/\t in {0/{0,0},0.2/{0,2},0.4/{0,4},0.6/{0,6},0.8/{0,8}}{\draw (0,\y)--(-0.012,\y) node[left,font=\scriptsize]{\t};}
+\end{tikzpicture}
+</script>
+
+Figura 41.2: Problema 41: al reducir el ancho hacia los apoyos se aligera el peso propio, logrando $\sigma_{\max}<\sigma_{\mathrm{ref}}$.
+
+**Paso 4: integración paso a paso del giro máximo y la flecha máxima central.** Expresamos la curvatura $\frac{M_x}{EI_x}=\frac{\gamma L^2}{Eh^2}\frac{-4\alpha^3-6\alpha^2+9\alpha}{2\alpha+1}$. Efectuando la división algebraica del polinomio cúbico entre $(2\alpha+1)$ e integrando en $[0,L/2]$ ($dx=L\,d\alpha$, con $\theta_{L/2}=0$):
+
+$$
+\begin{aligned}
+\theta_{\max} &= \int_0^{L/2}\frac{M_x}{EI_x}\,dx = \frac{\gamma L^3}{Eh^2}\int_0^{1/2}\left(-2\alpha^2-2\alpha+\frac{11}{2}-\frac{11}{2(2\alpha+1)}\right)d\alpha \\
+              &= \frac{\gamma L^3}{Eh^2}\left[-\frac{2}{3}\alpha^3-\alpha^2+\frac{11}{2}\alpha-\frac{11}{4}\ln(2\alpha+1)\right]_0^{1/2} = \frac{\gamma L^3}{Eh^2}\left(-\frac{1}{12}-\frac{1}{4}+\frac{11}{4}-\frac{11}{4}\ln 2\right) \\
+              &= \frac{\gamma L^3}{Eh^2}\left(\frac{29}{12}-\frac{11}{4}\ln 2\right) \approx 0{,}5105\,\frac{\gamma\,L^3}{E\,h^2}.
+\end{aligned}
+$$
+
+Para la deflexión máxima central $\delta_{\max}=\int_0^{L/2}x\frac{M_x}{EI_x}\,dx$, multiplicamos el integrando por $\alpha$, dividimos $\frac{-4\alpha^4-6\alpha^3+9\alpha^2}{2\alpha+1} = -2\alpha^3 - 2\alpha^2 + \frac{11}{2}\alpha - \frac{11}{4} + \frac{11}{4(2\alpha+1)}$ e integramos entre $0$ y $1/2$:
+
+$$
+\begin{aligned}
+\delta_{\max} &= \frac{\gamma L^4}{Eh^2}\left[-\frac{\alpha^4}{2}-\frac{2}{3}\alpha^3+\frac{11}{4}\alpha^2-\frac{11}{4}\alpha+\frac{11}{8}\ln(2\alpha+1)\right]_0^{1/2} \\
+              &= \frac{\gamma L^4}{Eh^2}\left(-\frac{1}{32}-\frac{1}{12}+\frac{11}{16}-\frac{11}{8}+\frac{11}{8}\ln 2\right) = \frac{\gamma L^4}{Eh^2}\left(\frac{11}{8}\ln 2-\frac{77}{96}\right) \approx 0{,}1510\,\frac{\gamma\,L^4}{E\,h^2}.
+\end{aligned}
+$$
+
+**Paso 5: comparación con la viga prismática de ancho $2b$ y altura $h$.** Una viga prismática de sección $2b\times h$ tiene $\sigma_{\mathrm{ref}}=0{,}750\frac{\gamma L^2}{h}$, $\theta_{\mathrm{ref}}=0{,}500\frac{\gamma L^3}{Eh^2}$ y $\delta_{\mathrm{ref}}=0{,}1563\frac{\gamma L^4}{Eh^2}$:
+
+$$
+\frac{\sigma_{\max}}{\sigma_{\mathrm{ref}}}\approx\frac{0{,}6631}{0{,}7500}\approx0{,}884,\qquad \frac{\delta_{\max}}{\delta_{\mathrm{ref}}}\approx\frac{0{,}1510}{0{,}1563}\approx0{,}966,\qquad \frac{\theta_{\max}}{\theta_{\mathrm{ref}}}\approx1{,}021
+$$
+
+**Resultados del Problema 41**
+
+- *Secciones críticas:* $x_1\approx0{,}3826\,L$ y $x_2\approx0{,}6174\,L$, con $\sigma_{\max}\approx0{,}663\,\dfrac{\gamma\,L^2}{h}$ ($0{,}88\times$ la viga prismática, más favorable).
+- *Deflexión máxima central:* $\delta_{\max}=\left(\dfrac{11}{8}\ln 2-\dfrac{77}{96}\right)\dfrac{\gamma L^4}{Eh^2}\approx0{,}1510\,\dfrac{\gamma\,L^4}{E\,h^2}$ ($0{,}97\times$ la viga prismática).
+- *Peso total y reacciones:* $Q=\frac{3}{2}\gamma bhL$, $R_A=R_B=\frac{3}{4}\gamma bhL$; giro $\theta_{\max}\approx0{,}5105\,\frac{\gamma L^3}{Eh^2}$.
+
+---
+
+### Problema 12: voladizo de espesor constante y planta triangular ($b_0 \to 0$) con peso propio
+
+*Enunciado.* Determine el giro $\theta$ y la deflexión $\delta$ en el extremo libre de una viga en voladizo de espesor vertical constante $t$ y planta triangular (ancho $b_0$ en el empotramiento y $0$ en la punta), sometida únicamente a su peso propio $Q$.
+
+*Datos y supuestos.* Longitud $L$; espesor vertical constante $t$; ancho lineal $b(0)=b_0$ y $b(L)=0$; inercia máxima en el empotramiento $I_{\max}=\frac{b_0 t^3}{12}$; módulo resistente máximo $S_{\max}=\frac{b_0 t^2}{6}$; peso específico $\gamma$; módulo de elasticidad $E$.
+
+<script type="text/tikz">
+\begin{tikzpicture}[>=stealth]
+  \draw[gray!65,line width=0.55pt] (-0.42,0.19)--(-1.12,1.32) (0.42,0.71)--(-0.28,1.84);
+  % empotramiento rectangular simétrico 3D
+  \draw[fill=gray!26,draw=black,line width=1.2pt,line join=round]
+    (-0.42,-1.31)--(-0.42,0.79)--(0.42,1.31)--(0.42,-0.79)--cycle;
+  \draw[fill=gray!18,draw=black,line width=1.2pt,line join=round]
+    (-0.97,0.79)--(-0.42,0.79)--(0.42,1.31)--(-0.13,1.31)--cycle;
+  \fill[gray!14] (-0.97,-1.31) rectangle (-0.42,0.79);
+  \foreach \y in {-1.15,-0.90,...,0.65}{\draw[black!55,line width=0.55pt] (-0.97,\y)--(-0.42,\y+0.25);}
+  \draw[line width=1.25pt] (-0.97,-1.31) rectangle (-0.42,0.79);
+  % voladizo simétrico de planta triangular 3D
+  \draw[fill=cyan!14,draw=black,line width=1.2pt,line join=round]
+    (-0.42,0.19)--(8,0.45)--(0.42,0.71)--cycle;
+  \draw[fill=cyan!20,draw=black,line width=1.2pt,line join=round]
+    (-0.42,0.19)--(8,0.45)--(8,-0.45)--(-0.42,-0.71)--cycle;
+  \draw[dashdotted,black!55,line width=0.7pt] (-0.25,0)--(8.35,0);
+  % ejes y carga
+  \draw[->,>=stealth,black!75,line width=0.7pt] (0,0)--(9.1,0) node[right,font=\scriptsize]{$x$};
+  \draw[->,>=stealth,black!75,line width=0.7pt] (0,0)--(0,2.35) node[above,font=\scriptsize]{$y$};
+  \fill[red!75!black] (2.667,0) circle (2pt);
+  \node[red!75!black,font=\scriptsize,below right] at (2.70,-0.02){$G$};
+  \draw[->,>=stealth,red!75!black,very thick] (2.667,1.52)--(2.667,0.06);
+  \node[red!75!black,font=\scriptsize,right] at (2.78,1.18){$Q=\frac{1}{2}\gamma b_0 t L\ (x_G=L/3)$};
+  % cotas
+  \draw[gray!65,line width=0.55pt] (-1.55,0.19)--(-0.42,0.19) (-1.55,-0.71)--(-0.42,-0.71);
+  \draw[<->,>=stealth,blue!70!black,thick] (-1.35,-0.71)--(-1.35,0.19) node[midway,left,font=\scriptsize]{$t$};
+  \draw[<->,>=stealth,blue!70!black,thick] (-1.05,1.21)--(-0.21,1.73);
+  \node[blue!70!black,font=\scriptsize,anchor=south east] at (-0.65,1.50){$b_0$};
+  \draw[gray!65,line width=0.55pt,dotted] (0,-1.38)--(0,-1.88) (8,-0.55)--(8,-1.88);
+  \draw[<->,>=stealth,blue!70!black,thick] (0,-1.75)--(8,-1.75) node[midway,above,font=\scriptsize]{$L$};
+\end{tikzpicture}
+</script>
+
+Figura 42.1: Problema 42: voladizo de espesor $t$ constante y planta triangular simétrica ($b_0\to 0$) bajo su peso propio $Q$.
+
+**Paso 1: leyes geométricas, peso propio total $Q$, centroide $x_G$ y reacciones.** Colocamos el origen $x=0$ en el empotramiento izquierdo y definimos $\alpha=x/L\in[0,1]$. El ancho en planta decrece linealmente desde $b_0$ hasta $0$, manteniendo constante el espesor $t$:
+
+$$
+\begin{aligned}
+b_x &= b_0\left(1-\frac{x}{L}\right) = b_0(1-\alpha), & A_x &= b_x\,t = b_0 t(1-\alpha), \\
+I_x &= \frac{b_x\,t^3}{12} = I_{\max}(1-\alpha), & S_x &= \frac{b_x\,t^2}{6} = S_{\max}(1-\alpha).
+\end{aligned}
+$$
+
+Un elemento diferencial de longitud $dx=L\,d\alpha$ tiene volumen $d\mathcal{V}=A_x\,dx$ y peso $dW=\gamma\,A_x\,dx=\gamma b_0 t(1-\alpha)L\,d\alpha$. Integrando sobre toda la longitud obtenemos el **peso propio total $Q$** y la **abscisa de su centro de gravedad $x_G$**:
+
+$$
+\begin{aligned}
+Q &= \int_0^L dW = \gamma b_0 t L\int_0^1(1-\alpha)\,d\alpha = \gamma b_0 t L\left[\alpha-\frac{\alpha^2}{2}\right]_0^1 = \frac{1}{2}\,\gamma\,b_0\,t\,L, \\[4pt]
+x_G &= \frac{\int_0^L x\,dW}{Q} = 2L\int_0^1\alpha(1-\alpha)\,d\alpha = 2L\left[\frac{\alpha^2}{2}-\frac{\alpha^3}{3}\right]_0^1 = 2L\left(\frac{1}{2}-\frac{1}{3}\right) = \frac{L}{3}.
+\end{aligned}
+$$
+
+*Verificación geométrica:* en planta la viga es un triángulo de base $b_0$ y altura $L$, cuyo centroide se ubica exactamente a $L/3$ de su base (el empotramiento). Por equilibrio global ($\sum F_y=0$ y $\sum M_A=0$), las reacciones en el empotramiento son:
+
+$$
+R_A = Q = \frac{1}{2}\,\gamma\,b_0\,t\,L\ (\uparrow), \qquad M_A = Q\cdot x_G = \frac{1}{3}\,Q\,L = \frac{1}{6}\,\gamma\,b_0\,t\,L^2\ (\circlearrowleft)
+$$
+
+**Paso 2: método de las secciones: cálculo de $V_x$, $M_x$ y distribución de esfuerzos $\sigma_x$.** Hacemos un corte transversal en $x=\alpha L$ y aislamos la **punta triangular libre** $[x,L]$ (Figura 42.2a). Este sub-triángulo tiene longitud $\Delta L=L-x=L(1-\alpha)$ y ancho en el corte $b_x=b_0(1-\alpha)$:
+
+- **Peso propio $W_x$ del tramo libre $[x,L]$:** $W_x = \gamma\left(\frac{1}{2}b_x\,\Delta L\right)t = \frac{1}{2}\gamma\big[b_0(1-\alpha)\big]\big[L(1-\alpha)\big]t = Q(1-\alpha)^2$.
+- **Brazo $d_x$ de su centroide respecto al corte:** al ser un triángulo de longitud $\Delta L=L(1-\alpha)$, su centro de gravedad se sitúa a un tercio de su base (el plano de corte): $d_x=\frac{1}{3}\Delta L=\frac{1}{3}L(1-\alpha)$.
+
+Aplicando equilibrio estático al tramo aislado $[x,L]$ ($\sum F_y=0$ y $\sum M_{\text{corte}}=0$):
+
+$$
+V_x = W_x = Q(1-\alpha)^2, \qquad M_x = W_x\cdot d_x = Q(1-\alpha)^2\cdot\frac{1}{3}L(1-\alpha) = \frac{Q\,L}{3}(1-\alpha)^3
+$$
+
+*Comprobación diferencial:* $\frac{dM_x}{dx}=\frac{1}{L}\frac{dM_x}{d\alpha}=-Q(1-\alpha)^2=-V_x$ y $\frac{dV_x}{dx}=-\frac{2Q}{L}(1-\alpha)=-\gamma b_0 t(1-\alpha)=-q(x)$. Dividiendo $M_x$ entre $S_x=S_{\max}(1-\alpha)$ obtenemos el esfuerzo normal en cualquier sección:
+
+$$
+\sigma_x = \frac{M_x}{S_x} = \frac{\frac{QL}{3}(1-\alpha)^3}{\frac{b_0 t^2}{6}(1-\alpha)} = \frac{2\,Q\,L}{b_0\,t^2}(1-\alpha)^2 = \frac{\gamma\,L^2}{t}(1-\alpha)^2
+$$
+
+Como $(1-\alpha)^2$ es estrictamente decreciente en $[0,1]$, no existe pico intermedio: el esfuerzo normal máximo ocurre en el empotramiento ($\alpha=0$) y vale $\sigma_{\max}=\frac{2QL}{b_0 t^2}=\frac{\gamma L^2}{t}$.
+
+<script type="text/tikz">
+\begin{tikzpicture}[>=stealth]
+  % (a) Sub-triángulo aislado [x,L]
+  \begin{scope}[xshift=-0.2cm,yshift=0.3cm]
+    \node[font=\small\bfseries,blue!60!black,anchor=west] at (-0.6,2.15){(a) Tramo libre triangular $[x,L]$};
+    \draw[fill=cyan!14,draw=black,line width=1.15pt,line join=round]
+      (-0.35,0.22)--(4.4,0.38)--(0.35,0.54)--cycle;
+    \draw[fill=cyan!20,draw=black,line width=1.15pt,line join=round]
+      (-0.35,0.22)--(4.4,0.38)--(4.4,-0.38)--(-0.35,-0.22)--cycle;
+    \draw[green!55!black,dashed,thick] (-0.35,0.22)--(0.35,0.54);
+    \fill[red!75!black] (1.35,0) circle (1.8pt);
+    \draw[->,>=stealth,red!75!black,very thick] (1.35,1.65)--(1.35,0.06);
+    \node[red!75!black,font=\scriptsize,right] at (1.44,1.42){$W_x=Q(1-\alpha)^2$};
+    \draw[->,>=stealth,red!75!black,very thick] (-0.52,-0.78)--(-0.52,0.55) node[left,font=\scriptsize,pos=0.88]{$V_x$};
+    \draw[->,>=stealth,red!75!black,very thick] (-1.05,0.52) arc[start angle=105,end angle=260,radius=0.56];
+    \node[font=\scriptsize,red!75!black] at (-1.48,0){$M_x$};
+    \draw[gray!65,line width=0.55pt,dotted] (0,-0.25)--(0,-1.35) (1.35,-0.04)--(1.35,-0.76) (4.4,-0.42)--(4.4,-1.35);
+    \draw[<->,>=stealth,green!55!black,thick] (0,-0.68)--(1.35,-0.68) node[right,font=\scriptsize,xshift=3pt]{$d_x=\frac{1}{3}L(1-\alpha)$};
+    \draw[<->,>=stealth,blue!70!black,thick] (0,-1.22)--(4.4,-1.22) node[midway,below,font=\scriptsize]{$\Delta L=L(1-\alpha)$};
+  \end{scope}
+
+  % (b) Curvas normalizadas
+  \begin{scope}[xshift=6.6cm,yshift=-0.85cm,xscale=5.2,yscale=2.45]
+    \node[font=\small\bfseries,blue!60!black] at (0.5,1.18){(b) Perfiles normalizados en $[0,L]$};
+    \foreach \y in {0.25,0.5,0.75,1.0}{\draw[gray!20] (0,\y)--(1,\y);}
+    \foreach \x in {0.25,0.5,0.75,1.0}{\draw[gray!20] (\x,0)--(\x,1.02);}
+    \draw[blue!60!black,very thick] plot[smooth] coordinates {(0,1)(0.1,0.81)(0.2,0.64)(0.3,0.49)(0.4,0.36)(0.5,0.25)(0.6,0.16)(0.7,0.09)(0.8,0.04)(0.9,0.01)(1,0)};
+    \draw[red!75!black,dashed,thick] plot[smooth] coordinates {(0,1)(0.1,0.729)(0.2,0.512)(0.3,0.343)(0.4,0.216)(0.5,0.125)(0.6,0.064)(0.7,0.027)(0.8,0.008)(0.9,0.001)(1,0)};
+    \node[blue!60!black,font=\scriptsize,anchor=south west] at (0.36,0.44){$\sigma_x/\sigma_{\max}=\kappa/\kappa_0=(1-\alpha)^2$};
+    \node[red!75!black,font=\scriptsize,anchor=north east] at (0.40,0.20){$M_x/M_A=(1-\alpha)^3$};
+    \draw[->,>=stealth,black!75,line width=0.7pt] (0,0)--(1.06,0) node[right,font=\scriptsize]{$\alpha$};
+    \draw[->,>=stealth,black!75,line width=0.7pt] (0,0)--(0,1.10);
+    \foreach \x/\t in {0/{0},0.5/{0,5},1/{1,0}}{\draw (\x,0)--(\x,-0.03) node[below,font=\scriptsize]{\t};}
+    \foreach \y/\t in {0/{0},0.5/{0,5},1/{1,0}}{\draw (0,\y)--(-0.025,\y) node[left,font=\scriptsize]{\t};}
+  \end{scope}
+\end{tikzpicture}
+</script>
+
+Figura 42.2: Problema 42: (a) equilibrio del sub-triángulo $[x,L]$ y (b) variación parabólica de esfuerzo y curvatura.
+
+**Paso 3: integración completa de la línea elástica: giro $\theta(\alpha)$ y deflexión $w(\alpha)$.** Dividiendo $M_x$ entre $EI_x=EI_{\max}(1-\alpha)$, el factor $(1-\alpha)$ se simplifica y obtenemos una **ley parabólica de curvatura**:
+
+$$
+\kappa(\alpha) = \frac{M_x}{E\,I_x} = \frac{\frac{QL}{3}(1-\alpha)^3}{E\,I_{\max}(1-\alpha)} = \frac{Q\,L}{3\,E\,I_{\max}}(1-\alpha)^2
+$$
+
+Integrando $\frac{d\theta}{d\alpha}=L\,\kappa(\alpha)$ con la condición de empotramiento $\theta(0)=0$, obtenemos la pendiente en cualquier sección $\alpha\in[0,1]$:
+
+$$
+\theta(\alpha) = \int_0^\alpha L\,\kappa(s)\,ds = \frac{Q\,L^2}{3\,E\,I_{\max}}\int_0^\alpha(1-s)^2\,ds = \frac{Q\,L^2}{3\,E\,I_{\max}}\left[-\frac{(1-s)^3}{3}\right]_0^\alpha = \frac{Q\,L^2}{9\,E\,I_{\max}}\big[1-(1-\alpha)^3\big]
+$$
+
+Integrando ahora $\frac{dw}{d\alpha}=L\,\theta(\alpha)$ con la condición de flecha nula en el empotramiento $w(0)=0$, deducimos la ecuación completa de la elástica:
+
+$$
+\begin{aligned}
+w(\alpha) &= \int_0^\alpha L\,\theta(s)\,ds = \frac{Q\,L^3}{9\,E\,I_{\max}}\int_0^\alpha\big[1-(1-s)^3\big]\,ds \\
+          &= \frac{Q\,L^3}{9\,E\,I_{\max}}\left[s+\frac{(1-s)^4}{4}\right]_0^\alpha = \frac{Q\,L^3}{36\,E\,I_{\max}}\big[4\alpha - 1 + (1-\alpha)^4\big].
+\end{aligned}
+$$
+
+Evaluando ambas expresiones en el extremo libre ($\alpha=1$):
+
+$$
+\theta = \theta(1) = \frac{Q\,L^2}{9\,E\,I_{\max}} = \frac{2\,\gamma\,L^3}{3\,E\,t^2}, \qquad \delta = w(1) = \frac{Q\,L^3}{36\,E\,I_{\max}}(4-1+0) = \frac{Q\,L^3}{12\,E\,I_{\max}} = \frac{\gamma\,L^4}{2\,E\,t^2}
+$$
+
+**Paso 4: comparación con la viga prismática de igual $I_{\max}$ ($b_0\times t$) y de igual peso $Q$.** Una viga prismática de sección constante $b_0\times t$ pesa el doble ($Q_{\mathrm{prism}}=\gamma b_0 t L=2Q$, carga uniforme $q_{\mathrm{prism}}=2Q/L$), por lo que bajo su peso propio tiene $\sigma_{\mathrm{prism}}=\frac{\gamma L^2}{t}=\sigma_{\max}$, $\theta_{\mathrm{prism}}=\frac{QL^2}{3EI_{\max}}$ y $\delta_{\mathrm{prism}}=\frac{QL^3}{4EI_{\max}}$:
+
+$$
+\frac{\sigma_{\max}}{\sigma_{\mathrm{prism}}}=1{,}000,\qquad \frac{\theta}{\theta_{\mathrm{prism}}}=\frac{1/9}{1/3}=\frac{1}{3},\qquad \frac{\delta}{\delta_{\mathrm{prism}}}=\frac{1/12}{1/4}=\frac{1}{3}
+$$
+
+Recortar la planta en triángulo mantiene idéntica la tensión máxima en la base mientras reduce a la tercera parte tanto el giro como la flecha en la punta.
+
+**Resultados del Problema 42**
+
+- *Deflexión en el extremo libre:* $\delta=\dfrac{Q\,L^3}{12\,E\,I_{\max}}=\dfrac{\gamma\,L^4}{2\,E\,t^2}$ ($1/3$ de la viga prismática de igual $I_{\max}$).
+- *Giro en el extremo libre:* $\theta=\dfrac{Q\,L^2}{9\,E\,I_{\max}}=\dfrac{2\,\gamma\,L^3}{3\,E\,t^2}$ ($1/3$ de la viga prismática de igual $I_{\max}$).
+- *Esfuerzo máximo y centroide:* $\sigma_{\max}=\dfrac{2\,Q\,L}{b_0\,t^2}=\dfrac{\gamma\,L^2}{t}$ en el empotramiento ($x=0$); $Q=\frac{1}{2}\gamma b_0 t L$ en $x_G=L/3$.
+
+---
+
+### Problema 13: voladizo rectangular de espesor constante y altura lineal ($2h \to h$) con peso propio
+
+*Enunciado.* Determine el giro $\theta$ y la deflexión $\delta$ en el extremo libre de un voladizo rectangular de espesor constante $t$ y altura que decrece linealmente desde $2h$ en el empotramiento hasta $h$ en el extremo libre, sometido únicamente a su peso propio $Q$.
+
+*Datos y supuestos.* Longitud $L$; espesor constante $t$; altura $h(0)=2h$ y $h(L)=h$; inercia máxima en el empotramiento $I_{\max}=\frac{t(2h)^3}{12}=\frac{2}{3}th^3$; módulo resistente máximo $S_{\max}=\frac{t(2h)^2}{6}=\frac{2}{3}th^2$; peso específico $\gamma$; módulo de elasticidad $E$.
+
+<script type="text/tikz">
+\begin{tikzpicture}[>=stealth]
+  \draw[->,>=stealth,black!75,line width=0.7pt] (0,0)--(8.75,0) node[right,font=\scriptsize]{$x$};
+  \draw[->,>=stealth,black!75,line width=0.7pt] (0,0)--(0,2.1) node[above,font=\scriptsize]{$y$};
+  % empotramiento rectangular 3D
+  \draw[fill=gray!26,draw=black,line width=1.2pt,line join=round]
+    (0,-1.45)--(0,1.45)--(0.55,1.83)--(0.55,-1.07)--cycle;
+  \draw[fill=gray!18,draw=black,line width=1.2pt,line join=round]
+    (-0.55,1.45)--(0,1.45)--(0.55,1.83)--(0,1.83)--cycle;
+  \fill[gray!14] (-0.55,-1.45) rectangle (0,1.45);
+  \foreach \y in {-1.25,-0.95,...,1.20}{\draw[black!55,line width=0.55pt] (-0.55,\y)--(0,\y+0.25);}
+  \draw[line width=1.25pt] (-0.55,-1.45) rectangle (0,1.45);
+  % viga rectangular de altura variable 3D (2h -> h)
+  \draw[fill=cyan!14,draw=black,line width=1.2pt,line join=round]
+    (0,1.0)--(8,0.5)--(8.55,0.88)--(0.55,1.38)--cycle;
+  \draw[fill=cyan!28,draw=black,line width=1.2pt,line join=round]
+    (8,0.5)--(8,-0.5)--(8.55,-0.12)--(8.55,0.88)--cycle;
+  \draw[fill=cyan!20,draw=black,line width=1.2pt,line join=round]
+    (0,1.0)--(8,0.5)--(8,-0.5)--(0,-1.0)--cycle;
+  \draw[dashdotted,black!55,line width=0.7pt] (-0.15,0)--(8.25,0);
+  % peso propio
+  \fill[red!75!black] (3.556,0) circle (2pt);
+  \node[red!75!black,font=\scriptsize,below left] at (3.50,-0.02){$G$};
+  \draw[->,>=stealth,red!75!black,very thick] (3.556,1.68)--(3.556,0.06);
+  \node[red!75!black,font=\scriptsize,right] at (3.68,1.35){$Q=\frac{3}{2}\gamma t h L\ (x_G=\frac{4}{9}L)$};
+  % cotas
+  \draw[gray!65,line width=0.55pt] (-1.25,1.0)--(-0.58,1.0) (-1.25,-1.0)--(-0.58,-1.0);
+  \draw[<->,>=stealth,blue!70!black,thick] (-1.05,-1.0)--(-1.05,1.0) node[midway,left,font=\scriptsize]{$2h$};
+  \draw[gray!65,line width=0.55pt] (8.62,0.88)--(9.45,0.88) (8.62,-0.12)--(9.45,-0.12);
+  \draw[<->,>=stealth,blue!70!black,thick] (9.25,-0.12)--(9.25,0.88) node[midway,right,font=\scriptsize]{$h$};
+  \draw[gray!65,line width=0.55pt,dotted] (0,-1.52)--(0,-1.98) (8,-0.8)--(8,-1.98);
+  \draw[<->,>=stealth,blue!70!black,thick] (0,-1.85)--(8,-1.85) node[midway,above,font=\scriptsize]{$L$ (espesor $t$ constante)};
+\end{tikzpicture}
+</script>
+
+Figura 43.1: Problema 43: voladizo rectangular ($2h\to h$) de espesor constante $t$ cargado por su peso propio $Q$.
+
+**Paso 1: deducción del peso propio $Q$, centro de gravedad $x_G$ y reacciones.** Con $\alpha=x/L\in[0,1]$ medida desde el empotramiento, la altura varía linealmente desde $2h$ hasta $h$. Definimos la variable auxiliar $c=2-\alpha\in[1,2]$ ($c=2$ en el empotramiento y $c=1$ en la punta):
+
+$$
+h_x = 2h+\frac{h-2h}{L}\,x = h(2-\alpha) = h\,c, \qquad I_x = \frac{t\,h_x^3}{12} = I_{\max}\,\frac{c^3}{8}, \qquad S_x = \frac{t\,h_x^2}{6} = S_{\max}\,\frac{c^2}{4}
+$$
+
+Calculamos el **peso propio total $Q$** y la **posición de su centro de gravedad $x_G$** integrando $dW=\gamma t h(2-\alpha)\,L\,d\alpha$:
+
+$$
+\begin{aligned}
+Q &= \int_0^L dW = \gamma t h L\int_0^1(2-\alpha)\,d\alpha = \gamma t h L\left[2\alpha-\frac{\alpha^2}{2}\right]_0^1 = \frac{3}{2}\,\gamma\,t\,h\,L \implies \gamma t h L = \frac{2}{3}Q, \\[4pt]
+x_G &= \frac{\int_0^L x\,dW}{Q} = \frac{2}{3}L\int_0^1\alpha(2-\alpha)\,d\alpha = \frac{2}{3}L\left[\alpha^2-\frac{\alpha^3}{3}\right]_0^1 = \frac{2}{3}L\left(1-\frac{1}{3}\right) = \frac{4}{9}\,L.
+\end{aligned}
+$$
+
+*Verificación geométrica:* el alzado lateral es un trapecio de bases $2h$ y $h$ y longitud $L$, cuyo centroide desde la base mayor vale $x_G=\frac{L}{3}\frac{2h+2(h)}{2h+h}=\frac{4}{9}L$. Por equilibrio global en el empotramiento, $R_A=Q$ ($\uparrow$) y $M_A=Q\cdot x_G=\frac{4}{9}QL$ ($\circlearrowleft$).
+
+**Paso 2: método de las secciones: descomposición trapezoidal de $[x,L]$.** Hacemos un corte en $x=\alpha L$ y aislamos el **tramo libre trapezoidal** $[x,L]$ (Figura 43.2a), de longitud $\Delta L=L-x=L(1-\alpha)=L(c-1)$, altura $hc$ en el corte y altura $h$ en la punta. Lo descomponemos en dos volúmenes elementales:
+
+1. **Prisma rectangular** de altura $h$, longitud $L(c-1)$ y espesor $t$: peso $W_1=\gamma t h L(c-1)=\frac{2}{3}Q(c-1)$, aplicado en su centro a distancia $d_1=\frac{1}{2}L(c-1)$ del corte.
+2. **Cuña triangular** de altura $(hc-h)=h(c-1)$, base $L(c-1)$ y espesor $t$: peso $W_2=\frac{1}{2}\gamma t h(c-1)L(c-1)=\frac{1}{3}Q(c-1)^2$, aplicada en su centroide a distancia $d_2=\frac{1}{3}L(c-1)$ del corte.
+
+Sumando ambas contribuciones obtenemos la fuerza cortante $V_x$ y el momento flector $M_x$:
+
+$$
+\begin{aligned}
+V_x &= W_x = W_1 + W_2 = \frac{2}{3}Q(c-1) + \frac{1}{3}Q(c-1)^2 = \frac{Q}{3}(c^2-1), \\[4pt]
+M_x &= W_1 d_1 + W_2 d_2 = \frac{2}{3}Q(c-1)\cdot\frac{L(c-1)}{2} + \frac{1}{3}Q(c-1)^2\cdot\frac{L(c-1)}{3} \\
+    &= \frac{Q\,L}{9}(c-1)^2\big[3+(c-1)\big] = \frac{Q\,L}{9}(c-1)^2(c+2).
+\end{aligned}
+$$
+
+*Comprobación:* en el empotramiento ($c=2$), $M_0=\frac{4}{9}QL=M_A$, y $\frac{dM_x}{dx}=-\frac{1}{L}\frac{dM_x}{dc}=-\frac{Q}{9}\big[2(c-1)(c+2)+(c-1)^2\big]=-\frac{Q}{3}(c^2-1)=-V_x$.
+
+**Paso 3: distribución de esfuerzos normales $\sigma_x$ y localización del máximo.** Dividiendo $M_x$ entre $S_x=S_{\max}\frac{c^2}{4}=\frac{th^2}{6}c^2$ (con $\sigma_0=\frac{M_A}{S_{\max}}=\frac{2QL}{3th^2}$):
+
+$$
+\sigma_x = \frac{M_x}{S_x} = \frac{\frac{QL}{9}(c-1)^2(c+2)}{\frac{th^2}{6}c^2} = \frac{2\,Q\,L}{3\,t\,h^2}\frac{(c-1)^2(c+2)}{c^2} = \sigma_0\,\frac{c^3-3c+2}{c^2}
+$$
+
+Derivando el factor adimensional respecto a $c\in(1,2]$:
+
+$$
+\frac{d}{dc}\left(c-\frac{3}{c}+\frac{2}{c^2}\right) = 1+\frac{3}{c^2}-\frac{4}{c^3} = \frac{c^3+3c-4}{c^3} = \frac{(c-1)(c^2+c+4)}{c^3} > 0\quad\forall c\in(1,2]
+$$
+
+Al ser estrictamente creciente con $c$, el esfuerzo normal máximo ocurre sin pico intermedio en el empotramiento ($c=2$, $x=0$): $\sigma_{\max}=\sigma_0=\frac{2QL}{3th^2}=\frac{\gamma L^2}{h}$.
+
+<script type="text/tikz">
+\begin{tikzpicture}[>=stealth]
+  % (a) Sub-trapecio aislado [x,L]
+  \begin{scope}[xshift=-0.2cm,yshift=0.35cm]
+    \node[font=\small\bfseries,blue!60!black,anchor=west] at (-0.6,2.25){(a) Tramo libre trapezoidal $[x,L]$};
+    \draw[fill=cyan!14,draw=black,line width=1.2pt,line join=round]
+      (0,0.82)--(4.4,0.45)--(4.95,0.83)--(0.55,1.20)--cycle;
+    \draw[fill=cyan!28,draw=black,line width=1.2pt,line join=round]
+      (4.4,0.45)--(4.4,-0.45)--(4.95,-0.07)--(4.95,0.83)--cycle;
+    \draw[fill=cyan!20,draw=black,line width=1.2pt,line join=round]
+      (0,0.82)--(4.4,0.45)--(4.4,-0.45)--(0,-0.82)--cycle;
+    \draw[dashdotted,black!55,line width=0.7pt] (-0.15,0)--(4.65,0);
+    \draw[dashed,black!55,thick] (0,0.45)--(4.4,0.45) (0,-0.45)--(4.4,-0.45);
+    \draw[->,>=stealth,red!75!black,very thick] (2.2,1.78)--(2.2,0.05) node[right,pos=0.12,font=\scriptsize]{$W_1$};
+    \draw[->,>=stealth,red!75!black,very thick] (1.47,1.78)--(1.47,0.58) node[left,pos=0.12,font=\scriptsize]{$W_2$};
+    \draw[->,>=stealth,red!75!black,very thick] (-0.42,-0.88)--(-0.42,0.52) node[left,font=\scriptsize,pos=0.88]{$V_x$};
+    \draw[->,>=stealth,red!75!black,very thick] (-0.98,0.55) arc[start angle=105,end angle=260,radius=0.58];
+    \node[font=\scriptsize,red!75!black] at (-1.42,0){$M_x$};
+    \draw[gray!65,line width=0.55pt,dotted] (0,-0.92)--(0,-1.45) (4.4,-0.55)--(4.4,-1.45);
+    \draw[<->,>=stealth,blue!70!black,thick] (0,-1.32)--(4.4,-1.32) node[midway,below,font=\scriptsize]{$\Delta L=L(c-1)$};
+  \end{scope}
+
+  % (b) Perfil del esfuerzo normal
+  \begin{scope}[xshift=6.6cm,yshift=-0.85cm,xscale=5.2,yscale=2.45]
+    \node[font=\small\bfseries,blue!60!black] at (0.5,1.18){(b) Esfuerzo normal $\sigma_x/\sigma_{\max}$ en $[0,L]$};
+    \foreach \y in {0.25,0.5,0.75,1.0}{\draw[gray!20] (0,\y)--(1,\y);}
+    \foreach \x in {0.25,0.5,0.75,1.0}{\draw[gray!20] (\x,0)--(\x,1.02);}
+    \fill[cyan!14] (0,1)--(0.1,0.8751)--(0.2,0.7506)--(0.3,0.6273)--(0.4,0.5063)--(0.5,0.3889)--(0.6,0.2776)--(0.7,0.1757)--(0.8,0.0889)--(0.9,0.0256)--(1,0)--(0,0)--cycle;
+    \draw[blue!60!black,very thick] plot[smooth] coordinates {(0,1)(0.1,0.8751)(0.2,0.7506)(0.3,0.6273)(0.4,0.5063)(0.5,0.3889)(0.6,0.2776)(0.7,0.1757)(0.8,0.0889)(0.9,0.0256)(1,0)};
+    \node[circle,fill=red!75!black,inner sep=1.6pt] at (0,1) {};
+    \node[red!75!black,font=\scriptsize,anchor=west] at (0.05,0.92){$\sigma_{\max}=\frac{2QL}{3th^2}$ ($\alpha=0$)};
+    \draw[->,>=stealth,black!75,line width=0.7pt] (0,0)--(1.06,0) node[right,font=\scriptsize]{$\alpha=x/L$};
+    \draw[->,>=stealth,black!75,line width=0.7pt] (0,0)--(0,1.10);
+    \foreach \x/\t in {0/{0},0.5/{0,5},1/{1,0}}{\draw (\x,0)--(\x,-0.03) node[below,font=\scriptsize]{\t};}
+    \foreach \y/\t in {0/{0},0.5/{0,5},1/{1,0}}{\draw (0,\y)--(-0.025,\y) node[left,font=\scriptsize]{\t};}
+  \end{scope}
+\end{tikzpicture}
+</script>
+
+Figura 43.2: Problema 43: (a) descomposición trapezoidal de $[x,L]$ y (b) perfil monótono de $\sigma_x/\sigma_{\max}$.
+
+**Paso 4: integración paso a paso de giro y deflexión en el extremo libre.** Dividiendo $M_x$ entre $EI_x=EI_{\max}\frac{c^3}{8}$, aplicamos el cambio $c=2-\alpha$ ($dx=-L\,dc$, $c\in[1,2]$). Expandiendo $(c-1)^2(c+2)=c^3-3c+2$ y dividiendo entre $c^3$:
+
+$$
+\begin{aligned}
+\theta &= \int_0^L\frac{M_x}{EI_x}\,dx = \frac{8QL^2}{9EI_{\max}}\int_1^2\frac{c^3-3c+2}{c^3}\,dc = \frac{8QL^2}{9EI_{\max}}\int_1^2\left(1-\frac{3}{c^2}+\frac{2}{c^3}\right)dc \\
+       &= \frac{8QL^2}{9EI_{\max}}\left[c+\frac{3}{c}-\frac{1}{c^2}\right]_1^2 = \frac{8QL^2}{9EI_{\max}}\left(\frac{13}{4}-3\right) = \frac{2\,Q\,L^2}{9\,E\,I_{\max}}.
+\end{aligned}
+$$
+
+Para la deflexión $\delta$, multiplicamos por $L-x=L(c-1)$. Expandiendo $(c-1)(c^3-3c+2)=c^4-c^3-3c^2+5c-2$ y dividiendo entre $c^3$:
+
+$$
+\begin{aligned}
+\delta &= \int_0^L(L-x)\,\frac{M_x}{EI_x}\,dx = \frac{8QL^3}{9EI_{\max}}\int_1^2\left(c-1-\frac{3}{c}+\frac{5}{c^2}-\frac{2}{c^3}\right)dc \\
+       &= \frac{8QL^3}{9EI_{\max}}\left[\frac{c^2}{2}-c-3\ln c-\frac{5}{c}+\frac{1}{c^2}\right]_1^2 = \frac{8QL^3}{9EI_{\max}}\left[\left(-3\ln 2-\frac{9}{4}\right)-\left(-\frac{9}{2}\right)\right] \\
+       &= \frac{8QL^3}{9EI_{\max}}\left(\frac{9}{4}-3\ln 2\right) = \left(2-\frac{8}{3}\ln 2\right)\frac{Q\,L^3}{E\,I_{\max}} \approx 0{,}1516\,\frac{Q\,L^3}{E\,I_{\max}}.
+\end{aligned}
+$$
+
+**Paso 5: comparación con la viga prismática de igual $I_{\max}$ ($t\times 2h$).** Una viga prismática de sección constante $t\times 2h$ pesa $Q_{\mathrm{prism}}=\gamma t(2h)L=\frac{4}{3}Q$ (carga uniforme $q_{\mathrm{prism}}=\frac{4Q}{3L}$), por lo que $\sigma_{\mathrm{prism}}=\frac{\gamma L^2}{h}=\sigma_{\max}$, $\theta_{\mathrm{prism}}=\frac{2QL^2}{9EI_{\max}}$ y $\delta_{\mathrm{prism}}=\frac{QL^3}{6EI_{\max}}$:
+
+$$
+\frac{\sigma_{\max}}{\sigma_{\mathrm{prism}}}=1{,}000,\qquad \frac{\theta}{\theta_{\mathrm{prism}}}=1{,}000,\qquad \frac{\delta}{\delta_{\mathrm{prism}}}=\frac{2-\frac{8}{3}\ln 2}{1/6}\approx0{,}910
+$$
+
+**Resultados del Problema 43**
+
+- *Deflexión en el extremo libre:* $\delta=\left(2-\dfrac{8}{3}\ln 2\right)\dfrac{Q\,L^3}{E\,I_{\max}}\approx0{,}1516\,\dfrac{Q\,L^3}{E\,I_{\max}}$ ($0{,}91\times$ la viga prismática de igual $I_{\max}$).
+- *Giro en el extremo libre:* $\theta=\dfrac{2\,Q\,L^2}{9\,E\,I_{\max}}$ ($1{,}00\times$ idéntico al de la viga prismática de igual $I_{\max}$).
+- *Esfuerzo máximo y centroide:* $\sigma_{\max}=\dfrac{2\,Q\,L}{3\,t\,h^2}=\dfrac{\gamma\,L^2}{h}$ en el empotramiento ($x=0$); $Q=\frac{3}{2}\gamma thL$ en $x_G=4L/9$.
+
+---
+
+### Problema 14: viga simplemente apoyada de luz $4a$ con rigidez escalonada ($EI - 2EI - EI$)
+
+*Enunciado.* Calcule el giro en los apoyos $A$ y $E$, los giros en los escalones $B$ y $D$, y la deflexión máxima (indicando su posición) de una viga simplemente apoyada de luz $L=4a$, con rigidez $EI$ en los tramos extremos $AB$ y $DE$ (de longitud $a$ cada uno) y rigidez $2EI$ en el tramo central $BD$ (de longitud $2a$), sometida a una carga puntual $P$ en el centro $C$ ($x=2a$).
+
+*Datos y supuestos.* Apoyos $A$ ($x=0$) y $E$ ($x=4a$); cambios bruscos de sección en $B$ ($x=a$) y $D$ ($x=3a$); carga puntual $P$ en $C$ ($x=2a$). Simetría completa respecto a $C$; se desprecia el peso propio.
+
+<script type="text/tikz">
+\begin{tikzpicture}[>=stealth]
+  \draw[fill=cyan!20,draw=black,line width=1.25pt,line join=round]
+    (0,0)--(8,0)--(8,-0.55)--(6,-0.55)--(6,-0.95)--(2,-0.95)--(2,-0.55)--(0,-0.55)--cycle;
+  \draw[->,>=stealth,black!75,line width=0.7pt] (8.05,0)--(8.95,0) node[right,font=\scriptsize]{$x$};
+  % apoyos
+  \fill[gray!18] (-0.55,-1.21) rectangle (0.55,-1.03);
+  \draw[line width=1.05pt] (-0.55,-1.03)--(0.55,-1.03);
+  \draw[fill=gray!28,draw=black,line width=1.1pt,line join=round] (0,-0.55)--(-0.28,-1.03)--(0.28,-1.03)--cycle;
+  \fill[gray!18] (7.45,-1.21) rectangle (8.55,-1.03);
+  \draw[line width=1.05pt] (7.45,-1.03)--(8.55,-1.03);
+  \draw[fill=gray!28,draw=black,line width=1.1pt,line join=round] (8,-0.55)--(7.72,-0.86)--(8.28,-0.86)--cycle;
+  \draw[fill=gray!28,draw=black,line width=0.9pt] (7.86,-0.945) circle (0.085) (8.14,-0.945) circle (0.085);
+  % reacciones y carga
+  \draw[->,>=stealth,blue!60!black,very thick] (0,-1.8)--(0,-1.1) node[left,pos=0.4,font=\scriptsize]{$R_A=\frac{1}{2}P$};
+  \draw[->,>=stealth,blue!60!black,very thick] (8,-1.8)--(8,-1.1) node[right,pos=0.4,font=\scriptsize]{$R_E=\frac{1}{2}P$};
+  \node[font=\small\bfseries,blue!60!black] at (1,-0.28){$EI$};
+  \node[font=\small\bfseries,blue!60!black] at (4,-0.5){$2EI$};
+  \node[font=\small\bfseries,blue!60!black] at (7,-0.28){$EI$};
+  \draw[->,>=stealth,red!75!black,very thick] (4,1.8)--(4,0.05); \node[red!75!black,font=\small] at (4.35,1.65){$P$};
+  \node[font=\small\bfseries] at (-0.28,0.32){$A$};
+  \node[font=\small\bfseries] at (2.15,0.32){$B$};
+  \node[font=\small\bfseries] at (4.25,0.32){$C$};
+  \node[font=\small\bfseries] at (6.15,0.32){$D$};
+  \node[font=\small\bfseries] at (8.25,0.32){$E$};
+  \foreach \i in {0,2,4,6}{\draw[<->,>=stealth,blue!70!black,thick] (\i,-2.25)--(\i+2,-2.25) node[midway,above,font=\scriptsize]{$a$};}
+  \draw[gray!65,line width=0.55pt,dotted] (0,-1.85)--(0,-2.35) (2,-1.0)--(2,-2.35) (4,-1.0)--(4,-2.35) (6,-1.0)--(6,-2.35) (8,-1.85)--(8,-2.35);
+\end{tikzpicture}
+</script>
+
+Figura 44.1: Problema 44: viga simplemente apoyada con rigidez escalonada $EI - 2EI - EI$ y carga puntual $P$ en $C$.
+
+**Paso 1: reacciones, diagrama de momento $M(x)$ y discontinuidad de curvatura $M(x)/EI(x)$.** Por equilibrio global ($\sum M_A=0\implies R_E\cdot 4a-P\cdot 2a=0$ y $\sum F_y=0\implies R_A+R_E-P=0$), las reacciones verticales en ambos apoyos son $R_A=R_E=\frac{P}{2}$ hacia arriba. Al cortar en cualquier sección del semitramo izquierdo $0\le x\le 2a$ y equilibrar el segmento $[0,x]$, el cortante es constante $V(x)=\frac{P}{2}$ y el momento flector crece linealmente $M(x)=R_A\,x=\frac{P}{2}x$, alcanzando $M_B=\frac{Pa}{2}$ en $x=a$ y $M_C=Pa$ en el centro $x=2a$.
+
+Aunque $M(x)$ es continuo en todo el claro, al dividir entre la rigidez flexional escalonada $EI(x)$ la curvatura $\kappa(x)=M(x)/EI(x)$ presenta un salto brusco en $B$ ($x=a$) y $D$ ($x=3a$), reduciéndose a la mitad en el tramo central reforzado:
+
+$$
+\left(\frac{M}{EI}\right)_{AB} = \frac{P\,x}{2\,EI}\quad(0\le x<a), \qquad \left(\frac{M}{EI}\right)_{BC} = \frac{P\,x}{4\,EI}\quad(a<x\le 2a)
+$$
+
+<script type="text/tikz">
+\begin{tikzpicture}[>=stealth,xscale=2.45,yscale=1.95]
+  % Diagrama M(x) arriba
+  \begin{scope}[yshift=1.75cm]
+    \fill[cyan!14] (0,0)--(2,1)--(4,0)--cycle;
+    \draw[blue!60!black,very thick] (0,0)--(2,1)--(4,0);
+    \draw[dotted,gray] (1,0)--(1,0.5) (3,0)--(3,0.5);
+    \node[circle,fill=red!75!black,inner sep=1.6pt] at (2,1) {};
+    \node[above,font=\scriptsize,red!75!black] at (2,1.04){$M_{\max}=Pa$};
+    \node[blue!60!black,font=\scriptsize,anchor=south east] at (0.98,0.52){$M_B=\frac{Pa}{2}$};
+    \node[blue!60!black,font=\scriptsize,anchor=south west] at (3.02,0.52){$M_D=\frac{Pa}{2}$};
+    \draw[->,>=stealth,black!75,line width=0.7pt] (0,0)--(4.3,0) node[right,font=\scriptsize]{$x$};
+    \draw[->,>=stealth,black!75,line width=0.7pt] (0,0)--(0,1.32) node[above,font=\scriptsize]{$M\ (/Pa)$};
+    \foreach \x in {1,2,3,4}{\draw (\x,0)--(\x,-0.04);}
+    \foreach \y in {0,0.5,1}{\draw (0,\y)--(-0.06,\y) node[left,font=\scriptsize]{\y};}
+  \end{scope}
+  % Diagrama M/EI abajo
+  \fill[cyan!14] (0,0)--(1,0.5)--(1,0.25)--(2,0.5)--(3,0.25)--(3,0.5)--(4,0)--cycle;
+  \draw[blue!60!black,very thick] (0,0)--(1,0.5)--(1,0.25)--(2,0.5)--(3,0.25)--(3,0.5)--(4,0);
+  \node[circle,fill=red!75!black,inner sep=1.6pt] at (1,0.5) {};
+  \node[circle,fill=red!75!black,inner sep=1.6pt] at (2,0.5) {};
+  \node[circle,fill=red!75!black,inner sep=1.6pt] at (3,0.5) {};
+  \node[blue!60!black,font=\scriptsize,anchor=south] at (2,0.54){$0{,}5$};
+  \draw[->,>=stealth,black!75,line width=0.7pt] (0,0)--(4.3,0) node[right,font=\scriptsize]{$x$};
+  \draw[->,>=stealth,black!75,line width=0.7pt] (0,0)--(0,0.82) node[above,font=\scriptsize]{$M/EI\ (/(Pa/EI))$};
+  \foreach \x/\t in {0/{$0\ (A)$},1/{$a\ (B)$},2/{$2a\ (C)$},3/{$3a\ (D)$},4/{$4a\ (E)$}}{\draw (\x,0)--(\x,-0.06) node[below,font=\scriptsize]{\t};}
+  \foreach \y/\t in {0/{0},0.25/{0,25},0.5/{0,5}}{\draw (0,\y)--(-0.06,\y) node[left,font=\scriptsize]{\t};}
+\end{tikzpicture}
+</script>
+
+Figura 44.2: Problema 44: diagramas de momento flector $M(x)$ y curvatura $M(x)/EI(x)$ con escalones en $B$ y $D$.
+
+**Paso 2: método del área de momentos (Mohr): áreas, centroides, giros y flecha máxima.** Dividimos el diagrama $M/EI$ en la mitad izquierda $[0,2a]$ en tres áreas elementales, midiendo la distancia $\bar{x}_i$ de cada centroide respecto al apoyo izquierdo $A$ ($x=0$):
+
+1. **Triángulo $A_1$ en $AB$ ($0\le x\le a$):** base $a$, altura $\frac{Pa}{2EI}\implies A_1 = \frac{1}{2}\cdot a\cdot\frac{Pa}{2EI} = \frac{Pa^2}{4EI}$, $\bar{x}_1 = \frac{2}{3}a$.
+2. **Rectángulo inferior $A_2$ en $BC$ ($a\le x\le 2a$):** base $a$, altura $\frac{Pa}{4EI}\implies A_2 = a\cdot\frac{Pa}{4EI} = \frac{Pa^2}{4EI}$, $\bar{x}_2 = a + \frac{a}{2} = \frac{3}{2}a$.
+3. **Triángulo superior $A_3$ en $BC$ ($a\le x\le 2a$):** base $a$, altura $\frac{Pa}{4EI}\implies A_3 = \frac{1}{2}\cdot a\cdot\frac{Pa}{4EI} = \frac{Pa^2}{8EI}$, $\bar{x}_3 = a + \frac{2}{3}a = \frac{5}{3}a$.
+
+Por simetría, la tangente en $C$ ($x=2a$) es horizontal ($\theta_C=0$) y la flecha máxima ocurre en $C$. Aplicando el primer y segundo teoremas de Mohr:
+
+$$
+\begin{aligned}
+|\theta_A| &= \theta_E = A_1 + A_2 + A_3 = \left(\frac{1}{4}+\frac{1}{4}+\frac{1}{8}\right)\frac{Pa^2}{EI} = \frac{5\,P\,a^2}{8\,EI}, \\
+|\theta_B| &= \theta_D = A_2 + A_3 = \left(\frac{1}{4}+\frac{1}{8}\right)\frac{Pa^2}{EI} = \frac{3\,P\,a^2}{8\,EI}, \\[4pt]
+\delta_{\max} &= t_{A/C} = A_1\bar{x}_1 + A_2\bar{x}_2 + A_3\bar{x}_3 = \left(\frac{1}{4}\cdot\frac{2}{3}+\frac{1}{4}\cdot\frac{3}{2}+\frac{1}{8}\cdot\frac{5}{3}\right)\frac{Pa^3}{EI} = \left(\frac{4+9+5}{24}\right)\frac{Pa^3}{EI} = \frac{3\,P\,a^3}{4\,EI}.
+\end{aligned}
+$$
+
+**Paso 3: verificación analítica por integración directa de la elástica por tramos.** Integramos la ecuación diferencial $EI(x)w''(x)=M(x)$ en ambos tramos de la mitad izquierda ($w$ positiva hacia arriba) imponiendo condiciones de contorno y continuidad en el escalón $B$ ($x=a$):
+
+$$
+\begin{aligned}
+\text{Tramo }AB\ (0\le x\le a):&\quad EI\,w_1''=\frac{P}{2}x \implies EI\,w_1'=\frac{P}{4}x^2+C_1,\quad EI\,w_1=\frac{P}{12}x^3+C_1 x+C_2, \\
+\text{Tramo }BC\ (a\le x\le 2a):&\quad 2EI\,w_2''=\frac{P}{2}x \implies EI\,w_2'=\frac{P}{8}x^2+C_3,\quad EI\,w_2=\frac{P}{24}x^3+C_3 x+C_4.
+\end{aligned}
+$$
+
+Determinamos las cuatro constantes de integración paso a paso:
+
+1. **Apoyo en $A$:** $w_1(0)=0 \implies C_2=0$.
+2. **Simetría en $C$:** $w_2'(2a)=0 \implies \frac{P}{8}(4a^2)+C_3=0 \implies C_3=-\frac{Pa^2}{2}$.
+3. **Continuidad de pendiente en $B$:** $w_1'(a)=w_2'(a) \implies \frac{Pa^2}{4}+C_1=\frac{Pa^2}{8}-\frac{Pa^2}{2} \implies C_1=-\frac{5Pa^2}{8}$.
+4. **Continuidad de flecha en $B$:** $w_1(a)=w_2(a) \implies \frac{Pa^3}{12}-\frac{5Pa^3}{8}=\frac{Pa^3}{24}-\frac{Pa^3}{2}+C_4 \implies C_4=-\frac{Pa^3}{12}$.
+
+Evaluando en los puntos notables $B$ ($x=a$) y $C$ ($x=2a$) se confirman exactamente los giros y se obtiene además la deflexión en los escalones:
+
+$$
+\delta_B = \delta_D = |w_1(a)| = \frac{13\,P\,a^3}{24\,EI}, \qquad \delta_{\max} = |w_2(2a)| = \left|\frac{8Pa^3}{24EI}-\frac{Pa^3}{EI}-\frac{Pa^3}{12EI}\right| = \frac{3\,P\,a^3}{4\,EI}
+$$
+
+**Paso 4: eficiencia del refuerzo central frente a vigas prismáticas envolventes.** Una viga prismática sin reforzar (rigidez uniforme $EI$ en $L=4a$) tendría $\theta_{A,EI}=\frac{P(4a)^2}{16EI}=\frac{Pa^2}{EI}$ y $\delta_{EI}=\frac{P(4a)^3}{48EI}=\frac{4Pa^3}{3EI}$, mientras que una viga totalmente reforzada ($2EI$ en toda la luz) tendría $\theta_{A,2EI}=\frac{Pa^2}{2EI}$ y $\delta_{2EI}=\frac{2Pa^3}{3EI}$:
+
+$$
+\frac{\delta_{\max}}{\delta_{EI}}=\frac{3/4}{4/3}=\frac{9}{16}=0{,}5625\ (\text{reducción del }43{,}75\,\%),\qquad \frac{\delta_{\max}}{\delta_{2EI}}=\frac{3/4}{2/3}=\frac{9}{8}=1{,}125
+$$
+
+Reforzar únicamente el $50\,\%$ central de la viga captura casi el $88\,\%$ de la rigidez de una viga totalmente reforzada.
+
+**Resultados del Problema 44**
+
+- *Giros en los apoyos:* $|\theta_A|=\theta_E=\dfrac{5\,P\,a^2}{8\,EI}$ (en los escalones $B$ y $D$: $|\theta_B|=\theta_D=\dfrac{3\,P\,a^2}{8\,EI}$).
+- *Deflexión máxima y en escalones:* $\delta_{\max}=\dfrac{3\,P\,a^3}{4\,EI}$ en $C$ ($x=2a$), y $\delta_B=\delta_D=\dfrac{13\,P\,a^3}{24\,EI}$ en $B$ y $D$.
+
+---
+
+### Problema 15: voladizo isoresistente de espesor constante y ancho variable bajo carga puntual
+
+*Enunciado.* Diseñe el perfil en planta $w(x)$ de una viga en voladizo de longitud $L$ y espesor vertical constante $t$, sometida a una carga puntual $P$ en su extremo libre, de modo que el esfuerzo normal máximo en todas las secciones transversales sea constante e igual al esfuerzo admisible $\sigma_{\mathrm{allow}}$. Determine también la deflexión $\delta$ y el giro $\theta$ en el extremo libre.
+
+*Datos y supuestos.* Voladizo de longitud $L$; espesor vertical constante $t$; coordenada $x$ medida desde el extremo libre ($x=0$) hasta el empotramiento ($x=L$); carga puntual $P$ en $x=0$; módulo de elasticidad $E$. Se desprecia el peso propio.
+
+<script type="text/tikz">
+\begin{tikzpicture}[>=stealth]
+  \draw[gray!65,line width=0.55pt] (-0.42,0.19)--(-1.12,1.32) (0.42,0.71)--(-0.28,1.84);
+  % empotramiento rectangular simétrico 3D
+  \draw[fill=gray!26,draw=black,line width=1.2pt,line join=round]
+    (-0.42,-1.31)--(-0.42,0.79)--(0.42,1.31)--(0.42,-0.79)--cycle;
+  \draw[fill=gray!18,draw=black,line width=1.2pt,line join=round]
+    (-0.97,0.79)--(-0.42,0.79)--(0.42,1.31)--(-0.13,1.31)--cycle;
+  \fill[gray!14] (-0.97,-1.31) rectangle (-0.42,0.79);
+  \foreach \y in {-1.15,-0.90,...,0.65}{\draw[black!55,line width=0.55pt] (-0.97,\y)--(-0.42,\y+0.25);}
+  \draw[line width=1.25pt] (-0.97,-1.31) rectangle (-0.42,0.79);
+  % voladizo triangular simétrico 3D
+  \draw[fill=cyan!14,draw=black,line width=1.2pt,line join=round]
+    (-0.42,0.19)--(8,0.45)--(0.42,0.71)--cycle;
+  \draw[fill=cyan!20,draw=black,line width=1.2pt,line join=round]
+    (-0.42,0.19)--(8,0.45)--(8,-0.45)--(-0.42,-0.71)--cycle;
+  \draw[dashdotted,black!55,line width=0.7pt] (-0.25,0)--(8.35,0);
+  % carga puntual P
+  \draw[->,>=stealth,red!75!black,very thick] (8,1.85)--(8,0.5); \node[red!75!black,font=\small] at (8,2.1){$P$};
+  \node[gray!75!black,font=\scriptsize,anchor=west] at (8.22,0){$x=0$};
+  % cotas
+  \draw[gray!65,line width=0.55pt] (-1.55,0.19)--(-0.42,0.19) (-1.55,-0.71)--(-0.42,-0.71);
+  \draw[<->,>=stealth,blue!70!black,thick] (-1.35,-0.71)--(-1.35,0.19) node[midway,left,font=\scriptsize]{$t$};
+  \draw[<->,>=stealth,blue!70!black,thick] (-1.05,1.21)--(-0.21,1.73);
+  \node[blue!70!black,font=\scriptsize,anchor=south east] at (-0.65,1.50){$b_0=\frac{6PL}{\sigma_{\mathrm{allow}}t^2}$};
+  \draw[gray!65,line width=0.55pt,dotted] (4.3,-0.62)--(4.3,-1.35) (8,-0.55)--(8,-1.95) (0,-1.38)--(0,-1.95);
+  \draw[<->,>=stealth,green!55!black,thick] (4.3,-1.22)--(8,-1.22) node[midway,above,font=\scriptsize]{$x$};
+  \draw[<->,>=stealth,blue!70!black,thick] (0,-1.82)--(8,-1.82) node[midway,above,font=\scriptsize]{$L$};
+\end{tikzpicture}
+</script>
+
+Figura 45.1: Problema 45: voladizo isoresistente de espesor $t$ y planta triangular simétrica $w(x)=b_0 x/L$ bajo carga puntual $P$.
+
+**Paso 1: equilibrio estático y deducción del perfil en planta $w(x)$.** Colocamos el origen $x=0$ en el extremo libre de la viga, de modo que $x=L$ corresponde al empotramiento. Al aislar el tramo libre $[0,x]$, únicamente actúa la carga puntual $P$ hacia abajo en $x=0$, por lo que las fuerzas internas son $V(x)=P$ y $M(x)=P\,x$ ($M_{\max}=PL$ en $x=L$). Para una sección rectangular de ancho variable $w(x)$ y espesor vertical constante $t$:
+
+$$
+I(x) = \frac{w(x)\,t^3}{12}, \qquad S(x) = \frac{I(x)}{t/2} = \frac{w(x)\,t^2}{6}
+$$
+
+La condición de diseño **isoresistente** exige que la tensión normal máxima en las fibras extremas alcance $\sigma_{\mathrm{allow}}$ en todas las secciones $x\in(0,L]$:
+
+$$
+\sigma(x) = \frac{M(x)}{S(x)} = \frac{6\,P\,x}{w(x)\,t^2} = \sigma_{\mathrm{allow}} \implies w(x) = \frac{6\,P}{\sigma_{\mathrm{allow}}\,t^2}\,x = b_0\,\frac{x}{L}, \qquad b_0 = \frac{6\,P\,L}{\sigma_{\mathrm{allow}}\,t^2}
+$$
+
+**Paso 2: ahorro de material y verificación por esfuerzo cortante en la punta libre.** El perfil en planta es un **triángulo** isósceles de base $b_0$ y altura $L$. Calculando su volumen total $\mathcal{V}_{\mathrm{opt}}$ frente a la placa prismática de sección constante $b_0\times t$ ($\mathcal{V}_{\mathrm{prism}}=b_0 t L$):
+
+$$
+\mathcal{V}_{\mathrm{opt}} = \int_0^L w(x)\,t\,dx = \frac{b_0 t}{L}\left[\frac{x^2}{2}\right]_0^L = \frac{1}{2}\,b_0\,t\,L = 0{,}50\,\mathcal{V}_{\mathrm{prism}}\quad(\text{ahorro exacto del }50{,}0\,\%)
+$$
+
+*Consideración práctica por cortante:* aunque $w(x)\to 0$ cuando $x\to 0^+$ satisface la flexión pura, la fuerza cortante $V(x)=P$ permanece constante en toda la viga. En una sección rectangular de área $A(x)=w(x)t$, el esfuerzo cortante máximo (en el eje neutro) vale $\tau_{\max}(x)=\frac{3P}{2w(x)t}=\frac{\sigma_{\mathrm{allow}}t}{4x}$. Para no superar el esfuerzo cortante admisible $\tau_{\mathrm{allow}}$, el ancho no debe reducirse por debajo de $w_{\min}=\frac{3P}{2t\tau_{\mathrm{allow}}}$, es decir, para $x < x_{\min}=\frac{\sigma_{\mathrm{allow}}t}{4\tau_{\mathrm{allow}}}$ se mantiene un ancho constante $w_{\min}$ en la punta.
+
+**Paso 3: curvatura constante, ecuaciones completas de la elástica, giro y deflexión.** Sustituimos la ley del ancho óptimo $w(x)=\frac{6Px}{\sigma_{\mathrm{allow}}t^2}$ en la rigidez flexional $EI(x)=\frac{EPtx}{2\sigma_{\mathrm{allow}}}$. Al calcular la curvatura $\kappa(x)=M(x)/[EI(x)]$, la coordenada $x$ se cancela por completo:
+
+$$
+\kappa(x) = \frac{M(x)}{E\,I(x)} = \frac{P\,x}{\frac{E\,P\,t\,x}{2\,\sigma_{\mathrm{allow}}}} = \frac{2\,\sigma_{\mathrm{allow}}}{E\,t} = \kappa_0 = \text{constante}
+$$
+
+Físicamente, una curvatura constante indica que la línea elástica deformada es un **arco de circunferencia exacto** de radio $\rho=\frac{1}{\kappa_0}=\frac{E\,t}{2\,\sigma_{\mathrm{allow}}}$. Integrando la curvatura desde el empotramiento ($x=L$, donde $\theta(L)=0$ y $w(L)=0$) hacia cualquier sección $x\in[0,L]$:
+
+$$
+\begin{aligned}
+\theta(x) &= \int_x^L \kappa_0\,d\xi = \kappa_0(L-x) = \frac{2\,\sigma_{\mathrm{allow}}}{E\,t}(L-x), \\
+w(x) &= \int_x^L \theta(\xi)\,d\xi = \kappa_0\int_x^L(L-\xi)\,d\xi = \frac{\kappa_0}{2}(L-x)^2 = \frac{\sigma_{\mathrm{allow}}}{E\,t}(L-x)^2.
+\end{aligned}
+$$
+
+Evaluando en el extremo libre ($x=0$):
+
+$$
+\theta = \theta(0) = \frac{2\,\sigma_{\mathrm{allow}}\,L}{E\,t} = \frac{12\,P\,L^2}{E\,b_0\,t^3}, \qquad \delta = w(0) = \frac{\sigma_{\mathrm{allow}}\,L^2}{E\,t} = \frac{6\,P\,L^3}{E\,b_0\,t^3}
+$$
+
+**Paso 4: comparación con la viga prismática de ancho $b_0$ y espesor $t$.** En una viga prismática de sección constante $b_0\times t$, $\sigma_{\mathrm{allow}}=\frac{6PL}{b_0 t^2}\implies \frac{PL}{EI_0}=\frac{2\sigma_{\mathrm{allow}}}{Et}$, por lo que $\theta_{\mathrm{prism}}=\frac{\sigma_{\mathrm{allow}}L}{Et}$ y $\delta_{\mathrm{prism}}=\frac{2\sigma_{\mathrm{allow}}L^2}{3Et}$:
+
+$$
+\frac{\theta}{\theta_{\mathrm{prism}}}=\frac{2}{1}=2{,}00,\qquad \frac{\delta}{\delta_{\mathrm{prism}}}=\frac{1}{2/3}=\frac{3}{2}=1{,}50,\qquad \frac{\mathcal{V}_{\mathrm{opt}}}{\mathcal{V}_{\mathrm{prism}}}=0{,}50\ (\text{ahorro }50\,\%)
+$$
+
+Este principio es la base física de los **muelles de ballesta laminados** en vehículos pesados: al cortar la placa triangular en tiras longitudinales y apilarlas escalonadamente una debajo de otra, se obtiene una suspensión compacta de resistencia uniforme con un $50\,\%$ más de capacidad de absorción de energía elástica ($\frac{1}{2}P\delta$) por unidad de masa.
+
+**Resultados del Problema 45**
+
+- *Perfil en planta isoresistente:* $w(x)=\dfrac{6\,P}{\sigma_{\mathrm{allow}}\,t^2}\,x=b_0\dfrac{x}{L}$ (planta triangular; ahorro de $50\,\%$ de material).
+- *Deflexión y giro en la punta:* $\delta=\dfrac{\sigma_{\mathrm{allow}}\,L^2}{E\,t}=\dfrac{6PL^3}{Eb_0 t^3}$ ($1{,}50\times$ la prismática) y $\theta=\dfrac{2\,\sigma_{\mathrm{allow}}\,L}{E\,t}=\dfrac{12PL^2}{Eb_0 t^3}$ ($2{,}00\times$ la prismática).
+
+---
+
+### Problema 16: voladizo circular isoresistente bajo carga distribuida uniforme
+
+*Enunciado.* Determine la variación del radio $r(x)$ de una viga en voladizo de sección circular maciza y longitud $L$, sometida a una carga distribuida uniforme $w$ en toda su longitud, de modo que el esfuerzo normal máximo en todas las secciones sea constante e igual a $\sigma_{\max}$. Calcule asimismo el giro $\theta$ y la deflexión $\delta$ en el extremo libre en función del radio $r_0$ en el empotramiento.
+
+*Datos y supuestos.* Longitud $L$; coordenada $x$ medida desde el extremo libre ($x=0$) hasta el empotramiento ($x=L$), donde $r(L)=r_0$ e $I_0=\frac{\pi r_0^4}{4}$; carga uniforme $w$; módulo de elasticidad $E$. Se desprecia el peso propio.
+
+<script type="text/tikz">
+\begin{tikzpicture}[>=stealth]
+  % empotramiento circular 3D
+  \fill[gray!22] (-0.85,1.35)--(0,1.35)--(0,-1.35)--(-0.85,-1.35)--cycle;
+  \fill[gray!22] (-0.85,0) ellipse (0.351cm and 1.35cm);
+  \draw[line width=1.25pt] (-0.85,1.35)--(0,1.35) (-0.85,-1.35)--(0,-1.35);
+  \draw[line width=1.25pt] (-0.85,1.35) arc[start angle=90,end angle=270,x radius=0.351cm,y radius=1.35cm];
+  \draw[fill=gray!18,line width=1.25pt] (0,0) ellipse (0.351cm and 1.35cm);
+  % perfil isoresistente r(x)=r_0(x/L)^(2/3)
+  \fill[cyan!20]
+    (0,0.950)--(1,0.869)--(2,0.784)--(3,0.695)--(4,0.598)--(5,0.493)--(6,0.377)--(6.8,0.271)--(7.4,0.178)--(7.8,0.097)--(8,0)--
+    (7.8,-0.097)--(7.4,-0.178)--(6.8,-0.271)--(6,-0.377)--(5,-0.493)--(4,-0.598)--(3,-0.695)--(2,-0.784)--(1,-0.869)--(0,-0.950)--cycle;
+  \draw[line width=1.25pt] plot[smooth] coordinates {(0,0.950)(1,0.869)(2,0.784)(3,0.695)(4,0.598)(5,0.493)(6,0.377)(6.8,0.271)(7.4,0.178)(7.8,0.097)(8,0)};
+  \draw[line width=1.25pt] plot[smooth] coordinates {(0,-0.950)(1,-0.869)(2,-0.784)(3,-0.695)(4,-0.598)(5,-0.493)(6,-0.377)(6.8,-0.271)(7.4,-0.178)(7.8,-0.097)(8,0)};
+  \draw[black!55,line width=0.65pt] (2.6,0.742) arc[start angle=90,end angle=270,x radius=0.19cm,y radius=0.742cm];
+  \draw[dashed,black!35,line width=0.6pt] (2.6,-0.742) arc[start angle=-90,end angle=90,x radius=0.19cm,y radius=0.742cm];
+  \draw[black!55,line width=0.65pt] (5.3,0.464) arc[start angle=90,end angle=270,x radius=0.12cm,y radius=0.464cm];
+  \draw[dashed,black!35,line width=0.6pt] (5.3,-0.464) arc[start angle=-90,end angle=90,x radius=0.12cm,y radius=0.464cm];
+  \draw[dashdotted,black!55,line width=0.7pt] (-0.15,0)--(8.3,0);
+  \node[gray!75!black,font=\scriptsize,anchor=west] at (8.35,0){$x=0$};
+  % carga uniforme
+  \draw[green!55!black,very thick] (0,1.72)--(8,1.72) node[right,font=\small]{$w$};
+  \foreach \i/\y in {0.4/0.918,1.2/0.853,2.0/0.784,2.8/0.713,3.6/0.637,4.4/0.557,5.2/0.471,6.0/0.377,6.8/0.271,7.6/0.141}{\draw[->,>=stealth,green!55!black,thick] (\i,1.69)--(\i,{\y+0.05});}
+  % cotas
+  \draw[gray!65,line width=0.55pt] (-1.75,0.95)--(-0.85,0.95) (-1.75,-0.95)--(-0.85,-0.95);
+  \draw[<->,>=stealth,blue!70!black,thick] (-1.55,-0.95)--(-1.55,0.95) node[midway,left,font=\scriptsize]{$2r_0$};
+  \draw[gray!65,line width=0.55pt,dotted] (5.3,-0.52)--(5.3,-1.45) (8,-0.15)--(8,-2.05) (0,-1.45)--(0,-2.05);
+  \draw[<->,>=stealth,green!55!black,thick] (5.3,-1.32)--(8,-1.32) node[midway,above,font=\scriptsize]{$x$};
+  \draw[<->,>=stealth,blue!70!black,thick] (0,-1.92)--(8,-1.92) node[midway,above,font=\scriptsize]{$L$};
+\end{tikzpicture}
+</script>
+
+Figura 46.1: Problema 46: voladizo circular isoresistente de perfil $r(x)=r_0(x/L)^{2/3}$ bajo carga uniforme $w$.
+
+**Paso 1: equilibrio del tramo libre $[0,x]$ y deducción del perfil $r(x)$.** Midiéndo $x\in[0,L]$ desde el extremo libre ($x=0$) hasta el empotramiento ($x=L$), aislamos el tramo libre $[0,x]$. Sobre este segmento actúa la carga distribuida uniforme $w$ hacia abajo, cuya resultante $W_x=w\,x$ se sitúa en el punto medio a distancia $d_x=x/2$ de la sección de corte:
+
+$$
+V(x) = w\,x, \qquad M(x) = W_x\cdot d_x = (w\,x)\left(\frac{x}{2}\right) = \frac{1}{2}\,w\,x^2, \qquad M_{\max} = \frac{1}{2}\,w\,L^2
+$$
+
+Para una sección circular maciza de radio $r(x)$, el momento de inercia y el módulo resistente elástico valen:
+
+$$
+I(x) = \frac{\pi\,r(x)^4}{4}, \qquad S(x) = \frac{I(x)}{r(x)} = \frac{\pi\,r(x)^3}{4}
+$$
+
+En el empotramiento ($x=L$, donde $r(L)=r_0$), el esfuerzo normal máximo vale $\sigma_{\max}=\frac{M(L)}{S(L)}=\frac{2wL^2}{\pi r_0^3}$. Exigiendo que la tensión normal máxima en cualquier sección $x\in(0,L]$ sea idéntica a $\sigma_{\max}$:
+
+$$
+\sigma(x) = \frac{M(x)}{S(x)} = \frac{\frac{1}{2}w\,x^2}{\frac{\pi}{4}r(x)^3} = \frac{2\,w\,x^2}{\pi\,r(x)^3} = \frac{2\,w\,L^2}{\pi\,r_0^3} \implies r(x) = r_0\left(\frac{x}{L}\right)^{2/3}
+$$
+
+**Paso 2: ahorro de volumen y verificación del esfuerzo cortante en la punta.** Calculamos el volumen total $\mathcal{V}_{\mathrm{opt}}$ de este sólido de revolución mediante el cambio de variable $u=x/L\in[0,1]$ ($dx=L\,du$):
+
+$$
+\mathcal{V}_{\mathrm{opt}} = \int_0^L\pi\,r(x)^2\,dx = \pi r_0^2 L\int_0^1 u^{4/3}\,du = \pi r_0^2 L\left[\frac{3}{7}\,u^{7/3}\right]_0^1 = \frac{3}{7}\,\pi\,r_0^2\,L
+$$
+
+Frente al cilindro prismático de radio constante $r_0$ (cuyo volumen es $\mathcal{V}_{\mathrm{cil}}=\pi r_0^2 L$), este diseño logra un **ahorro de material exacto de $1-\frac{3}{7}=\frac{4}{7}\approx57{,}14\,\%$**.
+
+*Verificación por esfuerzo cortante cerca de $x=0$:* en una sección circular maciza de área $A(x)=\pi r(x)^2$, el esfuerzo cortante máximo en el eje neutro vale $\tau_{\max}(x)=\frac{4V(x)}{3A(x)}=\frac{4wx}{3\pi r_0^2 (x/L)^{4/3}}=\frac{4wL}{3\pi r_0^2}\left(\frac{x}{L}\right)^{-1/3}$. Como diverge suavemente ($x^{-1/3}$) en la punta aguzada, en la fabricación real se trunca el perfil a partir de $x_{\min}=L\left(\frac{4wL}{3\pi r_0^2\tau_{\mathrm{allow}}}\right)^3$ con un radio mínimo constante $r_{\min}=r_0(x_{\min}/L)^{2/3}$.
+
+<script type="text/tikz">
+\begin{tikzpicture}[>=stealth,xscale=7.6,yscale=2.8]
+  \node[font=\small\bfseries,blue!60!black] at (0.5,1.32){Perfil geom\'etrico normalizado $r(x)/r_0$ frente a geometr\'ias convencionales};
+  \foreach \y in {0.25,0.5,0.75,1.0}{\draw[gray!20] (0,\y)--(1,\y);}
+  \foreach \x in {0.25,0.5,0.75,1.0}{\draw[gray!20] (\x,0)--(\x,1.02);}
+  \fill[cyan!14] (0,0)--(0.02,0.0737)--(0.05,0.1357)--(0.10,0.2154)--(0.20,0.3420)--(0.30,0.4481)--(0.40,0.5429)--(0.50,0.6300)--(0.60,0.7114)--(0.70,0.7884)--(0.80,0.8618)--(0.90,0.9322)--(1.00,1.0000)--(1,0)--cycle;
+  \draw[blue!60!black,very thick] plot[smooth] coordinates {(0,0)(0.02,0.0737)(0.05,0.1357)(0.10,0.2154)(0.20,0.3420)(0.30,0.4481)(0.40,0.5429)(0.50,0.6300)(0.60,0.7114)(0.70,0.7884)(0.80,0.8618)(0.90,0.9322)(1.00,1.0000)};
+  \draw[green!55!black,dashed,thick] (0,0)--(1,1);
+  \draw[gray!75!black,dotted,thick] (0,1)--(1,1);
+  \node[blue!60!black,font=\scriptsize,anchor=south] at (0.46,0.68){Par\'abola semic\'ubica: $r(x)/r_0=(x/L)^{2/3}$};
+  \node[green!55!black,font=\scriptsize,anchor=north west,rotate=20] at (0.32,0.34){Cono lineal: $r(x)/r_0=x/L$};
+  \node[gray!75!black,font=\scriptsize,anchor=south west] at (0.26,1.01){Cilindro prism\'atico: $r(x)/r_0=1$};
+  \draw[->,>=stealth,black!75,line width=0.7pt] (0,0)--(1.05,0) node[right,font=\scriptsize]{$x/L$};
+  \draw[->,>=stealth,black!75,line width=0.7pt] (0,0)--(0,1.14) node[above,font=\scriptsize]{$r(x)/r_0$};
+  \foreach \x/\t in {0/{0,0},0.25/{0,25},0.5/{0,50},0.75/{0,75},1/{1,00}}{\draw (\x,0)--(\x,-0.025) node[below,font=\scriptsize]{\t};}
+  \foreach \y/\t in {0/{0,00},0.25/{0,25},0.5/{0,50},0.75/{0,75},1/{1,00}}{\draw (0,\y)--(-0.018,\y) node[left,font=\scriptsize]{\t};}
+\end{tikzpicture}
+</script>
+
+Figura 46.2: Problema 46: comparación del perfil isoresistente $r(x)=r_0(x/L)^{2/3}$ con un cono lineal y un cilindro.
+
+**Paso 3: curvatura, ecuaciones completas de giro $\theta(x)$ y deflexión $w(x)$.** Sustituyendo $r(x)=r_0(x/L)^{2/3}$ en el momento de inercia $I(x)$ y dividiendo $M(x)$ entre $EI(x)$:
+
+$$
+I(x) = \frac{\pi\,r_0^4}{4}\left(\frac{x}{L}\right)^{8/3} \implies \kappa(x) = \frac{M(x)}{E\,I(x)} = \frac{\frac{1}{2}w\,x^2}{E\frac{\pi r_0^4}{4}\left(\frac{x}{L}\right)^{8/3}} = \frac{2\,w\,L^2}{E\,\pi\,r_0^4}\left(\frac{x}{L}\right)^{-2/3}
+$$
+
+Aunque la curvatura tiende a infinito en la punta aguzada ($x\to 0^+$), su exponente $-2/3>-1$ garantiza que la integral impropia converja a un valor finito. Integrando desde el empotramiento ($x=L$, donde $\theta(L)=0$ y $w(L)=0$) hasta una sección genérica $x\in[0,L]$:
+
+$$
+\begin{aligned}
+\theta(x) &= \int_x^L \kappa(\xi)\,d\xi = \frac{2\,w\,L^2}{E\,\pi\,r_0^4}\int_x^L\left(\frac{\xi}{L}\right)^{-2/3}d\xi = \frac{6\,w\,L^3}{E\,\pi\,r_0^4}\left[1-\left(\frac{x}{L}\right)^{1/3}\right], \\[5pt]
+w(x) &= \int_x^L \theta(\xi)\,d\xi = \frac{6\,w\,L^3}{E\,\pi\,r_0^4}\int_x^L\left[1-\left(\frac{\xi}{L}\right)^{1/3}\right]d\xi = \frac{3\,w\,L^4}{2\,E\,\pi\,r_0^4}\left[1 - 4\left(\frac{x}{L}\right) + 3\left(\frac{x}{L}\right)^{4/3}\right].
+\end{aligned}
+$$
+
+*Verificación en extremos:* en el empotramiento ($x=L$), $\theta(L)=0$ y $w(L)=\frac{3wL^4}{2E\pi r_0^4}(1-4+3)=0$. Evaluando en el extremo libre ($x=0$):
+
+$$
+\theta = \theta(0) = \frac{6\,w\,L^3}{E\,\pi\,r_0^4} = \frac{3\,w\,L^3}{2\,E\,I_0}, \qquad \delta = w(0) = \frac{3\,w\,L^4}{2\,E\,\pi\,r_0^4} = \frac{3\,w\,L^4}{8\,E\,I_0}
+$$
+
+**Paso 4: comparación con la viga cilíndrica de radio $r_0$.** Para un cilindro prismático de radio constante $r_0$ ($I_0=\frac{\pi r_0^4}{4}$), el giro y la deflexión en el extremo libre bajo carga uniforme $w$ valen $\theta_{\mathrm{ref}}=\frac{wL^3}{6EI_0}=\frac{2wL^3}{3E\pi r_0^4}$ y $\delta_{\mathrm{ref}}=\frac{wL^4}{8EI_0}=\frac{wL^4}{2E\pi r_0^4}$:
+
+$$
+\frac{\theta}{\theta_{\mathrm{ref}}}=\frac{6}{2/3}=9{,}00,\qquad \frac{\delta}{\delta_{\mathrm{ref}}}=\frac{3/2}{1/2}=3{,}00,\qquad \frac{\mathcal{V}_{\mathrm{opt}}}{\mathcal{V}_{\mathrm{cil}}}=\frac{3}{7}\approx0{,}429\ (\text{ahorro }57{,}1\,\%)
+$$
+
+**Resultados del Problema 46**
+
+- *Perfil isoresistente:* $r(x)=r_0\left(\dfrac{x}{L}\right)^{2/3}$ (parábola semicúbica, con $x$ desde la punta; ahorro de $57{,}1\,\%$ de material).
+- *Giro y deflexión en el extremo libre:* $\theta=\dfrac{6\,w\,L^3}{E\,\pi\,r_0^4}$ ($9{,}00\times$ el cilindro) y $\delta=\dfrac{3\,w\,L^4}{2\,E\,\pi\,r_0^4}$ ($3{,}00\times$ el cilindro).
+
+---
 <!-- FIN CONTENIDO PROBLEMAS RESUELTOS VIGAS DE SECCION VARIABLE -->
 
 ## 6. Conclusiones
