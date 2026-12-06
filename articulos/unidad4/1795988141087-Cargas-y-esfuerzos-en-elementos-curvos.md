@@ -1106,45 +1106,123 @@ Figura 9: Diagrama de carga libre de arco con carga gravitacional distribuida.
 
 Figura 10: Diagrama de carga libre de arco con carga gravitacional distribuida.
 
-**Solución.** La carga vertical uniforme de intensidad $P$ actúa sobre la proyección horizontal del semiarco, de longitud $2R$. Por simetría y equilibrio, las reacciones verticales son iguales a $PR$ y la reacción horizontal es nula.
+**Determinación de las reacciones.**
+
+El apoyo articulado A y el apoyo móvil C generan tres componentes de reacción independientes. El sistema es isostático. La intensidad $P$ corresponde a una carga por unidad de longitud horizontal. La carga total es $P(2R)=2PR$ y actúa a una distancia $R$ de A.
 
 $$
-A_x=0,\qquad A_y=C_y=PR.
+\begin{aligned}
+&\sum F_x=0\quad\Rightarrow\quad A_x=0.\\
+&\sum M_A=0\quad\Rightarrow\quad C_y(2R)-(2PR)R=0.\\
+&C_y=PR.\\
+&\sum F_y=0\quad\Rightarrow\quad A_y+PR-2PR=0.\\
+&\boxed{A_y=C_y=PR}.
+\end{aligned}
 $$
 
-Considerando el cuerpo libre de la Figura 10, la resultante de la carga distribuida sobre el tramo aislado es $PR(1-\cos\theta)$. La fuerza vertical resultante es:
+**Cálculo de las fuerzas internas.**
+
+Según la Figura 10, se aísla el segmento derecho mediante un corte a un ángulo $\Theta$ medido desde la horizontal que pasa por C. La longitud horizontal cargada es $R-R\cos\Theta$. Por lo tanto, la resultante distribuida, dirigida hacia abajo, es:
 
 $$
-PR-PR(1-\cos\theta)=PR\cos\theta.
+P(R-R\cos\Theta)=PR(1-\cos\Theta).
 $$
 
-Proyectando esta fuerza en las direcciones tangencial y radial, con tracción positiva y la convención de cortante del ejercicio anterior, se obtiene:
+Esta resultante actúa a una distancia horizontal $(R-R\cos\Theta)/2$ del corte. Al combinarla con la reacción vertical $PR$ del apoyo C se obtiene:
 
 $$
-N=-PR\cos^2\theta,\qquad V=PR\cos\theta\sin\theta.
+PR-PR(1-\cos\Theta)=PR-PR+PR\cos\Theta=PR\cos\Theta.
 $$
 
-Tomando momentos respecto al punto de corte, la reacción en $C$ tiene brazo $R(1-\cos\theta)$ y la resultante de la carga distribuida actúa a la mitad de esa distancia.
+**Fuerza normal.** Proyectando sobre la tangente al arco y considerando positiva la tracción:
 
 $$
-M=PR[R(1-\cos\theta)]-\frac{PR^2}{2}(1-\cos\theta)^2.
+\begin{aligned}
+&N+(PR\cos\Theta)\cos\Theta=0.\\
+&N=-PR\cos\Theta\cos\Theta.\\
+&\boxed{N=-PR\cos^2\Theta}.
+\end{aligned}
 $$
 
-Simplificando:
+La fuerza normal es de compresión salvo en la cúspide, donde se anula.
+
+**Fuerza cortante.** Proyectando sobre la dirección radial, con la convención de signos de los diagramas:
 
 $$
-M=\frac{PR^2}{2}\sin^2\theta.
+\begin{aligned}
+&v-(PR\cos\Theta)\sin\Theta=0.\\
+&v=PR\cos\Theta\sin\Theta.
+\end{aligned}
 $$
 
-Las expresiones son válidas para $0^\circ\leq\theta\leq180^\circ$, con el ángulo medido desde el apoyo $C$. La tabla reúne los valores característicos.
+Como $\sin2\Theta=2\sin\Theta\cos\Theta$:
 
-| $\theta$ | $N$ | $V$ | $M$ |
-|---|---|---|---|
-| $0^\circ$ | $-PR$ | $0$ | $0$ |
-| $45^\circ$ | $-PR/2$ | $PR/2$ | $PR^2/4$ |
-| $90^\circ$ | $0$ | $0$ | $PR^2/2$ |
-| $135^\circ$ | $-PR/2$ | $-PR/2$ | $PR^2/4$ |
-| $180^\circ$ | $-PR$ | $0$ | $0$ |
+$$
+\boxed{v=\frac{PR}{2}\sin2\Theta}.
+$$
+
+**Momento flector.** Tomando momentos respecto al corte, las fuerzas internas $N$ y $v$ no producen momento. El brazo de la reacción $PR$ es $R-R\cos\Theta$ y el de la carga distribuida es $(R-R\cos\Theta)/2$.
+
+$$
+\begin{aligned}
+&-M+PR(R-R\cos\Theta)\\
+&\quad-PR(1-\cos\Theta)\frac{R-R\cos\Theta}{2}=0.\\
+&M=PR^2(1-\cos\Theta)-\frac{PR^2}{2}(1-\cos\Theta)^2.\\
+&M=\frac{PR^2}{2}[2(1-\cos\Theta)-(1-\cos\Theta)^2].\\
+&M=\frac{PR^2}{2}[2-2\cos\Theta-1+2\cos\Theta-\cos^2\Theta].\\
+&M=\frac{PR^2}{2}(1-\cos^2\Theta).\\
+&\boxed{M=\frac{PR^2}{2}\sin^2\Theta}.
+\end{aligned}
+$$
+
+Las funciones son válidas para $0^\circ\leq\Theta\leq180^\circ$. No existe discontinuidad de las fuerzas internas en la cúspide, pues no hay carga puntual allí.
+
+**Determinación de los valores extremos.** Las derivadas se toman respecto al ángulo en radianes.
+
+$$
+\frac{dN}{d\Theta}=PR\sin2\Theta.
+$$
+
+Los puntos estacionarios y extremos del intervalo son $0^\circ$, $90^\circ$ y $180^\circ$. En los apoyos $N=-PR$ (máxima compresión); en la cúspide $N=0$.
+
+$$
+\frac{dv}{d\Theta}=PR\cos2\Theta=0.
+$$
+
+De aquí, $\Theta=45^\circ$ y $135^\circ$. Al sustituir:
+
+$$
+\begin{aligned}
+&v_{\max}=PR/2,\qquad v_{\min}=-PR/2.\\
+&\frac{dM}{d\Theta}=PR^2\sin\Theta\cos\Theta=Rv.
+\end{aligned}
+$$
+
+El máximo interior ocurre en $90^\circ$, donde $v=0$. En los apoyos el momento se anula.
+
+$$
+\boxed{M_{\max}=PR^2/2\quad(\Theta=90^\circ)}.
+$$
+
+**Valores para construir los diagramas.** Las ordenadas se normalizan con $PR$ para fuerzas y $PR^2$ para momentos.
+
+| $\Theta$ | $N/(PR)$ | $v/(PR)$ | $M/(PR^2)$ |
+|---|---:|---:|---:|
+| 0° | -1.000 | 0 | 0 |
+| 15° | -0.933 | 0.250 | 0.033 |
+| 30° | -0.750 | 0.433 | 0.125 |
+| 45° | -0.500 | 0.500 | 0.250 |
+| 60° | -0.250 | 0.433 | 0.375 |
+| 75° | -0.067 | 0.250 | 0.467 |
+| 90° | 0 | 0 | 0.500 |
+| 105° | -0.067 | -0.250 | 0.467 |
+| 120° | -0.250 | -0.433 | 0.375 |
+| 135° | -0.500 | -0.500 | 0.250 |
+| 150° | -0.750 | -0.433 | 0.125 |
+| 165° | -0.933 | -0.250 | 0.033 |
+| 180° | -1.000 | 0 | 0 |
+
+**Diagramas de fuerzas internas.** Se representan mediante ordenadas radiales. Las ordenadas negativas de $N$ se dibujan hacia dentro, las positivas de $v$ hacia fuera y el momento del lado de la fibra traccionada por flexión.
 
 <div class="diagramas-semiarco">
 
@@ -1182,7 +1260,7 @@ Figura 10a: Diagrama de fuerza normal (D.F.N.).
 \draw[thin] (3.65,-.56)--(4.35,-.56);
 \node at (-2.1,2.1) {$-PR/2$};
 \node at (3.8,3.8) {$+PR/2$};
-\node at (0,4.25) {$V=0$};
+\node at (0,4.25) {$v=0$};
 \node at (-4.35,0.15) {$0$};
 \node at (4.35,0.15) {$0$};
 \end{tikzpicture}
@@ -1213,9 +1291,6 @@ Figura 10c: Diagrama de momento flector (D.M.F.).
 </div>
 
 La máxima compresión es $N=-PR$ en ambos apoyos. El cortante alcanza sus extremos $\pm PR/2$ a $45^\circ$ y $135^\circ$. El momento flector máximo es $PR^2/2$ en la cúspide, con tracción por flexión en la fibra interior.
-
-
-
 
 ## 7. Arco sujeto a carga radial distribuida
 
