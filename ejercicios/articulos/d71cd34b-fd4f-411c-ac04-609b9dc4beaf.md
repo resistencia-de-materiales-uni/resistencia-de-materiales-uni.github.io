@@ -4,7 +4,7 @@
 
 La barra semicircular de radio $r$ tiene una sección transversal circular con momento de inercia $I$. Si se aplica una fuerza vertical $P$ en el punto A, determine el desplazamiento vertical en dicho punto. Considere únicamente la energía de deformación debida a la flexión. El módulo de elasticidad es $E$. Se interpreta el extremo derecho B como empotrado.
 
-<figure class="ex-figura-elementos-curvos">
+<figure class="ex-figura-elementos-curvos ex-figura-problema-propuesto">
 
 <script type="text/tikz" data-precompilado="true">
 \begin{tikzpicture}[scale=1.72,>=stealth,font=\Large]
@@ -27,7 +27,7 @@ La barra semicircular de radio $r$ tiene una sección transversal circular con m
 
 Se mide $\theta$ desde A hacia B, con $0\leq\theta\leq\pi$ y $ds=r\,d\theta$.
 
-<figure class="ex-figura-elementos-curvos">
+<figure class="ex-figura-elementos-curvos ex-figura-problema-propuesto">
 
 <script type="text/tikz" data-precompilado="true">
 \begin{tikzpicture}[scale=1.72,>=stealth,font=\Large]
