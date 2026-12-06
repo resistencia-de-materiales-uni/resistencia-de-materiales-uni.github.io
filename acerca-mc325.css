@@ -1,0 +1,37 @@
+/* Solo Sobre el Proyecto: no cambia el aspecto de los otros lectores. */
+body[data-mc325-page="acerca"] [hidden] { display: none !important; }
+body[data-mc325-page="acerca"] .mc325-side-group[open] > summary {
+  background: transparent; color: #34404c;
+}
+body[data-mc325-page="acerca"] .mc325-side-group[open] > summary > i { color: #6e7986; }
+body[data-mc325-page="acerca"] .mc325-side-group[open] > summary:hover { background: #edf0f3; color: #651b15; }
+body[data-mc325-page="acerca"] .mc325-menu-link.is-current { background: #75241e; color: #fff; }
+body[data-mc325-page="acerca"] .mc325-menu-link.is-current > i { color: #fff; }
+.mc325-about-page .about-team-grid { list-style: none; padding: 0; margin: 18px 0 22px; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,210px),1fr)); gap: 12px; }
+.mc325-about-page .about-team-grid li { margin: 0; padding: 21px 14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap: 12px; min-height: 112px; text-align:center; border:1px solid #dfe4e9; border-radius:10px; background:#faf9f8; overflow-wrap:anywhere; }
+.mc325-about-page .about-team-grid i, .mc325-about-page .about-teacher > i { color:#812d25; font-size:1.8rem; }
+.mc325-about-page .about-team-grid strong { line-height:1.4; font-size:1rem; }
+.mc325-about-page .about-teacher { display:flex; gap:16px; align-items:center; padding:19px; background:#faf9f8; border:1px solid #dfe4e9; border-radius:10px; }
+.mc325-about-page .about-teacher span, .mc325-about-page .about-teacher strong { display:block; overflow-wrap:anywhere; }
+.mc325-about-page .about-teacher span { color:#56616b; font-size:.88rem; margin-bottom:5px; }
+.mc325-about-page .page-header { flex-wrap:wrap; gap:12px; }
+.mc325-about-page #about-form { display:grid; gap:10px; }
+.mc325-about-page #about-form label { font-weight:700; }
+.mc325-about-page #about-form input, .mc325-about-page #about-form textarea { width:100%; box-sizing:border-box; border:1px solid #c7cdd5; background:white; color:#26313b; border-radius:7px; padding:10px 12px; font:inherit; }
+.mc325-about-page #about-form textarea { resize:vertical; }
+.mc325-about-page .about-form-actions { display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
+.mc325-about-page .about-hint { font-size:.9rem; }
+.mc325-about-page #about-edit-status, .mc325-about-page #about-load-status { margin-top:10px; overflow-wrap:anywhere; }
+html[data-theme="dark"] body[data-mc325-page="acerca"] .mc325-side-group[open] > summary { background:transparent; color:#d7dbed; }
+html[data-theme="dark"] body[data-mc325-page="acerca"] .mc325-side-group[open] > summary > i { color:#c0c8d9; }
+html[data-theme="dark"] body[data-mc325-page="acerca"] .mc325-side-group[open] > summary:hover { background:#343a52; color:#edf0fa; }
+html[data-theme="dark"] .mc325-about-page .mc325-about-box p, html[data-theme="dark"] .mc325-about-page .about-teacher span { color:#cbd2e5; }
+html[data-theme="dark"] .mc325-about-page .about-team-grid li, html[data-theme="dark"] .mc325-about-page .about-teacher { background:#292e43; border-color:#50586f; color:#edf0fa; }
+html[data-theme="dark"] .mc325-about-page .about-team-grid i, html[data-theme="dark"] .mc325-about-page .about-teacher > i { color:#ffbcb6; }
+html[data-theme="dark"] .mc325-about-page #about-form input, html[data-theme="dark"] .mc325-about-page #about-form textarea { background:#262b40; color:#edf0fa; border-color:#626b86; }
+html[data-theme="dark"] .mc325-about-page .mc325-context-action.secondary { background:#373c55; color:#edf0fa; border-color:#626b86; }
+/* El navegador híbrido reemplaza el grupo original después de iniciar sesión. */
+html[data-mc325-role] body[data-mc325-page="acerca"] .mc325-side-nav .mc325-hybrid-uni-heading { background:transparent; color:#34404c; }
+html[data-mc325-role] body[data-mc325-page="acerca"] .mc325-side-nav .mc325-hybrid-uni-heading i { color:#6e7986; }
+html[data-theme="dark"][data-mc325-role] body[data-mc325-page="acerca"] .mc325-side-nav .mc325-hybrid-uni-heading { background:transparent; color:#d7dbed; }
+html[data-theme="dark"][data-mc325-role] body[data-mc325-page="acerca"] .mc325-side-nav .mc325-hybrid-uni-heading i { color:#c0c8d9; }
