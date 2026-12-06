@@ -534,7 +534,7 @@
       if(conflict)mensaje('Atención: el repositorio cambió desde que se creó este borrador. No prepares una publicación hasta conciliar los datos.',true);
       else if(hayCambios())mensaje('Hay exámenes o cambios guardados solo en este navegador. No aparecen en GitHub Pages para otros visitantes.');
     }catch(err){S.publicados=[];refrescar();mensaje('No se pudo cargar data/examenes.json: '+err.message+'. Abre el proyecto con Live Server.',true);}
-    MC325Publicaciones.observarOrden('examenes',render);
+    MC325Publicaciones.observarOrden('examenes',render,{rows:S.publicados});
     await MC325Publicaciones.observar('examenes',items=>{S.nube=items;refrescar();});
     proximo();
   }

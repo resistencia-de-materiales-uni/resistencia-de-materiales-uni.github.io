@@ -2,7 +2,7 @@
 (function(){
   const url=new URL('publicaciones-firebase.js?v=20261206-6d2',document.currentScript.src).href;
   const api=()=>import(url);
-  const editorial=()=>import(new URL('editorial-github.js?v=6d32',url).href);
+  const editorial=()=>import(new URL('editorial-github.js?v=6d32-order1',url).href);
   let retirados={},ordenGit={};
   const vigente=item=>!Object.prototype.hasOwnProperty.call(retirados,String(item.id));
   const ordenEnGit=(s,g)=>Array.isArray(ordenGit[s]?.[g])||ordenGit[s]?.[g]===true;
@@ -13,15 +13,64 @@
   const esAdmin=()=>document.documentElement.dataset.mc325Role==='admin';
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const modoDocente=()=>esAdmin()&&document.documentElement.dataset.mc325Docente==='true';
-  function establecerModo(activo){document.documentElement.dataset.mc325Docente=String(!!activo&&esAdmin());if(!modoDocente()){document.getElementById('mc325-publicacion-modal')?.remove();document.getElementById('mc325-contrib-modal')?.remove();}}
-  const ordenes=new Map(), listos=new Set(), ocupados=new Set();
-  function prioridad(seccion,grupo,a,b){const git=ordenGit[seccion]?.[grupo];const ids=Array.isArray(git)?git:git===true?[]:ordenes.get(seccion)?.[grupo]||[];const ia=ids.indexOf(String(a)),ib=ids.indexOf(String(b));return (ia<0?Number.MAX_SAFE_INTEGER:ia)-(ib<0?Number.MAX_SAFE_INTEGER:ib);}
-  function ordenListo(seccion){return listos.has(seccion);}
-  function observarOrden(seccion,callback){meta.then(ok=>{if(ok){listos.add(seccion);callback();}});api().then(a=>a.observarOrden(seccion,grupos=>{ordenes.set(seccion,grupos);callback();},err=>{console.warn('Orden editorial:',err);callback();})).then(stop=>window.addEventListener('pagehide',e=>{if(!e.persisted)stop?.();})).catch(err=>{console.warn(err);});}
-  async function mover(seccion,grupo,ids,id,vecino){if(!modoDocente()||!ordenListo(seccion)||ocupados.has(seccion))return;ocupados.add(seccion);try{await (await editorial()).mover(seccion,grupo,ids,id,vecino);}catch(err){alert('No se pudo guardar el orden: '+err.message);}finally{ocupados.delete(seccion);}}
-  async function gestionarGit(seccion,item,borrar=false){if(!modoDocente())return;try{await (await editorial()).gestionar(seccion,item,borrar);}catch(err){alert(err.message);}}
+  // El orden en edición existe solo en esta pestaña y solo se muestra en Modo Docente.
+  const ordenes=new Map(), listos=new Set(), bases=new Map(), renders=new Map();
+  let borrador=null;
+  const mismaLista=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+  function establecerModo(activo){
+    document.documentElement.dataset.mc325Docente=String(!!activo&&esAdmin());
+    if(!modoDocente()){document.getElementById('mc325-publicacion-modal')?.remove();document.getElementById('mc325-contrib-modal')?.remove();}
+    pintarBarraOrden();
+  }
+  function prioridad(seccion,grupo,a,b){
+    const git=ordenGit[seccion]?.[grupo];
+    const ids=modoDocente()&&borrador?.seccion===seccion&&borrador.grupo===grupo?borrador.ids:Array.isArray(git)?git:git===true?[]:ordenes.get(seccion)?.[grupo]||[];
+    const ia=ids.indexOf(String(a)),ib=ids.indexOf(String(b));return (ia<0?Number.MAX_SAFE_INTEGER:ia)-(ib<0?Number.MAX_SAFE_INTEGER:ib);
+  }
+  function ordenListo(seccion){return listos.has(seccion)&&!(borrador?.seccion===seccion&&(borrador.ocupado||borrador.enviado));}
+  function observarOrden(seccion,callback,base){
+    bases.set(seccion,base?JSON.parse(JSON.stringify(base)):null);renders.set(seccion,callback);
+    meta.then(ok=>{if(ok){listos.add(seccion);callback();}});
+    api().then(a=>a.observarOrden(seccion,grupos=>{ordenes.set(seccion,grupos);callback();},err=>{console.warn('Orden editorial:',err);callback();})).then(stop=>window.addEventListener('pagehide',e=>{if(!e.persisted)stop?.();})).catch(err=>{console.warn(err);});
+  }
+  function repintarOrden(seccion){renders.get(seccion)?.();pintarBarraOrden();}
+  function grupoNombre(d){if(d.seccion==='examenes')return ({pc:'Prácticas calificadas',parcial:'Parciales',final:'Finales',sustitutorio:'Sustitutorios'})[d.grupo]||d.grupo;const i=unidades.indexOf(d.grupo);return i<0?d.grupo:'Unidad '+(i+1)+' · '+nombres[i];}
+  function botonOrden(label,action,secondary=false){const b=document.createElement('button');b.type='button';b.className='mc325-context-action'+(secondary?' secondary':'');b.textContent=label;b.addEventListener('click',action);return b;}
+  function pintarBarraOrden(){
+    let el=document.getElementById('mc325-orden-borrador');
+    if(!borrador||!modoDocente()){el?.remove();return;}
+    if(!el){el=document.createElement('aside');el.id='mc325-orden-borrador';el.className='mc325-review-item';el.setAttribute('aria-label','Orden editorial pendiente');el.style.cssText='position:fixed;bottom:16px;right:16px;z-index:900;width:min(560px,calc(100% - 32px));box-sizing:border-box;padding:14px;box-shadow:0 6px 24px #0004;max-height:45vh;overflow:auto;';document.body.append(el);}
+    const d=borrador;el.replaceChildren();
+    const h=document.createElement('strong');h.textContent=(d.enviado?'Orden enviado a GitHub':'Orden sin publicar')+' · '+grupoNombre(d);
+    const info=document.createElement('p');info.setAttribute('role','status');info.style.margin='8px 0';info.textContent=d.mensaje||(d.ocupado?'Guardando el orden completo…':'Puedes seguir moviendo elementos. El catálogo público no cambia hasta guardar y desplegar.');
+    const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end';
+    if(d.enviado){const check=botonOrden('Comprobar publicación',async()=>{check.disabled=true;try{const r=(await (await editorial()).estado()).operaciones[d.enviado];if(r){if(r.estado!=='aplicada')alert('Orden rechazado: '+(r.motivo||'Recarga y vuelve a ordenar.'));location.reload();}else{d.mensaje='Todavía no se confirma el orden en la web. Consulta Revisar aportes.';pintarBarraOrden();}}catch(e){d.mensaje='No se pudo comprobar: '+e.message;pintarBarraOrden();}finally{check.disabled=false;}});const a=document.createElement('a');a.href='revision.html';a.className='mc325-context-action secondary';a.textContent='Revisar aportes';actions.append(a,check);}
+    else{const cancelar=botonOrden('Descartar cambios',()=>{if(d.ocupado||borrador!==d)return;borrador=null;repintarOrden(d.seccion);},true);const guardar=botonOrden('Guardar orden',()=>guardarBorrador(d));guardar.disabled=cancelar.disabled=!!d.ocupado;actions.append(cancelar,guardar);}
+    el.append(h,info,actions);
+  }
+  async function guardarBorrador(d){
+    if(borrador!==d||d.ocupado||d.enviado||!modoDocente())return;
+    d.ocupado=true;d.mensaje='Guardando el orden completo…';repintarOrden(d.seccion);
+    try{const r=await (await editorial()).guardarOrden(d.seccion,d.grupo,d.ids,bases.get(d.seccion));d.enviado=r.id;d.mensaje=r.msg+' El nuevo orden es una vista previa hasta confirmar el despliegue.';}
+    catch(e){d.mensaje='No se pudo guardar: '+e.message;}
+    finally{d.ocupado=false;repintarOrden(d.seccion);}
+  }
+  function mover(seccion,grupo,ids,id,vecino){
+    if(!modoDocente()||!ordenListo(seccion))return;
+    if(location.origin!=='https://resistencia-de-materiales-uni.github.io'){alert('Reordena desde la página oficial publicada.');return;}
+    if(borrador&&(borrador.seccion!==seccion||borrador.grupo!==grupo)){alert('Guarda o descarta primero el orden de '+grupoNombre(borrador)+'.');return;}
+    const actuales=ids.map(String),i=actuales.indexOf(String(id)),j=actuales.indexOf(String(vecino));if(i<0||j<0||i===j)return;
+    if(borrador&&!mismaLista(actuales,borrador.ids)){alert('La lista cambió durante la edición. Descarta el orden y vuelve a empezar.');return;}
+    if(!borrador)borrador={seccion,grupo,original:[...actuales],ids:actuales,ocupado:false,enviado:null,mensaje:''};
+    [borrador.ids[i],borrador.ids[j]]=[borrador.ids[j],borrador.ids[i]];borrador.mensaje='';
+    if(mismaLista(borrador.original,borrador.ids))borrador=null;
+    repintarOrden(seccion);
+  }
+  window.addEventListener('beforeunload',e=>{if(borrador&&!borrador.enviado){e.preventDefault();e.returnValue='';}});
+  new MutationObserver(()=>{if(!esAdmin()&&borrador){const s=borrador.seccion;borrador=null;repintarOrden(s);}else pintarBarraOrden();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-mc325-role','data-mc325-docente']});
+  async function gestionarGit(seccion,item,borrar=false){if(!modoDocente())return;if(borrador){alert('Guarda o descarta el orden pendiente y confirma su publicación antes de editar o retirar material.');return;}try{await (await editorial()).gestionar(seccion,item,borrar);}catch(err){alert(err.message);}}
   async function gestionar(item,borrar=false){
-    if(!modoDocente())return;document.getElementById('mc325-publicacion-modal')?.remove();
+    if(!modoDocente())return;if(borrador){alert('Guarda o descarta el orden pendiente y confirma su publicación antes de editar o retirar material.');return;}document.getElementById('mc325-publicacion-modal')?.remove();
     const modal=document.createElement('div');modal.id='mc325-publicacion-modal';modal.className='mc325-contrib-modal';
     modal.innerHTML=`<div class="mc325-contrib-card" role="dialog" aria-modal="true" aria-labelledby="mc325-pub-title" style="max-width:850px"><h2 id="mc325-pub-title">${borrar?'Eliminar publicación':'Editar publicación'}</h2><p data-status role="status">Cargando contenido…</p><div data-editor></div><button type="button" class="mc325-context-action secondary" data-cancel>Cancelar</button></div>`;
     document.body.append(modal);const status=modal.querySelector('[data-status]'),editor=modal.querySelector('[data-editor]'),cancel=modal.querySelector('[data-cancel]');cancel.onclick=()=>modal.remove();

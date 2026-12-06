@@ -584,7 +584,7 @@
     try {estado.unidades=await D.obtenerUnidades();if(!estado.unidades.length)throw new Error('No hay unidades definidas.');}
     catch(err){setEstado(`No se pudieron cargar las unidades desde data/unidades.json: ${err.message}`,true);estado.unidades=[];}
     rellenarUnidades();actualizar();
-    MC325Publicaciones.observarOrden('ejercicios',renderizar);
+    MC325Publicaciones.observarOrden('ejercicios',renderizar,{rows:estado.publicados});
     await MC325Publicaciones.observar('ejercicios',items=>{estado.nube=items;actualizar();});
     if(estado.unidades.length)setEstado('Material de GitHub y aportes aprobados disponibles. Las ediciones del repositorio siguen siendo borradores locales.');
     // Enlace directo desde el botón «Ejercicios del capítulo» de Materiales.

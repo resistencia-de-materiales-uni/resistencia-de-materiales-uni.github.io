@@ -37,6 +37,7 @@ jobs:
       hay: ${{ steps.preparar.outputs.hay }}
       aporte_id: ${{ steps.preparar.outputs.aporte_id }}
       editorial: ${{ steps.preparar.outputs.editorial }}
+      solo_orden: ${{ steps.preparar.outputs.solo_orden }}
     steps:
       - name: Obtener codigo confiable de main
         uses: actions/checkout@v6
@@ -89,6 +90,9 @@ jobs:
           if [[ -f "$DEST" ]]; then
             if python3 -c 'import json,sys; sys.exit(0 if "opid" in json.load(open(sys.argv[1])) else 1)' "$DEST"; then
               echo 'editorial=true' >> "$GITHUB_OUTPUT"
+              if python3 -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get("action")=="order" else 1)' "$DEST"; then
+                echo 'solo_orden=true' >> "$GITHUB_OUTPUT"
+              fi
               APORTE_ID=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["opid"])' "$DEST")
             else
               python3 scripts/publicar-aporte.py aplicar --root . --entrada "$DEST"
@@ -128,6 +132,7 @@ jobs:
           name: mc325-aporte-publico-${{ needs.preparar.outputs.aporte_id }}
           path: ${{ runner.temp }}/mc325-transferencia
       - name: Preparar imagen de compilacion sin contenido estudiantil
+        if: needs.preparar.outputs.solo_orden != 'true'
         run: docker build -t mc325-tikz-piloto:local - < scripts/tikz-piloto.Dockerfile
       - name: Compilar y validar sin red ni credenciales
         env:
