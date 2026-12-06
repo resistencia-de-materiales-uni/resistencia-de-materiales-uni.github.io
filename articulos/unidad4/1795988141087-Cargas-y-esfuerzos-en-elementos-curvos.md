@@ -1106,6 +1106,114 @@ Figura 9: Diagrama de carga libre de arco con carga gravitacional distribuida.
 
 Figura 10: Diagrama de carga libre de arco con carga gravitacional distribuida.
 
+**Solución.** La carga vertical uniforme de intensidad $P$ actúa sobre la proyección horizontal del semiarco, de longitud $2R$. Por simetría y equilibrio, las reacciones verticales son iguales a $PR$ y la reacción horizontal es nula.
+
+$$
+A_x=0,\qquad A_y=C_y=PR.
+$$
+
+Considerando el cuerpo libre de la Figura 10, la resultante de la carga distribuida sobre el tramo aislado es $PR(1-\cos\theta)$. La fuerza vertical resultante es:
+
+$$
+PR-PR(1-\cos\theta)=PR\cos\theta.
+$$
+
+Proyectando esta fuerza en las direcciones tangencial y radial, con tracción positiva y la convención de cortante del ejercicio anterior, se obtiene:
+
+$$
+N=-PR\cos^2\theta,\qquad V=PR\cos\theta\sin\theta.
+$$
+
+Tomando momentos respecto al punto de corte, la reacción en $C$ tiene brazo $R(1-\cos\theta)$ y la resultante de la carga distribuida actúa a la mitad de esa distancia.
+
+$$
+M=PR[R(1-\cos\theta)]-\frac{PR^2}{2}(1-\cos\theta)^2.
+$$
+
+Simplificando:
+
+$$
+M=\frac{PR^2}{2}\sin^2\theta.
+$$
+
+Las expresiones son válidas para $0^\circ\leq\theta\leq180^\circ$, con el ángulo medido desde el apoyo $C$. La tabla reúne los valores característicos.
+
+| $\theta$ | $N$ | $V$ | $M$ |
+|---|---|---|---|
+| $0^\circ$ | $-PR$ | $0$ | $0$ |
+| $45^\circ$ | $-PR/2$ | $PR/2$ | $PR^2/4$ |
+| $90^\circ$ | $0$ | $0$ | $PR^2/2$ |
+| $135^\circ$ | $-PR/2$ | $-PR/2$ | $PR^2/4$ |
+| $180^\circ$ | $-PR$ | $0$ | $0$ |
+
+<div class="diagramas-semiarco">
+
+<script type="text/tikz">
+\begin{tikzpicture}[>=stealth,font=\itshape\normalsize,scale=1.15]
+\path (-4.95,0) -- (4.95,0);
+\foreach \x in {0,1,...,180} {\draw[red!15,line width=2pt,line cap=butt] (\x:4) -- (\x:{4-0.95*(cos(\x))^2});}
+\foreach \x in {0,5,...,180} {\draw[red!60!black,very thin] (\x:4) -- (\x:{4-0.95*(cos(\x))^2});}
+\draw[red!60!black,thin] plot[domain=0:180,samples=91] (\x:{4-0.95*(cos(\x))^2});
+\draw[violet!80!black,very thick] (4,0) arc (0:180:4);
+\draw[thin,fill=white] (-4,0)--(-4.22,-.4)--(-3.78,-.4)--cycle;
+\draw[thin] (-4.35,-.4)--(-3.65,-.4);
+\draw[thin,fill=white] (4,0)--(3.78,-.4)--(4.22,-.4)--cycle;
+\foreach \x in {3.88,4.12}{\draw[thin] (\x,-.48) circle (.08);}
+\draw[thin] (3.65,-.56)--(4.35,-.56);
+\node at (-4.55,0.15) {$-PR$};
+\node at (4.55,0.15) {$-PR$};
+\node at (0,4.25) {$N=0$};
+\end{tikzpicture}
+</script>
+
+Figura 10a: Diagrama de fuerza normal (D.F.N.).
+
+<script type="text/tikz">
+\begin{tikzpicture}[>=stealth,font=\itshape\normalsize,scale=1.15]
+\path (-4.95,0) -- (4.95,0);
+\foreach \x in {0,1,...,180} {\draw[blue!15,line width=2pt,line cap=butt] (\x:4) -- (\x:{4+(0.95*sin(2*\x))});}
+\foreach \x in {0,5,...,180} {\draw[blue!60!black,very thin] (\x:4) -- (\x:{4+(0.95*sin(2*\x))});}
+\draw[blue!60!black,thin] plot[domain=0:180,samples=91] (\x:{4+(0.95*sin(2*\x))});
+\draw[violet!80!black,very thick] (4,0) arc (0:180:4);
+\draw[thin,fill=white] (-4,0)--(-4.22,-.4)--(-3.78,-.4)--cycle;
+\draw[thin] (-4.35,-.4)--(-3.65,-.4);
+\draw[thin,fill=white] (4,0)--(3.78,-.4)--(4.22,-.4)--cycle;
+\foreach \x in {3.88,4.12}{\draw[thin] (\x,-.48) circle (.08);}
+\draw[thin] (3.65,-.56)--(4.35,-.56);
+\node at (-2.1,2.1) {$-PR/2$};
+\node at (3.8,3.8) {$+PR/2$};
+\node at (0,4.25) {$V=0$};
+\node at (-4.35,0.15) {$0$};
+\node at (4.35,0.15) {$0$};
+\end{tikzpicture}
+</script>
+
+Figura 10b: Diagrama de fuerza cortante (D.F.C.).
+
+<script type="text/tikz">
+\begin{tikzpicture}[>=stealth,font=\itshape\normalsize,scale=1.15]
+\path (-4.95,0) -- (4.95,0);
+\foreach \x in {0,1,...,180} {\draw[green!20,line width=2pt,line cap=butt] (\x:4) -- (\x:{4-0.95*(sin(\x))^2});}
+\foreach \x in {0,5,...,180} {\draw[green!50!black,very thin] (\x:4) -- (\x:{4-0.95*(sin(\x))^2});}
+\draw[green!50!black,thin] plot[domain=0:180,samples=91] (\x:{4-0.95*(sin(\x))^2});
+\draw[violet!80!black,very thick] (4,0) arc (0:180:4);
+\draw[thin,fill=white] (-4,0)--(-4.22,-.4)--(-3.78,-.4)--cycle;
+\draw[thin] (-4.35,-.4)--(-3.65,-.4);
+\draw[thin,fill=white] (4,0)--(3.78,-.4)--(4.22,-.4)--cycle;
+\foreach \x in {3.88,4.12}{\draw[thin] (\x,-.48) circle (.08);}
+\draw[thin] (3.65,-.56)--(4.35,-.56);
+\node at (0,2.7) {$PR^2/2$};
+\node at (-4.35,0.15) {$0$};
+\node at (4.35,0.15) {$0$};
+\end{tikzpicture}
+</script>
+
+Figura 10c: Diagrama de momento flector (D.M.F.).
+
+</div>
+
+La máxima compresión es $N=-PR$ en ambos apoyos. El cortante alcanza sus extremos $\pm PR/2$ a $45^\circ$ y $135^\circ$. El momento flector máximo es $PR^2/2$ en la cúspide, con tracción por flexión en la fibra interior.
+
 
 
 
