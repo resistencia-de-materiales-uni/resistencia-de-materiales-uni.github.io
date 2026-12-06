@@ -1,0 +1,63 @@
+name: MC325 - Conexion Firebase (diagnostico)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: mc325-sincronizacion-diagnostico
+  cancel-in-progress: false
+
+jobs:
+  diagnostico:
+    if: github.ref == 'refs/heads/main' && github.repository == 'resistencia-de-materiales-uni/resistencia-de-materiales-uni.github.io'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verificar configuracion
+        env:
+          WIF: ${{ vars.MC325_WIF_PROVIDER }}
+          SA: ${{ vars.MC325_WIF_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$WIF" ] || [ -z "$SA" ]; then
+            echo '::error::Faltan MC325_WIF_PROVIDER o MC325_WIF_SERVICE_ACCOUNT en Actions Variables.'
+            exit 1
+          fi
+      - name: Obtener identidad temporal de Google Cloud
+        id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: mc325-web
+          workload_identity_provider: ${{ vars.MC325_WIF_PROVIDER }}
+          service_account: ${{ vars.MC325_WIF_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_lifetime: 300s
+          access_token_scopes: https://www.googleapis.com/auth/datastore
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Comprobar lectura de publicaciones (sin mostrar contenido)
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          endpoint = 'https://firestore.googleapis.com/v1/projects/mc325-web/databases/(default)/documents:runQuery'
+          data = {'structuredQuery': {'from': [{'collectionId': 'publicaciones'}], 'select': {'fields': [{'fieldPath': 'section'}]}, 'limit': 1}}
+          req = urllib.request.Request(endpoint, data=json.dumps(data).encode(), headers={'Authorization': 'Bearer '+os.environ['ACCESS_TOKEN'], 'Content-Type': 'application/json'}, method='POST')
+          try:
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  result = json.load(response)
+                  if not isinstance(result, list):
+                      raise ValueError('Respuesta inesperada')
+          except urllib.error.HTTPError as error:
+              print(f'::error::Firestore devolvio HTTP {error.code}. Verifica API, IAM y proyecto.')
+              raise SystemExit(1)
+          except (OSError, ValueError):
+              print('::error::No se pudo verificar la respuesta de Firestore.')
+              raise SystemExit(1)
+          print('Conexion WIF y lectura Firestore: OK. No se modificaron documentos ni archivos.')
+          PY
