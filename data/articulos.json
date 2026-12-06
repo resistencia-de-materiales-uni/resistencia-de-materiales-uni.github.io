@@ -250,5 +250,15 @@
     "unidad": "unidad1",
     "revision": "ecab95b7f2dfa7a1",
     "orden": 3
+  },
+  {
+    "id": "firebase-Pv6yzelVz8XMZEt8wJP3",
+    "titulo": "Prueba de publicación automática 2",
+    "ruta": "articulos/unidad8/firebase-Pv6yzelVz8XMZEt8wJP3.md",
+    "autor": "JUMAR JOSUE CARBONEL SANTISTEBAN",
+    "origen": "estudiante",
+    "fecha": "2026-12-06T04:51:14.437Z",
+    "unidad": "unidad8",
+    "revision": "ecab95b7f2dfa7a1"
   }
 ]
