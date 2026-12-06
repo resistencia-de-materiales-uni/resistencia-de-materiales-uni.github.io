@@ -58,17 +58,37 @@ def ruta(root,s,e):
     r=e.get('ruta');check(isinstance(r,str) and re.fullmatch(r'(?:articulos/unidad\d+|(?:ejercicios|examenes)/articulos)/[^/\\]+\.md',r) and r.startswith(s+'/'),'No es una ruta Markdown editable')
     p=m.path(root,r);check(p.is_file(),'Markdown no disponible');return r
 
+# Scoped preconditions. Old queued operations keep the original whole-catalog
+# check; new operations carry the exact records the administrator saw.
+def scope_group(root,s,group,rows=None,reg=None):
+    key='tipo' if s=='examenes' else 'unidad'
+    rows=m.catalog(root,s) if rows is None else rows
+    reg=state(root) if reg is None else reg
+    docs=pub.load_json(m.path(root,'data/documentos.json')) if s=='articulos' else []
+    return {'rows':[x for x in rows if x.get(key)==group],
+            'documents':[x for x in docs if x.get('ubicacion')==group],
+            'order':reg['orden'].get(s,{}).get(group)}
+
+def check_scope_group(root,op,rows,reg):
+    if 'scope' in op:
+        check(op['scope']==scope_group(root,op['section'],op['group'],rows,reg),
+              'Conflicto: cambió el grupo seleccionado o su orden. Recarga y revisa.')
+    else:
+        check(sha(read(root,f"data/{op['section']}.json"))==op['catalog'],'Conflicto: cambió el catálogo. Recarga y solicita otra operación.')
+        if op['section']=='articulos':check(sha(read(root,'data/documentos.json'))==op['docs'],'Conflicto: cambiaron los documentos')
+
 def plan_single(root,op):
     check(isinstance(op,dict) and ID.fullmatch(str(op.get('opid',''))),'ID inválido')
     s=op.get('section');act=op.get('action');check(s in m.SECTIONS and act in ('edit','delete','order'),'Operación inválida')
     fields={'opid','section','action','catalog'}|({'group','ids','docs'} if act=='order' else {'id','source'}|({'title','markdown'} if act=='edit' else set()))
-    check(set(op)==fields,'Campos inesperados');check(SHA.fullmatch(str(op['catalog'])),'Versión inválida')
+    check(set(op)==fields|({'scope'} if 'scope' in op else set()),'Campos inesperados');check(SHA.fullmatch(str(op['catalog'])),'Versión inválida')
     reg=state(root);check(op['opid'] not in reg['operaciones'],'Operación ya registrada')
-    check(sha(read(root,f'data/{s}.json'))==op['catalog'],'Conflicto: cambió el catálogo. Recarga y solicita otra operación.')
+    if 'scope' not in op:check(sha(read(root,f'data/{s}.json'))==op['catalog'],'Conflicto: cambió el catálogo. Recarga y solicita otra operación.')
     rows=m.catalog(root,s)
     if act=='order':
         group=op['group'];check(isinstance(group,str) and len(group)<=50,'Grupo inválido')
-        if s=='articulos':check(sha(read(root,'data/documentos.json'))==op['docs'],'Conflicto: cambiaron los documentos')
+        check_scope_group(root,op,rows,reg)
+        if s=='articulos':check(SHA.fullmatch(str(op['docs'])),'Versión de documentos inválida')
         else:check(op['docs']=='','Campo docs inesperado')
         members=m.group_records(root,s,group); ids=op['ids'];check(isinstance(ids,list) and len(ids)<=1000 and all(isinstance(i,str) for i in ids) and len(ids)==len(set(ids)),'Orden inválido')
         actual={i for i,_ in members}; check(actual.issubset(ids),'El grupo GitHub cambió o hay registros omitidos.')
@@ -80,6 +100,7 @@ def plan_single(root,op):
             check(i not in all_ids and re.fullmatch(re.escape(pref)+r'firebase-[A-Za-z0-9_-]{1,100}',i) and i[len(pref):] not in retired,'Referencia de orden inválida.')
         return rows,None,None,{}
     ident=op['id'];check(isinstance(ident,str) and ID.fullmatch(ident),'ID de contenido inválido');e=next((x for x in rows if x['id']==ident),None);check(e is not None,'El elemento no está en GitHub')
+    if 'scope' in op:check(op['scope']=={'item':e},'Conflicto: cambió el registro seleccionado. Recarga y revisa.')
     rel=ruta(root,s,e) if e.get('ruta') and str(e['ruta']).endswith('.md') else None
     check((sha(read(root,rel)) if rel else '')==op['source'],'Conflicto: cambió el archivo fuente.')
     if act=='edit':
@@ -94,7 +115,7 @@ def plan_single(root,op):
             check(x.get('ejercicioId')!=ident,'Otro artículo enlaza este ejercicio. Retira primero el enlace.')
     return rows,e,rel,{}
 def plan_batch(root,op):
-    check(set(op)-{'legacy'}=={'opid','section','action','catalog','group','docs','ids','changes'},'Campos de lote inválidos')
+    check(set(op)-{'legacy','scope'}=={'opid','section','action','catalog','group','docs','ids','changes'},'Campos de lote inválidos')
     s=op['section']; group=op['group']; ident=op['opid']
     check(s in m.SECTIONS and isinstance(group,str) and len(group)<=50,'Grupo inválido')
     changes=op['changes']; ids=op['ids']
@@ -102,7 +123,10 @@ def plan_batch(root,op):
     check(len(json.dumps(op,ensure_ascii=False).encode())<=410000,'Lote demasiado extenso')
     check(isinstance(ids,list) and len(ids)<=1000 and all(isinstance(i,str) for i in ids) and len(ids)==len(set(ids)),'Orden final inválido')
     pref='articulo:' if s=='articulos' else ''; key='tipo' if s=='examenes' else 'unidad'
-    rows=m.catalog(root,s); seen=set(); removed=[]; codes={}; plans=[]
+    check(ID.fullmatch(str(ident)) and SHA.fullmatch(str(op['catalog'])),'Versión o ID inválido')
+    rows=m.catalog(root,s); reg=state(root);check(ident not in reg['operaciones'],'Operación ya registrada')
+    check_scope_group(root,op,rows,reg)
+    seen=set(); removed=[]; codes={}; plans=[]
     legacy=op.get('legacy',{});check(isinstance(legacy,dict),'Prueba de publicación antigua inválida');used_legacy=set()
     for c in changes:
         check(isinstance(c,dict) and c.get('action') in ('edit','delete'),'Cambio inválido')
@@ -115,6 +139,9 @@ def plan_batch(root,op):
             check(item not in pub.load_json(m.path(root,RETIROS)),'La publicación ya fue retirada')
             used_legacy.add(item);e={'id':item,'unidad':group};rel=None;figs={}
         else:
+            if 'scope' in op:
+                # The entire group snapshot was checked above, including metadata.
+                sub['scope']={'item':next((x for x in rows if x['id']==item),None)}
             _,e,rel,figs=plan_single(root,sub);check(e.get(key)==group,'Cambio fuera del grupo')
         if c['action']=='delete':removed.append(pref+item)
         else:
@@ -124,7 +151,9 @@ def plan_batch(root,op):
     check(len(codes)<=48,'Máximo 48 figuras diferentes por lote')
     check(not set(removed).intersection(ids),'Un elemento retirado aparece en el orden final')
     # Valida la permutación sobre el catálogo ANTERIOR a cualquier modificación.
-    plan_single(root,dict(opid=ident,section=s,action='order',catalog=op['catalog'],group=group,docs=op['docs'],ids=ids+removed))
+    order=dict(opid=ident,section=s,action='order',catalog=op['catalog'],group=group,docs=op['docs'],ids=ids+removed)
+    if 'scope' in op:order['scope']=op['scope']
+    plan_single(root,order)
     return rows,plans,None,codes
 
 def plan(root,op):
@@ -182,11 +211,11 @@ def integrate(root,op,out):
         ranks={i:n for n,i in enumerate(op['ids'])};group=op['group']
         for x in rows:
             k='articulo:'+x['id'] if s=='articulos' else x['id']
-            if k in ranks:x['orden']=ranks[k]
+            if x.get('tipo' if s=='examenes' else 'unidad')==group and k in ranks:x['orden']=ranks[k]
         if s=='articulos':
             docs=pub.load_json(m.path(root,'data/documentos.json'))
             for x in docs:
-                if 'documento:'+x['id'] in ranks:x['orden']=ranks['documento:'+x['id']]
+                if x.get('ubicacion')==group and 'documento:'+x['id'] in ranks:x['orden']=ranks['documento:'+x['id']]
             m.path(root,'data/documentos.json').write_bytes(m.encode(docs))
         reg['orden'].setdefault(s,{})[group]=op['ids']
     cat.write_bytes(m.encode(rows))

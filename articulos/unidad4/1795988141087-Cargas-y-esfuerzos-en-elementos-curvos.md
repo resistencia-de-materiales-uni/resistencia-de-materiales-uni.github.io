@@ -1299,16 +1299,21 @@ Figura 11: Diagrama de carga libre de arco con carga gravitacional distribuida.
 Figura 12: Diagrama de carga libre de arco con carga gravitacional distribuida.
 
 <style>
-.latex-content .aplicaciones-elementos-curvos .tikz-figure {
-    margin: 1em auto 0;
+.latex-content .aplicaciones-elementos-curvos > .tikz-figure {
+    width: 100%;
+    margin: 2em 0 1.2em;
 }
-.latex-content .aplicaciones-elementos-curvos .tikz-figure svg {
+.latex-content .aplicaciones-elementos-curvos > .tikz-figure svg {
+    display: block;
     width: 80%;
     max-width: 100%;
     height: auto;
+    margin: 0 auto;
 }
-.latex-content .aplicaciones-elementos-curvos .tikz-figure + .article-caption {
-    margin: 10px auto 1.25em;
+.latex-content .aplicaciones-elementos-curvos > .tikz-figure + .article-caption {
+    width: 80%;
+    margin: 0.6em auto 2.1em;
+    text-align: center;
 }
 .latex-content .aplicaciones-elementos-curvos .math-equation {
     margin: 0.85em auto;
@@ -1391,29 +1396,19 @@ Figura 8.1.2 — Diagrama de cuerpo libre.
 
 **8.1.2.1 Tramo OJ** ($0\leq x\leq5\,\text{m}$)
 
-$$
-N=0,\qquad V(x)=-20-13x,\qquad M(x)=-20x-6.5x^2.
-$$
+$$N=0,\qquad V(x)=-20-13x,\qquad M(x)=-20x-6.5x^2.$$
 
 **8.1.2.2 Tramo JB** ($5\leq x\leq12\,\text{m}$), con $u=12-x$.
 
-$$
-N=-30,\qquad V(u)=13u-65.5,\qquad M(u)=65.5u-6.5u^2.
-$$
+$$N=-30,\qquad V(u)=13u-65.5,\qquad M(u)=65.5u-6.5u^2.$$
 
 **8.1.2.3 Tramo AJ** ($0^\circ\leq\varphi\leq90^\circ$)
 
-$$
-N(\varphi)=-30\cos\varphi-110.5\sin\varphi.
-$$
+$$N(\varphi)=-30\cos\varphi-110.5\sin\varphi.$$
 
-$$
-V(\varphi)=110.5\cos\varphi-30\sin\varphi.
-$$
+$$V(\varphi)=110.5\cos\varphi-30\sin\varphi.$$
 
-$$
-M(\varphi)=552.5\sin\varphi-150(1-\cos\varphi).
-$$
+$$M(\varphi)=552.5\sin\varphi-150(1-\cos\varphi).$$
 
 En el nudo J: $262.5+140=402.5\,\text{kN}\cdot\text{m}$.
 
@@ -2218,7 +2213,7 @@ Figura 8.1.4 — Diagrama de fuerza cortante.
 \draw[green!55!black,thin] (8.1095,0.0000)--(8.1095,-0.1323);
 \draw[green!55!black,thin] (8.3747,0.0000)--(8.3747,-0.0688);
 \draw[green!55!black,thin] (8.6400,0.0000)--(8.6400,0.0000);
-\node[above right,font=\large,xshift=2pt,yshift=2pt] at (3.6000,-0.4142) {$+140$};
+\node[above right,font=\large] at (3.6000,-0.4142) {$+140$};
 \node[right,font=\large] at (8.6400,0.0000) {$0$};
 \node[below,font=\large] at (5.0123,-0.4882) {$+165.01$};
 \draw[green!16,line width=3pt,line cap=butt] (0.0707,-3.5993)--(0.0713,-3.6313)
@@ -2323,7 +2318,7 @@ Figura 8.1.4 — Diagrama de fuerza cortante.
 \draw[green!55!black,thin] (3.5877,-0.2973)--(4.8054,-0.3982);
 \draw[green!55!black,thin] (3.6000,0.0000)--(4.7908,0.0000);
 \node[left,font=\large] at (0.0000,-3.6000) {$0$};
-\node[above right,font=\large] at (4.7908,0.0000) {$+402.5$};
+\node[below left,font=\large] at (4.7908,0.0000) {$+402.5$};
 \node[right,font=\large] at (4.6806,-1.2707) {$+422.5$};
 \draw[violet!80!black,very thick] (0.0000,0.0000)--(0.0562,0.0000)--(0.1125,0.0000)--(0.1687,0.0000)--(0.2250,0.0000)--(0.2812,0.0000)--(0.3375,0.0000)--(0.3937,0.0000)--(0.4500,0.0000)--(0.5062,0.0000)--(0.5625,0.0000)--(0.6188,0.0000)--(0.6750,0.0000)--(0.7312,0.0000)--(0.7875,0.0000)--(0.8438,0.0000)--(0.9000,0.0000)--(0.9562,0.0000)--(1.0125,0.0000)--(1.0687,0.0000)--(1.1250,0.0000)--(1.1812,0.0000)--(1.2375,0.0000)--(1.2937,0.0000)--(1.3500,0.0000)--(1.4062,0.0000)--(1.4625,0.0000)--(1.5188,0.0000)--(1.5750,0.0000)--(1.6312,0.0000)--(1.6875,0.0000)--(1.7437,0.0000)--(1.8000,0.0000)--(1.8562,0.0000)--(1.9125,0.0000)--(1.9688,0.0000)--(2.0250,0.0000)--(2.0812,0.0000)--(2.1375,0.0000)--(2.1938,0.0000)--(2.2500,0.0000)--(2.3062,0.0000)--(2.3625,0.0000)--(2.4187,0.0000)--(2.4750,0.0000)--(2.5312,0.0000)--(2.5875,0.0000)--(2.6437,0.0000)--(2.7000,0.0000)--(2.7563,0.0000)--(2.8125,0.0000)--(2.8687,0.0000)--(2.9250,0.0000)--(2.9812,0.0000)--(3.0375,0.0000)--(3.0938,0.0000)--(3.1500,0.0000)--(3.2062,0.0000)--(3.2625,0.0000)--(3.3188,0.0000)--(3.3750,0.0000)--(3.4312,0.0000)--(3.4875,0.0000)--(3.5437,0.0000)--(3.6000,0.0000);
 \draw[violet!80!black,very thick] (3.6000,0.0000)--(3.6787,0.0000)--(3.7575,0.0000)--(3.8362,0.0000)--(3.9150,0.0000)--(3.9937,0.0000)--(4.0725,0.0000)--(4.1513,0.0000)--(4.2300,0.0000)--(4.3087,0.0000)--(4.3875,0.0000)--(4.4662,0.0000)--(4.5450,0.0000)--(4.6238,0.0000)--(4.7025,0.0000)--(4.7812,0.0000)--(4.8600,0.0000)--(4.9387,0.0000)--(5.0175,0.0000)--(5.0962,0.0000)--(5.1750,0.0000)--(5.2538,0.0000)--(5.3325,0.0000)--(5.4112,0.0000)--(5.4900,0.0000)--(5.5687,0.0000)--(5.6475,0.0000)--(5.7262,0.0000)--(5.8050,0.0000)--(5.8838,0.0000)--(5.9625,0.0000)--(6.0412,0.0000)--(6.1200,0.0000)--(6.1987,0.0000)--(6.2775,0.0000)--(6.3563,0.0000)--(6.4350,0.0000)--(6.5137,0.0000)--(6.5925,0.0000)--(6.6712,0.0000)--(6.7500,0.0000)--(6.8287,0.0000)--(6.9075,0.0000)--(6.9863,0.0000)--(7.0650,0.0000)--(7.1437,0.0000)--(7.2225,0.0000)--(7.3012,0.0000)--(7.3800,0.0000)--(7.4587,0.0000)--(7.5375,0.0000)--(7.6162,0.0000)--(7.6950,0.0000)--(7.7737,0.0000)--(7.8525,0.0000)--(7.9312,0.0000)--(8.0100,0.0000)--(8.0887,0.0000)--(8.1675,0.0000)--(8.2462,0.0000)--(8.3250,0.0000)--(8.4038,0.0000)--(8.4825,0.0000)--(8.5612,0.0000)--(8.6400,0.0000);
@@ -2341,37 +2336,23 @@ Figura 8.1.5 — Diagrama de momento flector.
 
 #### 8.1.3 Máximo momento flector y su ubicación
 
-$$
-\frac{dM}{d\varphi}=552.5\cos\varphi-150\sin\varphi=0.
-$$
+$$\frac{dM}{d\varphi}=552.5\cos\varphi-150\sin\varphi=0.$$
 
-$$
-\tan\varphi=\frac{110.5}{30},\qquad \varphi=74.81^\circ.
-$$
+$$\tan\varphi=\frac{110.5}{30},\qquad \varphi=74.81^\circ.$$
 
-$$
-M_{\max}=5\sqrt{30^2+110.5^2}-150=422.5\,\text{kN}\cdot\text{m}.
-$$
+$$M_{\max}=5\sqrt{30^2+110.5^2}-150=422.5\,\text{kN}\cdot\text{m}.$$
 
 En esta sección, $N=-114.5\,\text{kN}$ y $V=0$. El momento tracciona la fibra exterior.
 
 #### 8.1.4 Esfuerzos de tracción y compresión
 
-$$
-A=0.30(0.50)=0.15\,\text{m}^2,\qquad r_1=4.75\,\text{m},\qquad r_2=5.25\,\text{m}.
-$$
+$$A=0.30(0.50)=0.15\,\text{m}^2,\qquad r_1=4.75\,\text{m},\qquad r_2=5.25\,\text{m}.$$
 
-$$
-r_n=\frac{0.50}{\ln(5.25/4.75)}=4.99583\,\text{m},\qquad e=0.00416945\,\text{m}.
-$$
+$$r_n=\frac{0.50}{\ln(5.25/4.75)}=4.99583\,\text{m},\qquad e=0.00416945\,\text{m}.$$
 
-$$
-\sigma(r)=\frac{N}{A}+\frac{M(r-r_n)}{Aer}.
-$$
+$$\sigma(r)=\frac{N}{A}+\frac{M(r-r_n)}{Aer}.$$
 
-$$
-\sigma_{\text{exterior}}=+31.94\,\text{MPa},\qquad \sigma_{\text{interior}}=-35.73\,\text{MPa}.
-$$
+$$\sigma_{\text{exterior}}=+31.94\,\text{MPa},\qquad \sigma_{\text{interior}}=-35.73\,\text{MPa}.$$
 
 <script type="text/tikz">
 \begin{tikzpicture}[>=stealth,scale=1.5,font=\large]
@@ -2546,9 +2527,7 @@ Figura 8.2.1 — Geometría y cargas.
 
 Se adopta una carga vertical uniforme $q=15\,\text{kN/m}$ por unidad de proyección horizontal, como hipótesis de cálculo. Si la intensidad se define por longitud del eje, los resultados cambian; el enunciado no especifica esta distinción. El origen O se encuentra en el centro del arco.
 
-$$
-A=(-7\sqrt{2},0),\qquad T=(-7/\sqrt{2},7/\sqrt{2}),\qquad C=(7/\sqrt{2},7/\sqrt{2}).
-$$
+$$A=(-7\sqrt{2},0),\qquad T=(-7/\sqrt{2},7/\sqrt{2}),\qquad C=(7/\sqrt{2},7/\sqrt{2}).$$
 
 #### 8.2.1 Análisis de reacciones
 
@@ -2613,49 +2592,31 @@ Figura 8.2.2 — Diagrama de cuerpo libre.
 
 El sistema es isostático. La longitud horizontal cargada es $L=21/\sqrt{2}$ m y la resultante $qL$ actúa en el punto medio de dicha proyección.
 
-$$
-\sum F_x=0\qquad A_x=0.
-$$
+$$\sum F_x=0\qquad A_x=0.$$
 
-$$
-\sum M_A=0\qquad C_yL-qL\frac{L}{2}=0.
-$$
+$$\sum M_A=0\qquad C_yL-qL\frac{L}{2}=0.$$
 
-$$
-\sum F_y=0\qquad A_y+C_y-qL=0.
-$$
+$$\sum F_y=0\qquad A_y+C_y-qL=0.$$
 
-$$
-A_y=C_y=\frac{qL}{2}=111.37\,\text{kN}.
-$$
+$$A_y=C_y=\frac{qL}{2}=111.37\,\text{kN}.$$
 
 #### 8.2.2 Fuerzas internas por tramos
 
 **Tramo AT.** Se mide $s$ desde A, con $0\leq s\leq7\,\text{m}$. La distancia horizontal al corte es $s/\sqrt{2}$. Se proyecta la fuerza vertical neta sobre la tangente y la normal exterior.
 
-$$
-N=-\frac{A_y-qs/\sqrt{2}}{\sqrt{2}},\qquad V=\frac{A_y-qs/\sqrt{2}}{\sqrt{2}}.
-$$
+$$N=-\frac{A_y-qs/\sqrt{2}}{\sqrt{2}},\qquad V=\frac{A_y-qs/\sqrt{2}}{\sqrt{2}}.$$
 
-$$
-M=A_y\frac{s}{\sqrt{2}}-\frac{qs^2}{4}.
-$$
+$$M=A_y\frac{s}{\sqrt{2}}-\frac{qs^2}{4}.$$
 
 **Tramo TC.** Se mide $\psi$ desde T hacia C, con $0\leq\psi\leq90^\circ$. La distancia horizontal desde A hasta el corte es
 
-$$
-l=7\sqrt{2}-7\cos(45^\circ+\psi).
-$$
+$$l=7\sqrt{2}-7\cos(45^\circ+\psi).$$
 
 La inclinación de la tangente es $45^\circ-\psi$. Por equilibrio del segmento izquierdo:
 
-$$
-N=-(A_y-ql)\sin(45^\circ-\psi),\qquad V=(A_y-ql)\cos(45^\circ-\psi).
-$$
+$$N=-(A_y-ql)\sin(45^\circ-\psi),\qquad V=(A_y-ql)\cos(45^\circ-\psi).$$
 
-$$
-M=A_yl-\frac{ql^2}{2}.
-$$
+$$M=A_yl-\frac{ql^2}{2}.$$
 
 Las fuerzas y el momento son continuos en T; el momento es nulo en A y C.
 
@@ -3345,33 +3306,21 @@ Figura 8.2.5 — Diagrama de momento flector.
 
 Como $M=A_yl-ql^2/2$, el máximo ocurre cuando $A_y-ql=0$.
 
-$$
-l=\frac{L}{2},\qquad \cos(45^\circ+\psi)=\frac{1}{2\sqrt{2}},\qquad \psi=24.30^\circ.
-$$
+$$l=\frac{L}{2},\qquad \cos(45^\circ+\psi)=\frac{1}{2\sqrt{2}},\qquad \psi=24.30^\circ.$$
 
-$$
-M_{\max}=\frac{qL^2}{8}=413.44\,\text{kN}\cdot\text{m}.
-$$
+$$M_{\max}=\frac{qL^2}{8}=413.44\,\text{kN}\cdot\text{m}.$$
 
 La sección está en el arco, a $x=-2.475$ m y $y=6.548$ m respecto a O. En ella $N=V=0$ y la fibra interior está traccionada.
 
 #### 8.2.5 Esfuerzos en la sección crítica
 
-$$
-A=\pi(0.25)^2=0.19635\,\text{m}^2,\qquad r_1=6.75\,\text{m},\qquad r_2=7.25\,\text{m}.
-$$
+$$A=\pi(0.25)^2=0.19635\,\text{m}^2,\qquad r_1=6.75\,\text{m},\qquad r_2=7.25\,\text{m}.$$
 
-$$
-r_n=\frac{7+\sqrt{7^2-0.25^2}}{2}=6.997767\,\text{m},\qquad e=0.002233\,\text{m}.
-$$
+$$r_n=\frac{7+\sqrt{7^2-0.25^2}}{2}=6.997767\,\text{m},\qquad e=0.002233\,\text{m}.$$
 
-$$
-\sigma(r)=\frac{N}{A}-\frac{M(r-r_n)}{Aer}.
-$$
+$$\sigma(r)=\frac{N}{A}-\frac{M(r-r_n)}{Aer}.$$
 
-$$
-\sigma_{\text{interior}}=+34.61\,\text{MPa},\qquad \sigma_{\text{exterior}}=-32.81\,\text{MPa}.
-$$
+$$\sigma_{\text{interior}}=+34.61\,\text{MPa},\qquad \sigma_{\text{exterior}}=-32.81\,\text{MPa}.$$
 
 <script type="text/tikz">
 \begin{tikzpicture}[>=stealth,scale=1.5,font=\large]
@@ -3520,9 +3469,7 @@ Figura 8.3.1 — Geometría y cargas.
 
 Se considera el sistema de cargas mostrado en la figura, aunque el enunciado original menciona carga distribuida. El ángulo $\theta$ se mide desde la horizontal derecha.
 
-$$
-A=(-3\sqrt{3},-3),\qquad B=(3\sqrt{3},-3),\qquad C=(0,6).
-$$
+$$A=(-3\sqrt{3},-3),\qquad B=(3\sqrt{3},-3),\qquad C=(0,6).$$
 
 #### 8.3.1 Análisis de reacciones
 
@@ -3562,43 +3509,27 @@ Figura 8.3.2 — Diagrama de cuerpo libre.
 
 El sistema es isostático.
 
-$$
-\sum F_x=0\qquad A_x-45=0.
-$$
+$$\sum F_x=0\qquad A_x-45=0.$$
 
-$$
-\sum M_A=0\qquad B_y(6\sqrt{3})-170(3\sqrt{3})+45(9)=0.
-$$
+$$\sum M_A=0\qquad B_y(6\sqrt{3})-170(3\sqrt{3})+45(9)=0.$$
 
-$$
-\sum F_y=0\qquad A_y+B_y-170=0.
-$$
+$$\sum F_y=0\qquad A_y+B_y-170=0.$$
 
-$$
-A_x=45\,\text{kN},\qquad A_y=123.97\,\text{kN},\qquad B_y=46.03\,\text{kN}.
-$$
+$$A_x=45\,\text{kN},\qquad A_y=123.97\,\text{kN},\qquad B_y=46.03\,\text{kN}.$$
 
 #### 8.3.2 Fuerzas internas por tramos
 
 **Tramo AC** ($90^\circ\leq\theta\leq210^\circ$). Se aísla el segmento desde A hasta el corte y se proyectan las reacciones sobre la tangente y la normal exterior.
 
-$$
-N=-A_x\sin\theta+A_y\cos\theta,\qquad V=A_y\sin\theta+A_x\cos\theta.
-$$
+$$N=-A_x\sin\theta+A_y\cos\theta,\qquad V=A_y\sin\theta+A_x\cos\theta.$$
 
-$$
-M=A_y(6\cos\theta+3\sqrt{3})-A_x(6\sin\theta+3).
-$$
+$$M=A_y(6\cos\theta+3\sqrt{3})-A_x(6\sin\theta+3).$$
 
 **Tramo CB** ($-30^\circ\leq\theta\leq90^\circ$). Se aísla el segmento desde el corte hasta B.
 
-$$
-N=-B_y\cos\theta,\qquad V=-B_y\sin\theta.
-$$
+$$N=-B_y\cos\theta,\qquad V=-B_y\sin\theta.$$
 
-$$
-M=B_y(3\sqrt{3}-6\cos\theta).
-$$
+$$M=B_y(3\sqrt{3}-6\cos\theta).$$
 
 El momento es continuo en C y nulo en ambos apoyos. Los saltos de N y V en C corresponden a las cargas concentradas de 45 y 170 kN.
 
@@ -4168,7 +4099,7 @@ Figura 8.3.4 — Diagrama de fuerza cortante.
 \draw[green!55!black,thin] (-3.8971,-2.2500)--(-3.8971,-2.2500);
 \node[left,font=\large] at (-3.8971,-2.2500) {$0$};
 \node[left,font=\large] at (-5.4049,1.9619) {$-282.14$};
-\node[below,font=\large] at (0.0000,3.4404) {$+239.17$};
+\node[above,font=\large] at (0.0000,3.4404) {$+239.17$};
 \draw[green!16,line width=3pt,line cap=butt] (3.9547,-2.1472)--(3.9684,-2.1547)
   (4.0095,-2.0430)--(4.0368,-2.0568)
   (4.0616,-1.9373)--(4.1020,-1.9566)
@@ -4289,13 +4220,9 @@ Figura 8.3.5 — Diagrama de momento flector.
 
 En AC, el extremo interior del momento se obtiene de $V=0$:
 
-$$
-A_y\sin\theta+A_x\cos\theta=0,\qquad \theta=160.05^\circ.
-$$
+$$A_y\sin\theta+A_x\cos\theta=0,\qquad \theta=160.05^\circ.$$
 
-$$
-M=-282.14\,\text{kN}\cdot\text{m}.
-$$
+$$M=-282.14\,\text{kN}\cdot\text{m}.$$
 
 En CB, el mínimo es $-37.00\,\text{kN}\cdot\text{m}$ en $\theta=0^\circ$. En C, $M=239.17\,\text{kN}\cdot\text{m}$. Por comparación, el máximo absoluto es $282.14\,\text{kN}\cdot\text{m}$ en AC, a $\theta=160.05^\circ$.
 
@@ -4303,21 +4230,13 @@ En esta sección $N=-131.89\,\text{kN}$, $V=0$ y la fibra exterior está traccio
 
 #### 8.3.5 Esfuerzos en la sección crítica
 
-$$
-A=0.19635\,\text{m}^2,\qquad r_1=5.75\,\text{m},\qquad r_2=6.25\,\text{m}.
-$$
+$$A=0.19635\,\text{m}^2,\qquad r_1=5.75\,\text{m},\qquad r_2=6.25\,\text{m}.$$
 
-$$
-r_n=\frac{6+\sqrt{6^2-0.25^2}}{2}=5.997395\,\text{m},\qquad e=0.002605\,\text{m}.
-$$
+$$r_n=\frac{6+\sqrt{6^2-0.25^2}}{2}=5.997395\,\text{m},\qquad e=0.002605\,\text{m}.$$
 
-$$
-\sigma(r)=\frac{N}{A}-\frac{M(r-r_n)}{Aer}.
-$$
+$$\sigma(r)=\frac{N}{A}-\frac{M(r-r_n)}{Aer}.$$
 
-$$
-\sigma_{\text{exterior}}=+21.62\,\text{MPa},\qquad \sigma_{\text{interior}}=-24.40\,\text{MPa}.
-$$
+$$\sigma_{\text{exterior}}=+21.62\,\text{MPa},\qquad \sigma_{\text{interior}}=-24.40\,\text{MPa}.$$
 
 <script type="text/tikz">
 \begin{tikzpicture}[>=stealth,scale=1.5,font=\large]

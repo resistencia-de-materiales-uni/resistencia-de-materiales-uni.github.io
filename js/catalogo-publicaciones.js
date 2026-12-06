@@ -2,7 +2,7 @@
 (function(){
   const url=new URL('publicaciones-firebase.js?v=20261206-6d2',document.currentScript.src).href;
   const api=()=>import(url);
-  const editorial=()=>import(new URL('editorial-github.js?v=6d32-mix2',url).href);
+  const editorial=()=>import(new URL('editorial-github.js?v=6f-concurrencia1',url).href);
   let retirados={},ordenGit={};
   const vigente=item=>!Object.prototype.hasOwnProperty.call(retirados,String(item.id));
   const ordenEnGit=(s,g)=>Array.isArray(ordenGit[s]?.[g])||ordenGit[s]?.[g]===true;
@@ -17,6 +17,7 @@
   const ordenes=new Map(), listos=new Set(), bases=new Map(), renders=new Map();
   let borrador=null;
   const cambios=d=>d?.changes||new Map();
+  const baseGrupo=(s,g)=>({...bases.get(s),order:ordenGit[s]?.[g]??null});
   const nuevoBorrador=(seccion,grupo,ids)=>({seccion,grupo,original:[...ids],ids:[...ids],changes:new Map(),ocupado:false,enviado:null,mensaje:''});
   function previsualizarArticulos(items){
     if(!modoDocente()||borrador?.seccion!=='articulos')return items;
@@ -50,6 +51,7 @@
     const h=document.createElement('strong');h.textContent=(d.enviado?'Cambios enviados a GitHub':'Cambios sin publicar')+' · '+grupoNombre(d);
     const info=document.createElement('p');info.setAttribute('role','status');info.style.margin='8px 0';info.textContent=d.mensaje||(d.ocupado?'Guardando el lote completo…':d.seccion==='articulos'?'Puedes seguir editando, retirando o moviendo elementos de esta unidad. El catálogo público y el texto del lector no cambian hasta desplegar.':'Puedes seguir moviendo elementos del grupo. El catálogo público no cambia hasta desplegar.');
     const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end';
+    const backup=botonOrden('Descargar ZIP de respaldo',async()=>{backup.disabled=true;try{await (await editorial()).descargarRespaldo({section:d.seccion,group:d.grupo,action:cambios(d).size?'batch':'order',ids:[...d.ids],original:[...d.original],changes:[...cambios(d).values()]});}catch(e){d.mensaje='No se pudo generar el ZIP: '+e.message;pintarBarraOrden();}finally{backup.disabled=false;}},true);actions.append(backup);
     if(d.enviado){const check=botonOrden('Comprobar publicación',async()=>{check.disabled=true;try{const r=(await (await editorial()).estado()).operaciones[d.enviado];if(r){if(r.estado!=='aplicada'){d.enviado=null;d.mensaje='Operación rechazada: '+(r.motivo||'Recarga y vuelve a preparar los cambios.')+' Se conserva el borrador de esta pestaña. Corrige el lote o descártalo y recarga si cambió el catálogo.';repintarOrden(d.seccion);}else location.reload();}else{d.mensaje='Todavía no se confirman los cambios en la web. Consulta Revisar aportes.';pintarBarraOrden();}}catch(e){d.mensaje='No se pudo comprobar: '+e.message;pintarBarraOrden();}finally{check.disabled=false;}});const a=document.createElement('a');a.href='revision.html';a.className='mc325-context-action secondary';a.textContent='Revisar aportes';actions.append(a,check);}
     else{const cancelar=botonOrden('Descartar cambios',()=>{if(d.ocupado||borrador!==d)return;borrador=null;repintarOrden(d.seccion);},true);const guardar=botonOrden(cambios(d).size?'Guardar y publicar cambios':'Guardar orden',()=>guardarBorrador(d));guardar.disabled=cancelar.disabled=!!d.ocupado;actions.append(cancelar,guardar);}
     const resumen=document.createElement('div');
@@ -66,7 +68,7 @@
     if(borrador!==d||d.ocupado||d.enviado||!modoDocente())return;
     if(cambios(d).size&&!confirm('¿Autorizas publicar todas las ediciones y retiradas de este lote en GitHub?'))return;
     d.ocupado=true;d.mensaje='Guardando el lote completo…';repintarOrden(d.seccion);
-    try{const a=await editorial();const r=cambios(d).size?await a.guardarLote(d.seccion,d.grupo,d.ids,bases.get(d.seccion),[...cambios(d).values()]):await a.guardarOrden(d.seccion,d.grupo,d.ids,bases.get(d.seccion));d.enviado=r.id;d.mensaje=r.msg+' La lista es una vista previa hasta confirmar el despliegue.';}
+    try{const a=await editorial();const r=cambios(d).size?await a.guardarLote(d.seccion,d.grupo,d.ids,baseGrupo(d.seccion,d.grupo),[...cambios(d).values()]):await a.guardarOrden(d.seccion,d.grupo,d.ids,baseGrupo(d.seccion,d.grupo));d.enviado=r.id;d.mensaje=r.msg+' La lista es una vista previa hasta confirmar el despliegue.';}
     catch(e){d.mensaje='No se pudo guardar: '+e.message;}
     finally{d.ocupado=false;repintarOrden(d.seccion);}
   }

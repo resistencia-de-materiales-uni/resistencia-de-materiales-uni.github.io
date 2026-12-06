@@ -105,6 +105,7 @@ service cloud.firestore {
       allow get: if admin() || (miembro() && resource.data.authorId == request.auth.uid);
       allow list: if request.query.limit <= 100 && (admin() || (miembro() && resource.data.authorId == request.auth.uid));
       allow create: if miembro() && aporteValido(request.resource.data)
+        && request.resource.data.section != 'apuntes'
         && request.resource.data.authorId == request.auth.uid
         && !('githubQueue' in request.resource.data)
         && request.resource.data.status == 'Pendiente' && request.resource.data.reviewNote == '' && request.resource.data.reviewerId == ''
@@ -201,6 +202,19 @@ service cloud.firestore {
         && request.resource.data.publico == true && request.resource.data.creado == request.time;
       // Limpieza administrativa del historial. La interfaz exige un comprobante publicado en GitHub.
       allow delete: if admin();
+    }
+    // Créditos institucionales públicos; únicamente administradores pueden editarlos.
+    function creditosValidos(c) {
+      return c.keys().hasAll(['docente','integrantes','revision','actualizado'])
+        && c.keys().hasOnly(['docente','integrantes','revision','actualizado'])
+        && texto(c.docente, 1, 160) && texto(c.integrantes, 1, 3200)
+        && c.revision is int && c.revision > 0 && c.actualizado == request.time;
+    }
+    match /configuracion_publica/creditos {
+      allow get: if true;
+      allow create: if admin() && creditosValidos(request.resource.data) && request.resource.data.revision == 1;
+      allow update: if admin() && creditosValidos(request.resource.data)
+        && request.resource.data.revision == resource.data.revision + 1;
     }
     match /{document=**} {
       allow read, write: if false;
