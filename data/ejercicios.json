@@ -130,43 +130,44 @@
     "orden": 2
   },
   {
-    "id": "3da43c18-ba3e-47a0-aeb9-f45692ae3820",
-    "origen": "estudiante",
-    "unidad": "unidad4",
-    "titulo": "Ejercicio N°3",
-    "descripcion": "Deflexión en barra curva de cuarto de círculo bajo carga puntual",
-    "autor": "Docente",
-    "formato": "web",
-    "fecha": "2026-11-15T22:55:36.321Z",
-    "ruta": "ejercicios/articulos/3da43c18-ba3e-47a0-aeb9-f45692ae3820.md",
-    "enunciadoRuta": null,
-    "orden": 3
-  },
-  {
     "id": "cc621774-135a-4712-9fbe-889989673e70",
     "origen": "estudiante",
     "unidad": "unidad4",
-    "titulo": "Ejercicio N°4",
+    "titulo": "Ejercicio N°3",
     "descripcion": "Deflexiones y giro en una estructura de eje curvo y recto",
     "autor": "Docente",
     "formato": "web",
     "fecha": null,
     "ruta": "ejercicios/articulos/cc621774-135a-4712-9fbe-889989673e70.md",
     "enunciadoRuta": null,
-    "orden": 4
+    "orden": 3
   },
   {
     "id": "be800e3d-f5a0-4e07-aba8-3efdcd2583f5",
     "origen": "estudiante",
     "unidad": "unidad4",
-    "titulo": "Ejercicio N°5",
+    "titulo": "Ejercicio N°4",
     "descripcion": "Deflexión vertical de una estructura curva empotrada",
     "autor": "Docente",
     "formato": "web",
     "fecha": null,
     "ruta": "ejercicios/articulos/be800e3d-f5a0-4e07-aba8-3efdcd2583f5.md",
     "enunciadoRuta": null,
-    "orden": 5
+    "orden": 4
+  },
+  {
+    "id": "3da43c18-ba3e-47a0-aeb9-f45692ae3820",
+    "origen": "estudiante",
+    "unidad": "unidad4",
+    "titulo": "Ejercicio N.º 1",
+    "descripcion": "Deflexión en barra curva de cuarto de círculo bajo carga puntual",
+    "autor": "Docente",
+    "formato": "web",
+    "fecha": "2026-11-15T22:55:36.321Z",
+    "ruta": "ejercicios/articulos/3da43c18-ba3e-47a0-aeb9-f45692ae3820.md",
+    "enunciadoRuta": null,
+    "orden": 5,
+    "seccion": "propuestos"
   },
   {
     "id": "1dc81492-884c-4c7e-8d65-68b2825da3c3",

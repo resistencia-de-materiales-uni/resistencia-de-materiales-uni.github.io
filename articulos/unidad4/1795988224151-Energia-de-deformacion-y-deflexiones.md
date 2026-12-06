@@ -902,6 +902,8 @@ $$
 
 Si se está interesado en el desplazamiento de un punto cualquiera actuando sobre la viga, este puede ser obtenido simplemente como la derivada parcial de la energía de deformación con respecto de una fuerza actuando en dirección del desplazamiento, es decir:
 
+<div class="formula-derivada-desplazable" tabindex="0" role="region" aria-label="Derivada de la energía de deformación respecto de P con desplazamiento horizontal">
+
 $$
 \boxed{\small
 \Delta=\frac{\partial U}{\partial P}
@@ -912,6 +914,8 @@ $$
 +\int_L\frac{\alpha V}{AG}\left(\frac{\partial V}{\partial P}\right)ds
 }
 $$
+
+</div>
 
 ### 4.5 Vigas curvas delgadas (R/h>5)
 
