@@ -239,5 +239,16 @@
     "fecha": "2026-12-03T07:20:10.874Z",
     "unidad": "unidad8",
     "revision": "663f38cfd44ab975"
+  },
+  {
+    "id": "firebase-PohMnnGiNTAWKTQLXWEI",
+    "titulo": "Prueba de publicación automática",
+    "ruta": "articulos/unidad1/firebase-PohMnnGiNTAWKTQLXWEI.md",
+    "autor": "JUMAR JOSUE CARBONEL SANTISTEBAN",
+    "origen": "estudiante",
+    "fecha": "2026-12-06T04:07:35.437Z",
+    "unidad": "unidad1",
+    "revision": "ecab95b7f2dfa7a1",
+    "orden": 3
   }
 ]
