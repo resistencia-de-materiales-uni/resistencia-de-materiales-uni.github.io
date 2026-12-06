@@ -2,7 +2,7 @@
 (function(){
   const url=new URL('publicaciones-firebase.js?v=20261206-6d2',document.currentScript.src).href;
   const api=()=>import(url);
-  const editorial=()=>import(new URL('editorial-github.js?v=6d32-order1',url).href);
+  const editorial=()=>import(new URL('editorial-github.js?v=6d32-mix1',url).href);
   let retirados={},ordenGit={};
   const vigente=item=>!Object.prototype.hasOwnProperty.call(retirados,String(item.id));
   const ordenEnGit=(s,g)=>Array.isArray(ordenGit[s]?.[g])||ordenGit[s]?.[g]===true;
@@ -16,6 +16,12 @@
   // El orden en edición existe solo en esta pestaña y solo se muestra en Modo Docente.
   const ordenes=new Map(), listos=new Set(), bases=new Map(), renders=new Map();
   let borrador=null;
+  const cambios=d=>d?.changes||new Map();
+  const nuevoBorrador=(seccion,grupo,ids)=>({seccion,grupo,original:[...ids],ids:[...ids],changes:new Map(),ocupado:false,enviado:null,mensaje:''});
+  function previsualizarArticulos(items){
+    if(!modoDocente()||borrador?.seccion!=='articulos')return items;
+    return items.filter(x=>cambios(borrador).get(String(x.id))?.action!=='delete').map(x=>{const c=cambios(borrador).get(String(x.id));return c?.action==='edit'?{...x,titulo:c.title}:x;});
+  }
   const mismaLista=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
   function establecerModo(activo){
     document.documentElement.dataset.mc325Docente=String(!!activo&&esAdmin());
@@ -39,19 +45,28 @@
   function pintarBarraOrden(){
     let el=document.getElementById('mc325-orden-borrador');
     if(!borrador||!modoDocente()){el?.remove();return;}
-    if(!el){el=document.createElement('aside');el.id='mc325-orden-borrador';el.className='mc325-review-item';el.setAttribute('aria-label','Orden editorial pendiente');el.style.cssText='position:fixed;bottom:16px;right:16px;z-index:900;width:min(560px,calc(100% - 32px));box-sizing:border-box;padding:14px;box-shadow:0 6px 24px #0004;max-height:45vh;overflow:auto;';document.body.append(el);}
+    if(!el){el=document.createElement('aside');el.id='mc325-orden-borrador';el.className='mc325-review-item';el.setAttribute('aria-label','Cambios editoriales pendientes');el.style.cssText='position:fixed;bottom:16px;right:16px;z-index:900;width:min(560px,calc(100% - 32px));box-sizing:border-box;padding:14px;box-shadow:0 6px 24px #0004;max-height:45vh;overflow:auto;';document.body.append(el);}
     const d=borrador;el.replaceChildren();
-    const h=document.createElement('strong');h.textContent=(d.enviado?'Orden enviado a GitHub':'Orden sin publicar')+' · '+grupoNombre(d);
-    const info=document.createElement('p');info.setAttribute('role','status');info.style.margin='8px 0';info.textContent=d.mensaje||(d.ocupado?'Guardando el orden completo…':'Puedes seguir moviendo elementos. El catálogo público no cambia hasta guardar y desplegar.');
+    const h=document.createElement('strong');h.textContent=(d.enviado?'Cambios enviados a GitHub':'Cambios sin publicar')+' · '+grupoNombre(d);
+    const info=document.createElement('p');info.setAttribute('role','status');info.style.margin='8px 0';info.textContent=d.mensaje||(d.ocupado?'Guardando el lote completo…':d.seccion==='articulos'?'Puedes seguir editando, retirando o moviendo elementos de esta unidad. El catálogo público y el texto del lector no cambian hasta desplegar.':'Puedes seguir moviendo elementos del grupo. El catálogo público no cambia hasta desplegar.');
     const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end';
-    if(d.enviado){const check=botonOrden('Comprobar publicación',async()=>{check.disabled=true;try{const r=(await (await editorial()).estado()).operaciones[d.enviado];if(r){if(r.estado!=='aplicada')alert('Orden rechazado: '+(r.motivo||'Recarga y vuelve a ordenar.'));location.reload();}else{d.mensaje='Todavía no se confirma el orden en la web. Consulta Revisar aportes.';pintarBarraOrden();}}catch(e){d.mensaje='No se pudo comprobar: '+e.message;pintarBarraOrden();}finally{check.disabled=false;}});const a=document.createElement('a');a.href='revision.html';a.className='mc325-context-action secondary';a.textContent='Revisar aportes';actions.append(a,check);}
-    else{const cancelar=botonOrden('Descartar cambios',()=>{if(d.ocupado||borrador!==d)return;borrador=null;repintarOrden(d.seccion);},true);const guardar=botonOrden('Guardar orden',()=>guardarBorrador(d));guardar.disabled=cancelar.disabled=!!d.ocupado;actions.append(cancelar,guardar);}
-    el.append(h,info,actions);
+    if(d.enviado){const check=botonOrden('Comprobar publicación',async()=>{check.disabled=true;try{const r=(await (await editorial()).estado()).operaciones[d.enviado];if(r){if(r.estado!=='aplicada'){d.enviado=null;d.mensaje='Operación rechazada: '+(r.motivo||'Recarga y vuelve a preparar los cambios.')+' Se conserva el borrador de esta pestaña. Corrige el lote o descártalo y recarga si cambió el catálogo.';repintarOrden(d.seccion);}else location.reload();}else{d.mensaje='Todavía no se confirman los cambios en la web. Consulta Revisar aportes.';pintarBarraOrden();}}catch(e){d.mensaje='No se pudo comprobar: '+e.message;pintarBarraOrden();}finally{check.disabled=false;}});const a=document.createElement('a');a.href='revision.html';a.className='mc325-context-action secondary';a.textContent='Revisar aportes';actions.append(a,check);}
+    else{const cancelar=botonOrden('Descartar cambios',()=>{if(d.ocupado||borrador!==d)return;borrador=null;repintarOrden(d.seccion);},true);const guardar=botonOrden(cambios(d).size?'Guardar y publicar cambios':'Guardar orden',()=>guardarBorrador(d));guardar.disabled=cancelar.disabled=!!d.ocupado;actions.append(cancelar,guardar);}
+    const resumen=document.createElement('div');
+    if(cambios(d).size){
+      const ul=document.createElement('ul');ul.style.margin='6px 0';
+      for(const [id,c] of cambios(d)){const li=document.createElement('li');const item=bases.get(d.seccion)?.rows?.find(x=>String(x.id)===id);li.textContent=(c.action==='delete'?'Retirar: ':'Editar: ')+(c.title||item?.titulo||id);ul.append(li);}
+      resumen.append(ul);
+    }
+    const deleted=new Set([...cambios(d).values()].filter(c=>c.action==='delete').map(c=>(d.seccion==='articulos'?'articulo:':'')+c.id));
+    if(!mismaLista(d.original.filter(i=>!deleted.has(i)),d.ids)){const p=document.createElement('p');p.textContent='También se guardará el nuevo orden del grupo.';resumen.append(p);}
+    el.append(h,info,resumen,actions);
   }
   async function guardarBorrador(d){
     if(borrador!==d||d.ocupado||d.enviado||!modoDocente())return;
-    d.ocupado=true;d.mensaje='Guardando el orden completo…';repintarOrden(d.seccion);
-    try{const r=await (await editorial()).guardarOrden(d.seccion,d.grupo,d.ids,bases.get(d.seccion));d.enviado=r.id;d.mensaje=r.msg+' El nuevo orden es una vista previa hasta confirmar el despliegue.';}
+    if(cambios(d).size&&!confirm('¿Autorizas publicar todas las ediciones y retiradas de este lote en GitHub?'))return;
+    d.ocupado=true;d.mensaje='Guardando el lote completo…';repintarOrden(d.seccion);
+    try{const a=await editorial();const r=cambios(d).size?await a.guardarLote(d.seccion,d.grupo,d.ids,bases.get(d.seccion),[...cambios(d).values()]):await a.guardarOrden(d.seccion,d.grupo,d.ids,bases.get(d.seccion));d.enviado=r.id;d.mensaje=r.msg+' La lista es una vista previa hasta confirmar el despliegue.';}
     catch(e){d.mensaje='No se pudo guardar: '+e.message;}
     finally{d.ocupado=false;repintarOrden(d.seccion);}
   }
@@ -61,14 +76,35 @@
     if(borrador&&(borrador.seccion!==seccion||borrador.grupo!==grupo)){alert('Guarda o descarta primero el orden de '+grupoNombre(borrador)+'.');return;}
     const actuales=ids.map(String),i=actuales.indexOf(String(id)),j=actuales.indexOf(String(vecino));if(i<0||j<0||i===j)return;
     if(borrador&&!mismaLista(actuales,borrador.ids)){alert('La lista cambió durante la edición. Descarta el orden y vuelve a empezar.');return;}
-    if(!borrador)borrador={seccion,grupo,original:[...actuales],ids:actuales,ocupado:false,enviado:null,mensaje:''};
+    if(!borrador)borrador=nuevoBorrador(seccion,grupo,actuales);
     [borrador.ids[i],borrador.ids[j]]=[borrador.ids[j],borrador.ids[i]];borrador.mensaje='';
-    if(mismaLista(borrador.original,borrador.ids))borrador=null;
+    if(!cambios(borrador).size&&mismaLista(borrador.original,borrador.ids))borrador=null;
     repintarOrden(seccion);
   }
   window.addEventListener('beforeunload',e=>{if(borrador&&!borrador.enviado){e.preventDefault();e.returnValue='';}});
   new MutationObserver(()=>{if(!esAdmin()&&borrador){const s=borrador.seccion;borrador=null;repintarOrden(s);}else pintarBarraOrden();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-mc325-role','data-mc325-docente']});
-  async function gestionarGit(seccion,item,borrar=false){if(!modoDocente())return;if(borrador){alert('Guarda o descarta el orden pendiente y confirma su publicación antes de editar o retirar material.');return;}try{await (await editorial()).gestionar(seccion,item,borrar);}catch(err){alert(err.message);}}
+  async function gestionarGit(seccion,item,borrar=false,ids=null){
+    if(!modoDocente())return;
+    if(seccion!=='articulos'||!Array.isArray(ids)){
+      if(borrador){alert('Guarda o descarta primero los cambios pendientes.');return;}
+      try{await (await editorial()).gestionar(seccion,item,borrar);}catch(err){alert(err.message);}return;
+    }
+    if(!ordenListo(seccion)){alert('Espera la confirmación del lote anterior o recarga el catálogo.');return;}
+    if(location.origin!=='https://resistencia-de-materiales-uni.github.io'){alert('Edita desde la página oficial publicada.');return;}
+    const grupo=item.unidad,key='articulo:'+item.id,actuales=ids.map(String),base=bases.get(seccion);
+    if(borrador&&(borrador.seccion!==seccion||borrador.grupo!==grupo)){alert('Guarda o descarta primero los cambios de '+grupoNombre(borrador)+'.');return;}
+    if(!actuales.includes(key)||!base?.rows?.some(x=>String(x.id)===String(item.id))){alert('El artículo no está en el catálogo de GitHub.');return;}
+    const previous=cambios(borrador).get(String(item.id));
+    try{await (await editorial()).gestionar(seccion,item,borrar,{base,previous,add(op){
+      if(!modoDocente()||!ordenListo(seccion))throw new Error('Modo Docente desactivado o lote enviado.');
+      if(borrador&&(borrador.seccion!==seccion||borrador.grupo!==grupo||!mismaLista(borrador.ids,actuales)))throw new Error('La lista cambió. Vuelve a abrir el editor.');
+      if(!borrador)borrador=nuevoBorrador(seccion,grupo,actuales);
+      if(cambios(borrador).size>=12&&!cambios(borrador).has(String(item.id)))throw new Error('Máximo 12 ediciones o retiradas por lote.');
+      borrador.changes.set(String(item.id),op);
+      if(op.action==='delete')borrador.ids=borrador.ids.filter(x=>x!==key);
+      borrador.mensaje='';repintarOrden(seccion);
+    }});}catch(err){alert(err.message);}
+  }
   async function gestionar(item,borrar=false){
     if(!modoDocente())return;if(borrador){alert('Guarda o descarta el orden pendiente y confirma su publicación antes de editar o retirar material.');return;}document.getElementById('mc325-publicacion-modal')?.remove();
     const modal=document.createElement('div');modal.id='mc325-publicacion-modal';modal.className='mc325-contrib-modal';
@@ -95,7 +131,7 @@
     const timer=setTimeout(()=>{if(aviso.isConnected){aviso.textContent='La figura no terminó de renderizarse. Comprueba la sintaxis TikZ y la conexión.';frame.remove();}},90000);
     frame.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-${nonce}' https://tikzjax.com 'unsafe-eval' 'wasm-unsafe-eval'; connect-src https://tikzjax.com; style-src 'unsafe-inline' https://tikzjax.com; font-src https://tikzjax.com data:; img-src data: blob:; worker-src blob: https://tikzjax.com; base-uri 'none'; form-action 'none'"><link rel="stylesheet" href="https://tikzjax.com/v1/fonts.css"><style>html,body{margin:0;padding:0;background:white}body{text-align:center}svg{max-width:100%;height:auto;display:block;margin:auto}body>div{max-width:100%;height:auto!important;margin:auto}</style></head><body><script nonce="${nonce}">const s=document.createElement('script');s.type='text/tikz';s.textContent=${fuente};document.body.append(s);const token=${JSON.stringify(nonce)};function size(){const svg=document.querySelector('svg');if(svg){parent.postMessage({mc325Tikz:token,height:Math.max(svg.getBoundingClientRect().bottom,document.body.getBoundingClientRect().height)},'*');}}new MutationObserver(size).observe(document.body,{childList:true,subtree:true,attributes:true});new ResizeObserver(size).observe(document.body);const engine=document.createElement('script');engine.src='https://tikzjax.com/v1/tikzjax.js';window.addEventListener('unhandledrejection',()=>parent.postMessage({mc325Tikz:token,error:true},'*'));engine.onerror=()=>parent.postMessage({mc325Tikz:token,error:true},'*');document.head.append(engine);</script></body></html>`;
   }
-  window.MC325Publicaciones={modoDocente,establecerModo,prioridad,ordenListo,observarOrden,mover,gestionar,gestionarGit,tikz,vigente,ordenEnGit,
+  window.MC325Publicaciones={modoDocente,establecerModo,prioridad,ordenListo,observarOrden,mover,gestionar,gestionarGit,tikz,vigente,ordenEnGit,previsualizarArticulos,
     observar(seccion,callback){return new Promise(resolve=>{let stop=null,finished=false;const terminar=()=>{if(!finished){finished=true;clearTimeout(timer);resolve();}};const timer=setTimeout(()=>{informar(new Error('Tiempo de conexión agotado'));terminar();},4500);api().then(a=>a.observarPublicaciones(seccion,items=>{document.getElementById('mc325-publicaciones-aviso')?.remove();meta.then(ok=>{try{callback(ok?items.filter(vigente):[]);}finally{terminar();}});},err=>{informar(err);terminar();})).then(fn=>{stop=fn;window.addEventListener('pagehide',e=>{if(!e.persisted)stop?.();});}).catch(err=>{informar(err);terminar();});});},
     async leer(item){const a=await api();return a.prepararMarkdownCloud(await a.leerPublicacion(item));}
   };

@@ -530,7 +530,7 @@
         }
         .sidebar, .content-area { overscroll-behavior: contain; }
     </style>
-<link rel="stylesheet" href="acceso-mc325.css?v=20261206-seguimiento1"><script src="js/acceso-mc325.js?v=6d32" defer></script><script src="js/catalogo-publicaciones.js?v=6d32-order1"></script></head>
+<link rel="stylesheet" href="acceso-mc325.css?v=20261206-seguimiento1"><script src="js/acceso-mc325.js?v=6d32" defer></script><script src="js/catalogo-publicaciones.js?v=6d32-mix1"></script></head>
 <body data-mc325-page="materiales">
     <!-- BARRA SUPERIOR -->
     <header class="navbar mc325-topbar">
@@ -1029,7 +1029,8 @@
 
         let articulosGuardados = [];
         let articulosNube = [];
-        const todosArticulos = () => [...articulosGuardados.filter(MC325Publicaciones.vigente), ...articulosNube.filter(n=>!articulosGuardados.some(a=>String(a.id)===String(n.id)))];
+        const articulosPublicados = () => [...articulosGuardados.filter(MC325Publicaciones.vigente), ...articulosNube.filter(n=>!articulosGuardados.some(a=>String(a.id)===String(n.id)))];
+        const todosArticulos = () => MC325Publicaciones.previsualizarArticulos(articulosPublicados());
         let documentosGuardados = [];
         let materialesListos = false;
         function escaparHTMLMaterial(valor) {
@@ -1164,8 +1165,8 @@
                 const acciones=document.createElement('div'); acciones.className='btn-article-actions';
                 if(esModoDocenteActivo()){
                     acciones.append(controlesOrdenMaterial('articulo',art.id,art.unidad));
-                    acciones.append(nuevoBotonPDF('Editar','fa-solid fa-pen',()=>art.publicacionId?MC325Publicaciones.gestionar(art):MC325Publicaciones.gestionarGit('articulos',art),'btn-mc325-inline'));
-                    acciones.append(nuevoBotonPDF('Eliminar','fa-solid fa-trash',()=>art.publicacionId?MC325Publicaciones.gestionar(art,true):MC325Publicaciones.gestionarGit('articulos',art,true),'btn-mc325-inline'));
+                    acciones.append(nuevoBotonPDF('Editar','fa-solid fa-pen',()=>art.publicacionId?MC325Publicaciones.gestionar(art):MC325Publicaciones.gestionarGit('articulos',art,false,materialesOrdenadosDe(art.unidad).map(e=>e.tipo+':'+e.item.id)),'btn-mc325-inline'));
+                    acciones.append(nuevoBotonPDF('Eliminar','fa-solid fa-trash',()=>art.publicacionId?MC325Publicaciones.gestionar(art,true):MC325Publicaciones.gestionarGit('articulos',art,true,materialesOrdenadosDe(art.unidad).map(e=>e.tipo+':'+e.item.id)),'btn-mc325-inline'));
                 }
                 acciones.append(nuevoBotonPDF('Leer','fa-solid fa-book-open',()=>abrirVistaLectura(art.id)));
                 fila.append(icono,detalle,acciones); destino.appendChild(fila);
@@ -1812,7 +1813,7 @@ capitulos.forEach((c,i) => {
         });
         async function abrirVistaLectura(idArticulo, capitulo = null, apartado = null, registrar = true) {
             const versionActual = ++versionLectura;
-            const articulo = todosArticulos().find(a => String(a.id) === String(idArticulo));
+            const articulo = articulosPublicados().find(a => String(a.id) === String(idArticulo));
             if (!articulo) return;
             const precompiladoGit = !articulo.publicacionId && (articulo.tikzEditorial===true || /^firebase-[A-Za-z0-9_-]{1,100}$/.test(String(articulo.id)));
 

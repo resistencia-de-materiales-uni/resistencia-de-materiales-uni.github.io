@@ -31,7 +31,7 @@ def ruta(root,s,e):
     r=e.get('ruta');check(isinstance(r,str) and re.fullmatch(r'(?:articulos/unidad\d+|(?:ejercicios|examenes)/articulos)/[^/\\]+\.md',r) and r.startswith(s+'/'),'No es una ruta Markdown editable')
     p=m.path(root,r);check(p.is_file(),'Markdown no disponible');return r
 
-def plan(root,op):
+def plan_single(root,op):
     check(isinstance(op,dict) and ID.fullmatch(str(op.get('opid',''))),'ID inválido')
     s=op.get('section');act=op.get('action');check(s in m.SECTIONS and act in ('edit','delete','order'),'Operación inválida')
     fields={'opid','section','action','catalog'}|({'group','ids','docs'} if act=='order' else {'id','source'}|({'title','markdown'} if act=='edit' else set()))
@@ -66,6 +66,35 @@ def plan(root,op):
             if sec==s and x['id']==ident:continue
             check(x.get('ejercicioId')!=ident,'Otro artículo enlaza este ejercicio. Retira primero el enlace.')
     return rows,e,rel,{}
+def plan_batch(root,op):
+    check(set(op)=={'opid','section','action','catalog','group','docs','ids','changes'},'Campos de lote inválidos')
+    s=op['section']; group=op['group']; ident=op['opid']
+    check(s in m.SECTIONS and isinstance(group,str) and len(group)<=50,'Grupo inválido')
+    changes=op['changes']; ids=op['ids']
+    check(isinstance(changes,list) and 1<=len(changes)<=12,'Máximo 12 ediciones o retiradas por lote')
+    check(len(json.dumps(op,ensure_ascii=False).encode())<=410000,'Lote demasiado extenso')
+    check(isinstance(ids,list) and len(ids)<=1000 and all(isinstance(i,str) for i in ids) and len(ids)==len(set(ids)),'Orden final inválido')
+    pref='articulo:' if s=='articulos' else ''; key='tipo' if s=='examenes' else 'unidad'
+    rows=m.catalog(root,s); seen=set(); removed=[]; codes={}; plans=[]
+    for c in changes:
+        check(isinstance(c,dict) and c.get('action') in ('edit','delete'),'Cambio inválido')
+        check(set(c)==({'action','id','source','title','markdown'} if c['action']=='edit' else {'action','id','source'}),'Campos de cambio inválidos')
+        item=c['id'];check(isinstance(item,str) and item not in seen,'Cambios duplicados');seen.add(item)
+        sub={**c,'opid':ident,'section':s,'catalog':op['catalog']}
+        _,e,rel,figs=plan_single(root,sub);check(e.get(key)==group,'Cambio fuera del grupo')
+        if c['action']=='delete':removed.append(pref+item)
+        else:
+            for n,code in figs.items():check(n not in codes or codes[n]==code,'Colisión de figura');codes[n]=code
+        plans.append((c,next(x for x in rows if x['id']==item),rel))
+    check(len(codes)<=48,'Máximo 48 figuras diferentes por lote')
+    check(not set(removed).intersection(ids),'Un elemento retirado aparece en el orden final')
+    # Valida la permutación sobre el catálogo ANTERIOR a cualquier modificación.
+    plan_single(root,dict(opid=ident,section=s,action='order',catalog=op['catalog'],group=group,docs=op['docs'],ids=ids+removed))
+    return rows,plans,None,codes
+
+def plan(root,op):
+    return plan_batch(root,op) if isinstance(op,dict) and op.get('action')=='batch' else plan_single(root,op)
+
 def compile_op(root,op,out):
     # Los conflictos terminales se registran, no se reintentan indefinidamente.
     try: _,_,_,codes=plan(root,op); error=False
@@ -99,20 +128,22 @@ def integrate(root,op,out):
     for n in codes:
         p=out/n;check(p.is_file() and not p.is_symlink() and p.stat().st_size<=tikz.MAX_SVG,'SVG inválido');raw=tikz.validar_svg(p.read_bytes());dst=m.path(root,m.mod.CARPETA+'/'+n);check(not dst.exists() or dst.read_bytes()==raw,'Colisión SVG');svg[n]=raw
     s,act=op['section'],op['action'];cat=m.path(root,f'data/{s}.json')
-    if act=='edit':
-        e['titulo']=op['title'].strip();e['revision']=sha(op['markdown'].encode())[:16];e['tikzEditorial']=True
-        reg.setdefault('rutas',{})[rel]=True
-        if e.get('modoLectura')=='capitulos':
-            # El lector calcula los capítulos a partir de los encabezados reales.
-            e.pop('numeroCapitulos',None)
-        m.path(root,rel).write_bytes(op['markdown'].encode());
-    elif act=='delete':
-        rows=[x for x in rows if x['id']!=e['id']]; retired=pub.load_json(m.path(root,RETIROS));retired[e['id']]={'seccion':s,'revision_anterior':op['source']};m.path(root,RETIROS).write_bytes(m.encode(retired))
-        # Solo borrar físicamente Markdown de aportes transferidos que no es compartido.
-        # Fuentes originales y binarios se conservan para no romper enlaces históricos.
-        if rel and e['id'].startswith('firebase-') and Path(rel).stem==e['id']:
-            if not any(rel in [x.get(k) for k in ('ruta','enunciadoRuta','enunciadoPdfRuta','solucionPdfRuta')] for sec in m.SECTIONS for x in m.catalog(root,sec) if not(sec==s and x['id']==e['id'])):m.path(root,rel).unlink()
-    else:
+    def apply_item(c,item,source):
+        nonlocal rows
+        if c['action']=='edit':
+            item['titulo']=c['title'].strip();item['revision']=sha(c['markdown'].encode())[:16];item['tikzEditorial']=True
+            reg.setdefault('rutas',{})[source]=True
+            if item.get('modoLectura')=='capitulos':item.pop('numeroCapitulos',None)
+            m.path(root,source).write_bytes(c['markdown'].encode())
+        else:
+            rows=[x for x in rows if x['id']!=item['id']]; retired=pub.load_json(m.path(root,RETIROS));retired[item['id']]={'seccion':s,'revision_anterior':c['source']};m.path(root,RETIROS).write_bytes(m.encode(retired))
+            if source and item['id'].startswith('firebase-') and Path(source).stem==item['id']:
+                if not any(source in [x.get(k) for k in ('ruta','enunciadoRuta','enunciadoPdfRuta','solucionPdfRuta')] for sec in m.SECTIONS for x in m.catalog(root,sec) if not(sec==s and x['id']==item['id'])):m.path(root,source).unlink()
+    if act=='batch':
+        # plan() y todos los SVG ya fueron comprobados antes de escribir.
+        for c,item,source in e:apply_item(c,item,source)
+    elif act in ('edit','delete'):apply_item(op,e,rel)
+    if act in ('order','batch'):
         ranks={i:n for n,i in enumerate(op['ids'])};group=op['group']
         for x in rows:
             k='articulo:'+x['id'] if s=='articulos' else x['id']
