@@ -1,0 +1,54 @@
+name: MC325 - Gestion editorial aislada (6D.3.1)
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: mc325-gestion-piloto
+  cancel-in-progress: false
+jobs:
+  compilar:
+    if: github.ref == 'refs/heads/main' && github.repository == 'resistencia-de-materiales-uni/resistencia-de-materiales-uni.github.io'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Preparar compilador aislado
+        run: docker build -t mc325-tikz-piloto:local - < scripts/tikz-piloto.Dockerfile
+      - name: Preparar operaciones sobre los articulos de prueba y compilar SVG
+        run: python3 scripts/gestionar-contenido.py compilar --root . --artefacto "$RUNNER_TEMP/gestion"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: mc325-gestion-piloto
+          path: ${{ runner.temp }}/gestion/
+          retention-days: 1
+          if-no-files-found: error
+  guardar_prueba:
+    needs: compilar
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          name: mc325-gestion-piloto
+          path: ${{ runner.temp }}/gestion
+      - name: Verificar e integrar las operaciones
+        run: python3 scripts/gestionar-contenido.py integrar --root . --artefacto "$RUNNER_TEMP/gestion"
+      - name: Guardar exclusivamente en una rama nueva de prueba
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA" || { echo '::error::main cambió. Ejecuta otra vez el piloto desde main.'; exit 1; }
+          git add -- data/articulos.json data/documentos.json data/retiros-github.json articulos assets/tikz-precompilado/v2
+          git diff --cached --stat
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -c core.hooksPath=/dev/null commit -m 'MC325: piloto aislado de gestion editorial'
+          git push origin "HEAD:refs/heads/mc325-prueba-gestion-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          echo 'Rama piloto creada; main no se ha modificado ni se ha solicitado un despliegue.'
