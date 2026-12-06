@@ -913,9 +913,11 @@ $$
 M=\frac{PR}{2}\bigl(1-|\cos\theta|\bigr).
 $$
 
+<div class="diagramas-semiarco">
+
 <script type="text/tikz">
-\begin{tikzpicture}[>=stealth,font=\itshape\normalsize,scale=1]
-\path[use as bounding box] (-5.15,-0.75) rectangle (5.15,5.3);
+\begin{tikzpicture}[>=stealth,font=\itshape\normalsize,scale=1.15]
+\path (-4.95,0) -- (4.95,0);
 \foreach \x in {0,1,...,180} {\draw[red!15,line width=2pt,line cap=butt] (\x:4) -- (\x:{4+(-0.9*abs(cos(\x)))});}
 \foreach \x in {0,5,...,180} {\draw[red!60!black,very thin] (\x:4) -- (\x:{4+(-0.9*abs(cos(\x)))});}
 \draw[red!60!black,thin] plot[domain=180:0,samples=61] (\x:{4+(-0.9*abs(cos(\x)))});
@@ -934,8 +936,8 @@ $$
 Figura 8a: Diagrama de fuerza normal. La compresión máxima es $N=-P/2$ en ambos apoyos y el máximo algebraico es $N=0$ en la cúspide.
 
 <script type="text/tikz">
-\begin{tikzpicture}[>=stealth,font=\itshape\normalsize,scale=1]
-\path[use as bounding box] (-5.15,-0.75) rectangle (5.15,5.3);
+\begin{tikzpicture}[>=stealth,font=\itshape\normalsize,scale=1.15]
+\path (-4.95,0) -- (4.95,0);
 \foreach \x in {0,1,...,90} {\draw[blue!15,line width=2pt,line cap=butt] (\x:4) -- (\x:{4+(0.9*sin(\x))});}
 \foreach \x in {0,5,...,90} {\draw[blue!60!black,very thin] (\x:4) -- (\x:{4+(0.9*sin(\x))});}
 \draw[blue!60!black,thin] plot[domain=90:0,samples=61] (\x:{4+(0.9*sin(\x))});
@@ -958,8 +960,8 @@ Figura 8a: Diagrama de fuerza normal. La compresión máxima es $N=-P/2$ en ambo
 Figura 8b: Diagrama de fuerza cortante. El cortante es nulo en ambos apoyos y sus límites en la cúspide son $+P/2$ por el lado de $C$ y $-P/2$ por el lado de $A$, con un salto de $-P$ al recorrer el arco de $C$ a $A$.
 
 <script type="text/tikz">
-\begin{tikzpicture}[>=stealth,font=\itshape\normalsize,scale=1]
-\path[use as bounding box] (-5.15,-0.75) rectangle (5.15,5.3);
+\begin{tikzpicture}[>=stealth,font=\itshape\normalsize,scale=1.15]
+\path (-4.95,0) -- (4.95,0);
 \foreach \x in {0,1,...,180} {\draw[green!20,line width=2pt,line cap=butt] (\x:4) -- (\x:{4+(-1.2*(1-abs(cos(\x))))});}
 \foreach \x in {0,5,...,180} {\draw[green!50!black,very thin] (\x:4) -- (\x:{4+(-1.2*(1-abs(cos(\x))))});}
 \draw[green!50!black,thin] plot[domain=180:0,samples=61] (\x:{4+(-1.2*(1-abs(cos(\x))))});
@@ -976,6 +978,8 @@ Figura 8b: Diagrama de fuerza cortante. El cortante es nulo en ambos apoyos y su
 </script>
 
 Figura 8c: Diagrama de momento flector. El mínimo es $M=0$ en ambos apoyos y el máximo es $M=PR/2$ en la cúspide.
+
+</div>
 
 ## 6. Semiarco sujeto a carga distribuida uniforme
 

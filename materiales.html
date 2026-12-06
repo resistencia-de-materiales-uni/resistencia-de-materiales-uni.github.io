@@ -219,6 +219,19 @@
             height: auto;
             box-sizing: border-box;
         }
+        .latex-content .math-equation:has(+ .diagramas-semiarco) {
+            margin-bottom: 24px;
+        }
+        .latex-content .diagramas-semiarco {
+            display: flex;
+            flex-direction: column;
+        }
+        .latex-content .diagramas-semiarco > .tikz-figure {
+            margin: 0 auto;
+        }
+        .latex-content .diagramas-semiarco > .article-caption {
+            margin: 6px auto 18px;
+        }
         /* SVG integrado en el documento desde TikZ precompilado: no es una etiqueta img. */
         .latex-content .tikz-figure .tikz-precompilado {
             display: block; width: min(100%, 620px); max-width: 100%; height: auto;
