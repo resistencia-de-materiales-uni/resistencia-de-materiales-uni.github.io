@@ -82,7 +82,7 @@ jobs:
         run: python3 scripts/publicar-aporte.py aplicar --root . --entrada "$RUNNER_TEMP/mc325-aporte.json"
       - name: Transferir datos autorizados al trabajo de escritura
         if: inputs.modo == 'guardar_prueba'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: mc325-aporte-publico
           path: ${{ runner.temp }}/mc325-aporte.json
@@ -102,7 +102,7 @@ jobs:
       - name: Obtener codigo confiable de main
         uses: actions/checkout@v6
       - name: Recuperar datos aprobados (sin credenciales de Google)
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: mc325-aporte-publico
           path: ${{ runner.temp }}/mc325-transferencia

@@ -1,0 +1,41 @@
+name: MC325 - Compilacion TikZ aislada (piloto 6C)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mc325-tikz-piloto
+  cancel-in-progress: false
+
+jobs:
+  compilar:
+    if: github.ref == 'refs/heads/main' && github.repository == 'resistencia-de-materiales-uni/resistencia-de-materiales-uni.github.io'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Obtener compilador confiable desde main
+        uses: actions/checkout@v6
+        with:
+          path: control
+          persist-credentials: false
+      - name: Leer rama de prueba (no ejecutar su codigo)
+        uses: actions/checkout@v6
+        with:
+          ref: mc325-prueba-publicacion
+          fetch-depth: 2
+          path: prueba
+          persist-credentials: false
+      - name: Preparar imagen de compilacion sin material de estudiantes
+        run: docker build -t mc325-tikz-piloto:local - < control/scripts/tikz-piloto.Dockerfile
+      - name: Compilar figuras TikZ sin red ni credenciales
+        run: python3 control/scripts/compilar-tikz-piloto.py --repo prueba --salida "$RUNNER_TEMP/mc325-svg-piloto"
+      - name: Adjuntar SVG validados e informe
+        uses: actions/upload-artifact@v6
+        with:
+          name: mc325-figuras-tikz-piloto
+          path: ${{ runner.temp }}/mc325-svg-piloto/
+          if-no-files-found: error
+          retention-days: 1
