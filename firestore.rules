@@ -105,6 +105,7 @@ service cloud.firestore {
       allow get: if admin() || (miembro() && resource.data.authorId == request.auth.uid);
       allow list: if request.query.limit <= 100 && (admin() || (miembro() && resource.data.authorId == request.auth.uid));
       allow create: if miembro() && aporteValido(request.resource.data)
+        && request.resource.data.section != 'apuntes'
         && request.resource.data.authorId == request.auth.uid
         && !('githubQueue' in request.resource.data)
         && request.resource.data.status == 'Pendiente' && request.resource.data.reviewNote == '' && request.resource.data.reviewerId == ''
