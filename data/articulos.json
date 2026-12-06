@@ -251,5 +251,20 @@
     "revision": "9cf0f4beb65e9740",
     "orden": 4,
     "tikzEditorial": true
+  },
+  {
+    "id": "firebase-f5CgimzsQYnacNz8YSOO",
+    "titulo": "Prueba de imágenes",
+    "ruta": "articulos/unidad5/firebase-f5CgimzsQYnacNz8YSOO.md",
+    "autor": "JUMAR JOSUE CARBONEL SANTISTEBAN",
+    "origen": "estudiante",
+    "fecha": "2026-12-06T15:58:28.389Z",
+    "imagenesAdjuntas": [
+      "articulos/adjuntos/firebase-f5CgimzsQYnacNz8YSOO/91631418bf5da550bfe5dfa6ca470a7f081dee470f760bd695023330ccfc5c47.svg",
+      "articulos/adjuntos/firebase-f5CgimzsQYnacNz8YSOO/ff0e9a02bb21e2d751704966c9d9f9b59c15db87ec827d801e51ef5f8025c47a.png"
+    ],
+    "unidad": "unidad5",
+    "revision": "3db5d7030ca86ded",
+    "orden": 5
   }
 ]
