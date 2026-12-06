@@ -530,7 +530,7 @@
         }
         .sidebar, .content-area { overscroll-behavior: contain; }
     </style>
-<link rel="stylesheet" href="acceso-mc325.css?v=20261202-auth3"><script src="js/acceso-mc325.js?v=20261206-6d2" defer></script><script src="js/catalogo-publicaciones.js?v=20261206-6d2"></script></head>
+<link rel="stylesheet" href="acceso-mc325.css?v=20261206-seguimiento1"><script src="js/acceso-mc325.js?v=20261206-seguimiento1" defer></script><script src="js/catalogo-publicaciones.js?v=20261206-6d2"></script></head>
 <body data-mc325-page="materiales">
     <!-- BARRA SUPERIOR -->
     <header class="navbar mc325-topbar">
@@ -567,8 +567,8 @@
                 </div>
 
                 <!-- PANEL DE REDACCIÓN DE ARTÍCULOS (Oculto por defecto) -->
-                <div id="admin-panel-materiales" style="display: none; background: #fdf5f5; padding: 20px; border-radius: 8px; border: 1px solid #fadbd8; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
-                    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px"><button type="button" class="btn-download-dark" data-mc325-propose="articulos"><i class="fa-solid fa-plus"></i> Añadir artículo a revisión</button><a class="btn-mc325-inline" href="revision.html"><i class="fa-solid fa-clipboard-check"></i> Revisar aportes</a></div>
+                <div id="admin-panel-materiales" style="display: none; padding: 20px; border-radius: 8px; border: 1px solid #fadbd8; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px"><a class="btn-mc325-inline" href="revision.html"><i class="fa-solid fa-clipboard-check"></i> Revisar aportes</a></div>
                     <details class="admin-accordion" id="panel-unidades" name="mc325-gestion">
                         <summary><span class="admin-accordion-label"><i class="fa-solid fa-layer-group"></i> Administrar unidades y sección del sílabo</span><span class="admin-accordion-hint">Renombrar · Ordenar · Añadir</span><i class="fa-solid fa-chevron-down admin-accordion-chevron" aria-hidden="true"></i></summary>
                         <div class="admin-accordion-body">
@@ -622,9 +622,16 @@
                     </details>
                     <!-- Archivos complementarios: PDF, Word, PowerPoint y Excel -->
                     <details class="admin-accordion" id="panel-documentos" name="mc325-gestion">
-                        <summary><h4 id="pdf-form-titulo"><i class="fa-solid fa-file-arrow-up"></i> Subir archivos del curso</h4><span class="admin-accordion-hint">PDF · Word · PowerPoint · Excel</span><i class="fa-solid fa-chevron-down admin-accordion-chevron" aria-hidden="true"></i></summary>
+                        <summary><h4><i class="fa-solid fa-file-arrow-up"></i> Subir material del curso</h4><span class="admin-accordion-hint">Markdown · LaTeX · TikZ · Documentos</span><i class="fa-solid fa-chevron-down admin-accordion-chevron" aria-hidden="true"></i></summary>
                         <div class="admin-accordion-body">
-                    <p style="font-size:.86rem; line-height:1.65; color:#555; margin-bottom:15px;">Añade PDF, Word (.docx), PowerPoint (.pptx) o Excel (.xlsx) al sílabo o a cualquier unidad. Los PDF se pueden visualizar; todos los formatos se pueden descargar.</p>
+                    <div class="mc325-upload-choice" role="group" aria-label="Tipo de material">
+                        <button type="button" class="btn-mc325-inline" id="mc325-tipo-articulo" aria-pressed="true" aria-controls="mc325-articulo-nuevo"><i class="fa-solid fa-pen-nib"></i> Artículo web</button>
+                        <button type="button" class="btn-mc325-inline" id="mc325-tipo-documento" aria-pressed="false" aria-controls="mc325-documento-nuevo"><i class="fa-solid fa-file-arrow-up"></i> Documento descargable</button>
+                    </div>
+                    <div id="mc325-articulo-nuevo" class="mc325-contrib-inline" data-aportes-body aria-live="polite"><p class="admin-muted">Cargando editor de artículos…</p></div>
+                    <div id="mc325-documento-nuevo" hidden>
+                    <h4 id="pdf-form-titulo" class="mc325-upload-subtitle"><i class="fa-solid fa-file-arrow-up"></i> Documento descargable</h4>
+                    <p class="admin-muted">Añade PDF, Word (.docx), PowerPoint (.pptx) o Excel (.xlsx) al sílabo o a cualquier unidad. Los PDF se pueden visualizar; todos los formatos se pueden descargar.</p>
                     <form id="form-pdf">
                         <div class="pdf-form-row">
                             <div class="pdf-form-field">
@@ -653,13 +660,14 @@
                         </div>
                         <p id="pdf-mensaje" class="pdf-upload-message" role="status" aria-live="polite"></p>
                     </form>
-                        <p style="font-size:.79rem; line-height:1.55; color:#7b4c45; margin-top:13px;">Los materiales publicados se leen desde GitHub. Los nuevos archivos y artículos quedan como borradores locales hasta preparar y subir el paquete de cambios. El Modo Docente requiere una cuenta administrativa.</p>
+                        <p style="font-size:.79rem; line-height:1.55; color:#7b4c45; margin-top:13px;">Los documentos descargables aún se guardan como borradores locales. Usa «Preparar publicación» para subirlos a GitHub. Para publicar texto, ecuaciones o TikZ automáticamente, selecciona «Artículo web».</p>
+                    </div>
                         </div>
                     </details>
                 </div>
 
-                <div id="publicacion-materiales" style="display:none;margin:-5px 0 20px;padding:13px 16px;border:1px solid #e3ccc9;background:#fff;border-radius:7px;gap:14px;justify-content:space-between;align-items:center;flex-wrap:wrap;">
-                    <p style="font-size:.85rem;color:#654c49;margin:0;">Las ediciones del material original de GitHub son borradores; los aportes Firebase y el orden editorial se actualizan directamente.</p>
+                <div id="publicacion-materiales" style="display:none;margin:-5px 0 20px;padding:13px 16px;border:1px solid #e3ccc9;border-radius:7px;gap:14px;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+                    <p style="font-size:.85rem;color:#654c49;margin:0;">Solo para documentos descargables y ediciones que todavía usan borradores locales. Los nuevos artículos web se envían automáticamente a GitHub.</p>
                     <a href="publicar-cambios.html" class="btn-download-dark" style="text-decoration:none;padding:9px 14px;"><i class="fa-solid fa-file-export"></i> Preparar publicación</a>
                 </div>
                 <div class="filter-bar">
@@ -1006,6 +1014,7 @@
             MC325Publicaciones.establecerModo(isOculto);
             const btn=document.getElementById('art-btn-docente');btn.setAttribute('aria-pressed',String(isOculto));btn.innerHTML=isOculto?'<i class="fa-solid fa-lock-open"></i> Cerrar Modo Docente':'<i class="fa-solid fa-lock"></i> Modo Docente';
             if(!isOculto)reiniciarEditorArticulo();
+            if(isOculto)seleccionarTipoMaterial('articulo');
             if (!isOculto) {
                 panel.querySelectorAll('.admin-accordion').forEach(apartado => { apartado.open = false; });
             }
@@ -1065,6 +1074,19 @@
                 apartado.open = apartado.id === id;
             }
         }
+        function seleccionarTipoMaterial(tipo) {
+            const articulo=tipo==='articulo';
+            document.getElementById('mc325-articulo-nuevo').hidden=!articulo;
+            document.getElementById('mc325-documento-nuevo').hidden=articulo;
+            document.getElementById('mc325-tipo-articulo').setAttribute('aria-pressed',String(articulo));
+            document.getElementById('mc325-tipo-documento').setAttribute('aria-pressed',String(!articulo));
+            if(articulo)document.dispatchEvent(new Event('mc325:editor-articulo'));
+        }
+        document.getElementById('mc325-tipo-articulo').addEventListener('click',()=>seleccionarTipoMaterial('articulo'));
+        document.getElementById('mc325-tipo-documento').addEventListener('click',()=>seleccionarTipoMaterial('documento'));
+        document.getElementById('panel-documentos').addEventListener('toggle',e=>{
+            if(e.target.open&&!document.getElementById('mc325-articulo-nuevo').hidden)document.dispatchEvent(new Event('mc325:editor-articulo'));
+        });
         // Permitir solo un editor abierto, incluso al usar el teclado.
         document.querySelectorAll('#admin-panel-materiales .admin-accordion').forEach(apartado => {
             apartado.addEventListener('toggle', () => {
@@ -1478,7 +1500,7 @@
             document.getElementById('form-pdf').reset();
             document.getElementById('pdf-archivo').required=true;
             document.getElementById('pdf-ayuda-reemplazo').hidden=true;
-            document.getElementById('pdf-form-titulo').innerHTML='<i class="fa-solid fa-file-arrow-up"></i> Subir archivo del curso';
+            document.getElementById('pdf-form-titulo').innerHTML='<i class="fa-solid fa-file-arrow-up"></i> Documento descargable';
             document.getElementById('pdf-btn-subir').innerHTML='<i class="fa-solid fa-upload"></i> Guardar archivo (borrador)';
             document.getElementById('pdf-cancelar').hidden=true;
         }
@@ -1497,6 +1519,7 @@
             document.getElementById('pdf-btn-subir').textContent='Guardar cambios del archivo';
             document.getElementById('pdf-cancelar').hidden=false;
             informarPDF('Puedes cambiar los datos sin subir otro archivo o seleccionar uno nuevo para sustituirlo.');
+            seleccionarTipoMaterial('documento');
             abrirSeccionAdmin('panel-documentos');
             document.getElementById('panel-documentos').scrollIntoView({behavior:'smooth',block:'start'});
         }

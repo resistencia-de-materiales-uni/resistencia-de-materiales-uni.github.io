@@ -314,3 +314,33 @@ html[data-theme="dark"] .mc325-auth-content>.mc325-auth-intro{color:#c4c9d8}
 .mc325-auth-dialog .mc325-auth-panel{width:100%;box-shadow:none}
 .mc325-auth-dialog .mc325-auth-content{min-width:0}
 .mc325-auth-dialog{margin:auto;position:fixed;inset:0}
+
+/* Editor de alta docente integrado: reutiliza el formulario seguro de aportes. */
+.mc325-contrib-inline p{font-size:.9rem;line-height:1.55;margin:0 0 12px;color:#58616b}
+.mc325-contrib-inline label{display:block;font-size:.88rem;font-weight:700;margin:14px 0 6px}
+.mc325-contrib-inline :is(input,textarea,select){box-sizing:border-box;width:100%;padding:10px 12px;border:1px solid #cbd1d6;border-radius:5px;background:#fff;color:inherit;font:inherit}
+.mc325-contrib-inline textarea{font-family:monospace;line-height:1.5;min-height:230px;resize:vertical}
+.mc325-contrib-inline .mc325-form-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:15px}
+.mc325-contrib-inline [data-aportes-status]{margin-top:12px;font-weight:600;overflow-wrap:anywhere}
+.mc325-upload-choice{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.mc325-upload-choice button[aria-pressed=true]{background:var(--uni-red-dark,#79251f);color:white;border-color:var(--uni-red-dark,#79251f)}
+.mc325-upload-subtitle{margin:0 0 12px;font-size:1rem}
+#admin-panel-materiales{background:#fdf5f5}
+#publicacion-materiales{background:#fff}
+#mc325-articulo-nuevo[hidden],#mc325-documento-nuevo[hidden]{display:none!important}
+html[data-theme=dark] .mc325-contrib-inline :is(input,textarea,select),html[data-theme=dark] .mc325-contrib-card :is(input,textarea,select){background:var(--dm-surface);color:var(--dm-text);border-color:var(--dm-border)}
+html[data-theme=dark] :is(.mc325-contrib-inline,.mc325-contrib-card) :is(p,label){color:var(--dm-text)}
+html[data-theme=dark] :is(.mc325-contrib-inline,.mc325-contrib-card) .mc325-form-help{background:var(--dm-tint-blue);color:var(--dm-text)}
+html[data-theme=dark] .mc325-contrib-card .mc325-close{background:var(--dm-surface-raised);color:var(--dm-text)}
+html[data-theme=dark] #admin-panel-materiales,html[data-theme=dark] #publicacion-materiales{background:var(--dm-surface)!important;color:var(--dm-text);border-color:var(--dm-border)!important}
+html[data-theme=dark] #publicacion-materiales p{color:var(--dm-text)!important}
+html[data-theme=dark] #admin-panel-materiales .mc325-upload-choice button[aria-pressed=true]{background:var(--dm-header-maroon);color:#fff;border-color:var(--dm-border)}
+
+/* Estado de publicación y contraste de la revisión, sin modificar el lector. */
+.mc325-track-panel{margin-bottom:15px}.mc325-track-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.mc325-track-result{margin:10px 0;overflow-wrap:anywhere}.mc325-track-result .mc325-context-action{display:inline-flex;margin:4px 0}.mc325-track-aporte{margin:12px 0}.mc325-track-jobs{margin:12px 0;padding:0;list-style:none}.mc325-track-jobs li{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;border-bottom:1px solid #dce1e6;padding:7px 0}.mc325-track-ok{color:#236239!important}.mc325-track-error{color:#8a2c2c!important}.mc325-track-muted{color:#59636e!important}
+html[data-theme=dark] .mc325-review-item :is(p,label,summary,pre){color:var(--dm-text,#d7dbed)!important}
+html[data-theme=dark] .mc325-review-item textarea{background:var(--dm-surface,#2f3349);color:var(--dm-text,#d7dbed);border:1px solid var(--dm-border,#464c65);border-radius:5px}
+html[data-theme=dark] .mc325-review-note{background:var(--dm-surface,#2f3349)!important;color:var(--dm-text,#d7dbed)!important;border-color:var(--dm-border,#464c65)!important}
+html[data-theme=dark] .mc325-review-item .mc325-context-action.secondary,html[data-theme=dark] body[data-mc325-page=revision] .page-header .mc325-context-action.secondary{background:var(--dm-surface-raised,#373c55)!important;color:var(--dm-text,#d7dbed)!important;border-color:var(--dm-border,#464c65)!important}
+html[data-theme=dark] .mc325-track-jobs li{border-color:var(--dm-border,#464c65)}
+html[data-theme=dark] .mc325-review-item .mc325-track-ok{color:#9ce0ad!important}html[data-theme=dark] .mc325-review-item .mc325-track-error{color:#ffaaa8!important}html[data-theme=dark] .mc325-review-item .mc325-track-muted{color:#c3c8d9!important}

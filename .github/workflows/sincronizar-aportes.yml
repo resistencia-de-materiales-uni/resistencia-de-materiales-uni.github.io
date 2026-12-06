@@ -35,6 +35,7 @@ jobs:
       id-token: write
     outputs:
       hay: ${{ steps.preparar.outputs.hay }}
+      aporte_id: ${{ steps.preparar.outputs.aporte_id }}
     steps:
       - name: Obtener codigo confiable de main
         uses: actions/checkout@v6
@@ -85,6 +86,10 @@ jobs:
           fi
           if [[ -f "$DEST" ]]; then
             python3 scripts/publicar-aporte.py aplicar --root . --entrada "$DEST"
+            # El ID ya fue validado por publicar-aporte.py aplicar.
+            APORTE_ID=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["id"])' "$DEST")
+            [[ "$APORTE_ID" =~ ^[A-Za-z0-9_-]{1,100}$ ]]
+            printf 'aporte_id=%s\n' "$APORTE_ID" >> "$GITHUB_OUTPUT"
             echo 'hay=true' >> "$GITHUB_OUTPUT"
           else
             echo 'hay=false' >> "$GITHUB_OUTPUT"
@@ -93,7 +98,7 @@ jobs:
         if: steps.preparar.outputs.hay == 'true'
         uses: actions/upload-artifact@v6
         with:
-          name: mc325-aporte-publico
+          name: mc325-aporte-publico-${{ steps.preparar.outputs.aporte_id }}
           path: ${{ runner.temp }}/mc325-aporte.json
           if-no-files-found: error
           retention-days: 1
@@ -113,7 +118,7 @@ jobs:
       - name: Recuperar material autorizado
         uses: actions/download-artifact@v7
         with:
-          name: mc325-aporte-publico
+          name: mc325-aporte-publico-${{ needs.preparar.outputs.aporte_id }}
           path: ${{ runner.temp }}/mc325-transferencia
       - name: Preparar imagen de compilacion sin contenido estudiantil
         run: docker build -t mc325-tikz-piloto:local - < scripts/tikz-piloto.Dockerfile
@@ -128,7 +133,7 @@ jobs:
           if-no-files-found: error
 
   guardar:
-    needs: compilar
+    needs: [preparar, compilar]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -139,7 +144,7 @@ jobs:
       - name: Recuperar Markdown autorizado
         uses: actions/download-artifact@v7
         with:
-          name: mc325-aporte-publico
+          name: mc325-aporte-publico-${{ needs.preparar.outputs.aporte_id }}
           path: ${{ runner.temp }}/mc325-transferencia
       - name: Recuperar SVG validados
         uses: actions/download-artifact@v7

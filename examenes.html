@@ -117,7 +117,7 @@
         }
         .sidebar, .content-area { overscroll-behavior: contain; }
     </style>
-<link rel="stylesheet" href="acceso-mc325.css?v=20261202-auth3"><script src="js/acceso-mc325.js?v=20261206-6d2" defer></script><script src="js/catalogo-publicaciones.js?v=20261206-6d2"></script></head>
+<link rel="stylesheet" href="acceso-mc325.css?v=20261206-seguimiento1"><script src="js/acceso-mc325.js?v=20261206-seguimiento1" defer></script><script src="js/catalogo-publicaciones.js?v=20261206-6d2"></script></head>
 <body data-mc325-page="examenes">
     <!-- BARRA SUPERIOR -->
     <header class="navbar mc325-topbar">
@@ -143,17 +143,17 @@
                     <button type="button" id="em-docente" data-mc325-admin-control class="em-secondary" aria-pressed="false"><i class="fa-solid fa-lock"></i> Modo Docente</button>
             </div>
           </div>
-          <div class="em-info" role="note"><i class="fa-solid fa-circle-info"></i> Los nuevos exámenes se envían a revisión y se publican al aprobarse. El material original de GitHub conserva su edición por borradores.</div>
+          <div class="em-info" role="note"><i class="fa-solid fa-circle-info"></i> Los estudiantes proponen exámenes para revisión; el docente puede enviarlos directamente a GitHub. El material original de GitHub conserva su edición por borradores.</div>
           <div id="em-mensaje" class="em-message" hidden role="status" aria-live="polite"></div>
           <section id="em-docente-panel" class="em-admin-panel" hidden aria-label="Herramientas docentes">
-            <div class="em-admin-description"><h3><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Gestión de exámenes</h3><p>Envía exámenes a revisión, edita y ordena el catálogo. El orden y las publicaciones de Firebase se sincronizan; el material original se edita por borradores de GitHub.</p></div>
+            <div class="em-admin-description"><h3><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Gestión de exámenes</h3><p>Envía nuevos exámenes a GitHub, edita y ordena el catálogo. El orden y las publicaciones de Firebase se sincronizan; el material original se edita por borradores de GitHub.</p></div>
             <div class="em-admin-actions">
               <label for="em-importar" class="em-secondary em-upload-label"><i class="fa-solid fa-file-import"></i> Importar aporte ZIP</label>
               <input id="em-importar" type="file" accept=".zip,application/zip" hidden>
               <a class="em-primary em-link" href="publicar-examenes.html"><i class="fa-solid fa-file-export"></i> Preparar publicación</a>
               <button id="em-descartar" type="button" class="em-secondary">Descartar borradores</button>
             </div>
-                <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="em-secondary" data-mc325-propose="examenes"><i class="fa-solid fa-plus"></i> Añadir examen a revisión</button><a class="em-secondary" href="revision.html"><i class="fa-solid fa-clipboard-check"></i> Revisar aportes</a></div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="em-secondary" data-mc325-propose="examenes"><i class="fa-solid fa-plus"></i> Subir examen</button><a class="em-secondary" href="revision.html"><i class="fa-solid fa-clipboard-check"></i> Revisar aportes</a></div>
           </section>
           <section id="em-editor" class="em-editor" hidden aria-label="Formulario para registrar examen">
             <div class="em-editor-heading"><h3 id="em-editor-title">Registrar examen</h3><button type="button" id="em-cerrar-editor" class="em-secondary em-close" aria-label="Cerrar formulario"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Cerrar</button></div>
