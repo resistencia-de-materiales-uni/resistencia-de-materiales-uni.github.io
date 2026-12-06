@@ -530,7 +530,7 @@
         }
         .sidebar, .content-area { overscroll-behavior: contain; }
     </style>
-<link rel="stylesheet" href="acceso-mc325.css?v=20261206-seguimiento1"><script src="js/acceso-mc325.js?v=6d32" defer></script><script src="js/catalogo-publicaciones.js?v=6d32-mix1"></script></head>
+<link rel="stylesheet" href="acceso-mc325.css?v=20261206-seguimiento1"><script src="js/acceso-mc325.js?v=6d32" defer></script><script src="js/catalogo-publicaciones.js?v=6d32-mix2"></script></head>
 <body data-mc325-page="materiales">
     <!-- BARRA SUPERIOR -->
     <header class="navbar mc325-topbar">
@@ -1166,7 +1166,7 @@
                 if(esModoDocenteActivo()){
                     acciones.append(controlesOrdenMaterial('articulo',art.id,art.unidad));
                     acciones.append(nuevoBotonPDF('Editar','fa-solid fa-pen',()=>art.publicacionId?MC325Publicaciones.gestionar(art):MC325Publicaciones.gestionarGit('articulos',art,false,materialesOrdenadosDe(art.unidad).map(e=>e.tipo+':'+e.item.id)),'btn-mc325-inline'));
-                    acciones.append(nuevoBotonPDF('Eliminar','fa-solid fa-trash',()=>art.publicacionId?MC325Publicaciones.gestionar(art,true):MC325Publicaciones.gestionarGit('articulos',art,true,materialesOrdenadosDe(art.unidad).map(e=>e.tipo+':'+e.item.id)),'btn-mc325-inline'));
+                    acciones.append(nuevoBotonPDF('Eliminar','fa-solid fa-trash',()=>MC325Publicaciones.gestionarGit('articulos',art,true,materialesOrdenadosDe(art.unidad).map(e=>e.tipo+':'+e.item.id)),'btn-mc325-inline'));
                 }
                 acciones.append(nuevoBotonPDF('Leer','fa-solid fa-book-open',()=>abrirVistaLectura(art.id)));
                 fila.append(icono,detalle,acciones); destino.appendChild(fila);

@@ -1,7 +1,7 @@
 // Operaciones editoriales autorizadas; no contiene credenciales GitHub.
 import {auth,db,obtenerRol} from './firebase-mc325.js?v=20261202-auth2';
-import {collection,addDoc,serverTimestamp,query,orderBy,limit,getDocsFromServer} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
-import {validarMarkdown} from './publicaciones-firebase.js?v=20261206-6d2';
+import {collection,addDoc,serverTimestamp,query,orderBy,limit,getDocsFromServer,writeBatch} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import {validarMarkdown,cargarGestion} from './publicaciones-firebase.js?v=20261206-6d2';
 const origin='https://resistencia-de-materiales-uni.github.io';
 const sections=['articulos','ejercicios','examenes'];
 const okMode=()=>document.documentElement.dataset.mc325Role==='admin'&&document.documentElement.dataset.mc325Docente==='true';
@@ -19,7 +19,20 @@ function field(label,input){const l=node('label',label);l.append(input);return l
 export async function gestionar(section,item,borrar=false,staging=null){
   if(!okMode())return;if(location.origin!==origin){alert('La gestión automática se realiza desde la página oficial, no Live Server.');return;}
   document.getElementById('mc325-publicacion-modal')?.remove();const modal=node('div');modal.id='mc325-publicacion-modal';modal.className='mc325-contrib-modal';const card=node('div');card.className='mc325-contrib-card';card.style.maxWidth='850px';card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');const h=node('h2',borrar?'Eliminar material':'Editar material'),status=node('p','Consultando la versión publicada…'),cancel=button('Cerrar',true);status.setAttribute('role','status');card.append(h,status,cancel);modal.append(card);document.body.append(modal);cancel.onclick=()=>modal.remove();
-  try{const c=await catalog(section),e=c.rows.find(x=>String(x.id)===String(item.id));if(!e)throw new Error('No existe en GitHub. No se modifican borradores ni copias exclusivas de Firebase mediante este editor.');if((staging?.previous?.title||e.titulo)!==item.titulo||e.ruta!==item.ruta)throw new Error('El catálogo cambió o hay un borrador local. Recarga antes de editar.');let source='',md='';if(typeof e.ruta==='string'&&e.ruta.endsWith('.md')){if(!/^(?:articulos\/unidad\d+|(?:ejercicios|examenes)\/articulos)\/[^/\\]+\.md$/.test(e.ruta))throw new Error('Ruta no admitida.');const b=await bytes(e.ruta);source=await hash(b);md=text(b);}if(!modal.isConnected||!okMode())return;
+  try{const c=await catalog(section);
+    // Las retiradas de aportes antiguos se registran en GitHub, junto al orden y las ediciones.
+    // No se borra Firebase en el cliente: la marca de retirada impide su aparición en el catálogo.
+    if(staging?.legacy&&borrar&&section==='articulos'){
+      if(JSON.stringify(c.rows)!==JSON.stringify(staging.base?.rows))throw new Error('El catálogo cambió. Descarta el lote y recarga.');
+      if(c.rows.some(x=>String(x.id)===String(item.id)))throw new Error('El artículo ya migró a GitHub. Recarga antes de retirarlo.');
+      const d=await cargarGestion(item.publicacionId);
+      if(!modal.isConnected||!okMode())return;
+      if(d.githubQueue===true||d.section!==section||d.unit!==item.unidad||d.title!==item.titulo||!Number.isFinite(d.version))throw new Error('El aporte cambió. Recarga antes de retirarlo.');
+      status.textContent='La retirada de este aporte antiguo se guardará junto con los demás cambios de la unidad. No se modificará Firebase ni el sitio público hasta confirmar el despliegue.';
+      const save=button('Añadir retirada al lote');card.insertBefore(save,cancel);
+      save.onclick=()=>{if(!okMode())return;try{if(!confirm('¿Retirar «'+d.title+'» del catálogo público?'))return;staging.add({section,id:String(item.id),catalog:c.version,source:'firebase:'+Math.floor(d.version),action:'delete'});modal.remove();}catch(err){status.textContent=err.message;}};return;
+    }
+    const e=c.rows.find(x=>String(x.id)===String(item.id));if(!e)throw new Error('No existe en GitHub. No se modifican borradores ni copias exclusivas de Firebase mediante este editor.');if((staging?.previous?.title||e.titulo)!==item.titulo||e.ruta!==item.ruta)throw new Error('El catálogo cambió o hay un borrador local. Recarga antes de editar.');let source='',md='';if(typeof e.ruta==='string'&&e.ruta.endsWith('.md')){if(!/^(?:articulos\/unidad\d+|(?:ejercicios|examenes)\/articulos)\/[^/\\]+\.md$/.test(e.ruta))throw new Error('Ruta no admitida.');const b=await bytes(e.ruta);source=await hash(b);md=text(b);}if(!modal.isConnected||!okMode())return;
     const base={section,id:String(e.id),catalog:c.version,source};
     if(staging) {if(JSON.stringify(c.rows)!==JSON.stringify(staging.base?.rows))throw new Error('El catálogo cambió. Descarta el lote y recarga.');if(staging.previous&&staging.previous.source!==source)throw new Error('El archivo cambió. Descarta el lote y recarga.');}
     if(!borrar&&!source)throw new Error('El editor automático de esta fase admite artículos y soluciones Markdown; los documentos binarios conservan su editor anterior.');
@@ -55,4 +68,38 @@ export async function guardarLote(section,group,ids,base,changes){
   const operations=changes.map(({section,catalog,...c})=>c);
   return encolar({...o,action:'batch',ids:[...ids],changes:operations});
 }
-export async function mount(host){if(!host||host.dataset.editorial)return;host.dataset.editorial='1';const title=node('h3','Operaciones editoriales en GitHub'),refresh=button('Actualizar operaciones',true),out=node('div');host.append(title,refresh,out);out.setAttribute('aria-live','polite');const update=async()=>{refresh.disabled=true;out.textContent='Consultando operaciones…';try{await admin();const [snap,reg]=await Promise.all([getDocsFromServer(query(collection(db,'gestion_github'),orderBy('creado','desc'),limit(100))),estado()]);out.replaceChildren();if(snap.empty)out.textContent='No hay operaciones editoriales registradas.';for(const d of snap.docs){const data=JSON.parse(d.data().payload),r=reg.operaciones[d.id];const row=node('div');row.className='mc325-review-item';row.append(node('strong',({edit:'Edición',delete:'Retirada',order:'Ordenamiento',batch:'Lote editorial'}[data.action]||'Operación')+' · '+data.section),node('p',data.action==='batch'?`${data.group} · ${data.changes.filter(c=>c.action==='edit').length} ediciones · ${data.changes.filter(c=>c.action==='delete').length} retiradas · orden final`:data.title||data.id||data.group||''),node('p',r?(r.estado==='aplicada'?(location.origin===origin?'Cambio confirmado en el sitio publicado.':'Cambio presente en el catálogo local.'):'Operación rechazada: '+r.motivo):'Pendiente de confirmación en el sitio. Consulta sus etapas.'));const tracking=node('div');row.append(tracking);if(!r)window.MC325Seguimiento?.aporte(tracking,{id:d.id,githubQueue:true});out.append(row);}}catch(e){out.textContent='Estado no verificable: '+e.message;}finally{refresh.disabled=false;}};refresh.onclick=update;await update();}
+export async function mount(host){
+  if(!host||host.dataset.editorial)return;host.dataset.editorial='1';
+  const title=node('h3','Operaciones editoriales en GitHub'),refresh=button('Actualizar operaciones',true),clear=button('Eliminar registros resueltos',true),out=node('div'),notice=node('p');
+  host.append(title,refresh,clear,notice,out);out.setAttribute('aria-live','polite');notice.setAttribute('role','status');clear.disabled=true;
+  let busy=false,confirmed=[];
+  const terminal=r=>r?.estado==='aplicada'||r?.estado==='rechazada';
+  async function limpiar(ids){
+    if(busy||!ids.length||location.origin!==origin)return;
+    if(!confirm('¿Eliminar '+ids.length+' registro(s) resuelto(s) del historial de Firebase? No se desharán las modificaciones publicadas.'))return;
+    busy=true;refresh.disabled=clear.disabled=true;out.querySelectorAll('button').forEach(b=>b.disabled=true);
+    try{
+      await admin();const reg=await estado();
+      if(ids.some(d=>!terminal(reg.operaciones[d.id])))throw new Error('Hay operaciones sin confirmación. Actualiza la lista antes de limpiar.');
+      const batch=writeBatch(db);for(const d of ids)batch.delete(d.ref);await batch.commit();
+      notice.textContent='Registros eliminados. Los cambios publicados y el registro permanente de retiradas se conservan.';
+    }catch(e){notice.textContent='No se pudieron eliminar los registros: '+e.message;}
+    finally{busy=false;await update();}
+  }
+  async function update(){
+    if(busy)return;busy=true;refresh.disabled=clear.disabled=true;confirmed=[];out.textContent='Consultando operaciones…';
+    try{
+      await admin();const [snap,reg]=await Promise.all([getDocsFromServer(query(collection(db,'gestion_github'),orderBy('creado','desc'),limit(100))),estado()]);
+      out.replaceChildren();if(snap.empty)out.textContent='No hay operaciones editoriales registradas.';
+      for(const d of snap.docs){
+        const data=JSON.parse(d.data().payload),r=reg.operaciones[d.id],row=node('div');row.className='mc325-review-item';
+        row.append(node('strong',({edit:'Edición',delete:'Retirada',order:'Ordenamiento',batch:'Lote editorial'}[data.action]||'Operación')+' · '+data.section),node('p',data.action==='batch'?`${data.group} · ${data.changes.filter(c=>c.action==='edit').length} ediciones · ${data.changes.filter(c=>c.action==='delete').length} retiradas · orden final`:data.title||data.id||data.group||''),node('p',r?(r.estado==='aplicada'?(location.origin===origin?'Cambio confirmado en el sitio publicado.':'Cambio presente en el catálogo local.'):'Operación rechazada: '+r.motivo):'Pendiente de confirmación en el sitio. Consulta sus etapas.'));
+        if(terminal(r)&&location.origin===origin){confirmed.push(d);const del=button('Eliminar registro',true);del.onclick=()=>limpiar([d]);row.append(del);}
+        else if(!r){const tracking=node('div');row.append(tracking);window.MC325Seguimiento?.aporte(tracking,{id:d.id,githubQueue:true});}
+        out.append(row);
+      }
+    }catch(e){confirmed=[];out.textContent='Estado no verificable: '+e.message;}
+    finally{busy=false;refresh.disabled=false;clear.disabled=!confirmed.length;}
+  }
+  refresh.onclick=update;clear.onclick=()=>limpiar([...confirmed]);await update();
+}

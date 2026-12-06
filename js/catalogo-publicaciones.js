@@ -2,7 +2,7 @@
 (function(){
   const url=new URL('publicaciones-firebase.js?v=20261206-6d2',document.currentScript.src).href;
   const api=()=>import(url);
-  const editorial=()=>import(new URL('editorial-github.js?v=6d32-mix1',url).href);
+  const editorial=()=>import(new URL('editorial-github.js?v=6d32-mix2',url).href);
   let retirados={},ordenGit={};
   const vigente=item=>!Object.prototype.hasOwnProperty.call(retirados,String(item.id));
   const ordenEnGit=(s,g)=>Array.isArray(ordenGit[s]?.[g])||ordenGit[s]?.[g]===true;
@@ -55,7 +55,7 @@
     const resumen=document.createElement('div');
     if(cambios(d).size){
       const ul=document.createElement('ul');ul.style.margin='6px 0';
-      for(const [id,c] of cambios(d)){const li=document.createElement('li');const item=bases.get(d.seccion)?.rows?.find(x=>String(x.id)===id);li.textContent=(c.action==='delete'?'Retirar: ':'Editar: ')+(c.title||item?.titulo||id);ul.append(li);}
+      for(const [id,c] of cambios(d)){const li=document.createElement('li');const item=bases.get(d.seccion)?.rows?.find(x=>String(x.id)===id);li.textContent=(c.action==='delete'?'Retirar: ':'Editar: ')+(c.title||item?.titulo||d.labels?.get(id)||id);ul.append(li);}
       resumen.append(ul);
     }
     const deleted=new Set([...cambios(d).values()].filter(c=>c.action==='delete').map(c=>(d.seccion==='articulos'?'articulo:':'')+c.id));
@@ -93,14 +93,16 @@
     if(location.origin!=='https://resistencia-de-materiales-uni.github.io'){alert('Edita desde la página oficial publicada.');return;}
     const grupo=item.unidad,key='articulo:'+item.id,actuales=ids.map(String),base=bases.get(seccion);
     if(borrador&&(borrador.seccion!==seccion||borrador.grupo!==grupo)){alert('Guarda o descarta primero los cambios de '+grupoNombre(borrador)+'.');return;}
-    if(!actuales.includes(key)||!base?.rows?.some(x=>String(x.id)===String(item.id))){alert('El artículo no está en el catálogo de GitHub.');return;}
+    const legacy=!!item.publicacionId && borrar && String(item.id)==='firebase-'+item.publicacionId;
+    if(!actuales.includes(key)||(!legacy&&!base?.rows?.some(x=>String(x.id)===String(item.id)))){alert('El artículo no está en el catálogo de GitHub.');return;}
     const previous=cambios(borrador).get(String(item.id));
-    try{await (await editorial()).gestionar(seccion,item,borrar,{base,previous,add(op){
+    try{await (await editorial()).gestionar(seccion,item,borrar,{base,previous,legacy,add(op){
       if(!modoDocente()||!ordenListo(seccion))throw new Error('Modo Docente desactivado o lote enviado.');
       if(borrador&&(borrador.seccion!==seccion||borrador.grupo!==grupo||!mismaLista(borrador.ids,actuales)))throw new Error('La lista cambió. Vuelve a abrir el editor.');
       if(!borrador)borrador=nuevoBorrador(seccion,grupo,actuales);
       if(cambios(borrador).size>=12&&!cambios(borrador).has(String(item.id)))throw new Error('Máximo 12 ediciones o retiradas por lote.');
       borrador.changes.set(String(item.id),op);
+      (borrador.labels??=new Map()).set(String(item.id),item.titulo);
       if(op.action==='delete')borrador.ids=borrador.ids.filter(x=>x!==key);
       borrador.mensaje='';repintarOrden(seccion);
     }});}catch(err){alert(err.message);}

@@ -194,6 +194,8 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['payload','publico','creado'])
         && texto(request.resource.data.payload, 2, 400000)
         && request.resource.data.publico == true && request.resource.data.creado == request.time;
+      // Limpieza administrativa del historial. La interfaz exige un comprobante publicado en GitHub.
+      allow delete: if admin();
     }
     match /{document=**} {
       allow read, write: if false;

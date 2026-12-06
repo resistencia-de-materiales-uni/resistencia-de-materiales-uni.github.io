@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """6D.3.2: cola editorial inmutable, revisión optimista y compilación aislada."""
-import argparse, hashlib, json, os, re, sys, importlib.util
+import argparse, datetime, hashlib, json, os, re, sys, importlib.util
 from pathlib import Path
 spec=importlib.util.spec_from_file_location('motor',Path(__file__).with_name('gestionar-contenido.py'))
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
@@ -26,6 +26,33 @@ def choose(root,out):
     doc=pub.api('/gestion_github/'+ident);check(doc.get('name','').endswith('/gestion_github/'+ident),'Documento inesperado')
     check(pub.field(doc,'publico','booleanValue') is True,'Falta autorización pública')
     data=json.loads(pub.field(doc,'payload','stringValue'));check(isinstance(data,dict),'Operación inválida');data['opid']=ident
+    # Solo el trabajo de lectura autenticado puede aportar evidencia del estado
+    # de una publicación antigua. No se aceptan pruebas provistas por el cliente.
+    data.pop('legacy',None)
+    if data.get('action')=='batch' and data.get('section')=='articulos':
+        proofs={}
+        changes=data.get('changes')
+        if isinstance(changes,list) and len(changes)<=12:
+            for c in changes:
+                if not isinstance(c,dict) or c.get('action')!='delete':continue
+                item=c.get('id');source=c.get('source')
+                if not isinstance(item,str) or not re.fullmatch(r'firebase-[A-Za-z0-9_-]{1,100}',item) or not isinstance(source,str) or not re.fullmatch(r'firebase:[0-9]{1,16}',source):continue
+                docid=item[len('firebase-'):]
+                try: d=pub.api('/publicaciones/'+docid)
+                except pub.Invalid as exc:
+                    if 'HTTP 404' in str(exc):continue
+                    raise
+                try:
+                    stamp=pub.field(d,'published','timestampValue')
+                    assert pub.DATE_RE.fullmatch(stamp)
+                    # Firestore JS Timestamp.toMillis() truncado a milisegundos.
+                    dt=datetime.datetime.fromisoformat(stamp.replace('Z','+00:00'))
+                    delta=dt-datetime.datetime(1970,1,1,tzinfo=datetime.timezone.utc)
+                    version='firebase:'+str((delta.days*86400+delta.seconds)*1000+delta.microseconds//1000)
+                    if d.get('name')=='projects/mc325-web/databases/(default)/documents/publicaciones/'+docid and d.get('fields',{}).get('githubQueue',{}).get('booleanValue',False) is False and pub.field(d,'section','stringValue')=='articulos' and pub.field(d,'unit','stringValue')==data.get('group') and version==source:
+                        proofs[item]={'unit':data['group'],'source':version}
+                except (ValueError,KeyError,TypeError,AssertionError,pub.Invalid):continue
+        if proofs:data['legacy']=proofs
     out.write_bytes(m.encode(data));print('Operación editorial autorizada seleccionada.')
 def ruta(root,s,e):
     r=e.get('ruta');check(isinstance(r,str) and re.fullmatch(r'(?:articulos/unidad\d+|(?:ejercicios|examenes)/articulos)/[^/\\]+\.md',r) and r.startswith(s+'/'),'No es una ruta Markdown editable')
@@ -67,7 +94,7 @@ def plan_single(root,op):
             check(x.get('ejercicioId')!=ident,'Otro artículo enlaza este ejercicio. Retira primero el enlace.')
     return rows,e,rel,{}
 def plan_batch(root,op):
-    check(set(op)=={'opid','section','action','catalog','group','docs','ids','changes'},'Campos de lote inválidos')
+    check(set(op)-{'legacy'}=={'opid','section','action','catalog','group','docs','ids','changes'},'Campos de lote inválidos')
     s=op['section']; group=op['group']; ident=op['opid']
     check(s in m.SECTIONS and isinstance(group,str) and len(group)<=50,'Grupo inválido')
     changes=op['changes']; ids=op['ids']
@@ -76,16 +103,24 @@ def plan_batch(root,op):
     check(isinstance(ids,list) and len(ids)<=1000 and all(isinstance(i,str) for i in ids) and len(ids)==len(set(ids)),'Orden final inválido')
     pref='articulo:' if s=='articulos' else ''; key='tipo' if s=='examenes' else 'unidad'
     rows=m.catalog(root,s); seen=set(); removed=[]; codes={}; plans=[]
+    legacy=op.get('legacy',{});check(isinstance(legacy,dict),'Prueba de publicación antigua inválida');used_legacy=set()
     for c in changes:
         check(isinstance(c,dict) and c.get('action') in ('edit','delete'),'Cambio inválido')
         check(set(c)==({'action','id','source','title','markdown'} if c['action']=='edit' else {'action','id','source'}),'Campos de cambio inválidos')
         item=c['id'];check(isinstance(item,str) and item not in seen,'Cambios duplicados');seen.add(item)
         sub={**c,'opid':ident,'section':s,'catalog':op['catalog']}
-        _,e,rel,figs=plan_single(root,sub);check(e.get(key)==group,'Cambio fuera del grupo')
+        if s=='articulos' and c['action']=='delete' and isinstance(c['source'],str) and re.fullmatch(r'firebase:[0-9]{1,16}',c['source']):
+            check(re.fullmatch(r'firebase-[A-Za-z0-9_-]{1,100}',item) and not any(x['id']==item for x in rows),'La publicación antigua ya migró o el ID es inválido')
+            check(legacy.get(item)=={'unit':group,'source':c['source']},'La publicación antigua cambió, no existe o pertenece a otro grupo')
+            check(item not in pub.load_json(m.path(root,RETIROS)),'La publicación ya fue retirada')
+            used_legacy.add(item);e={'id':item,'unidad':group};rel=None;figs={}
+        else:
+            _,e,rel,figs=plan_single(root,sub);check(e.get(key)==group,'Cambio fuera del grupo')
         if c['action']=='delete':removed.append(pref+item)
         else:
             for n,code in figs.items():check(n not in codes or codes[n]==code,'Colisión de figura');codes[n]=code
-        plans.append((c,next(x for x in rows if x['id']==item),rel))
+        plans.append((c,e if item in used_legacy else next(x for x in rows if x['id']==item),rel))
+    check(set(legacy)==used_legacy,'Evidencia de publicaciones antiguas inesperada')
     check(len(codes)<=48,'Máximo 48 figuras diferentes por lote')
     check(not set(removed).intersection(ids),'Un elemento retirado aparece en el orden final')
     # Valida la permutación sobre el catálogo ANTERIOR a cualquier modificación.
