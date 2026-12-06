@@ -104,16 +104,30 @@
     "orden": 1
   },
   {
-    "id": "3da43c18-ba3e-47a0-aeb9-f45692ae3820",
+    "id": "8c2f7516-1b89-4300-9670-7310db0e5afc",
     "origen": "estudiante",
     "unidad": "unidad4",
     "titulo": "Ejercicio N°1",
+    "descripcion": "Arco semicircular sujeto a carga tangencial uniformemente distribuida",
+    "autor": "Docente",
+    "formato": "web",
+    "fecha": null,
+    "ruta": "ejercicios/articulos/8c2f7516-1b89-4300-9670-7310db0e5afc.md",
+    "enunciadoRuta": null,
+    "orden": 1
+  },
+  {
+    "id": "3da43c18-ba3e-47a0-aeb9-f45692ae3820",
+    "origen": "estudiante",
+    "unidad": "unidad4",
+    "titulo": "Ejercicio N°3",
     "descripcion": "Deflexión en barra curva de cuarto de círculo bajo carga puntual",
     "autor": "Docente",
     "formato": "web",
     "fecha": "2026-11-15T22:55:36.321Z",
     "ruta": "ejercicios/articulos/3da43c18-ba3e-47a0-aeb9-f45692ae3820.md",
-    "enunciadoRuta": null
+    "enunciadoRuta": null,
+    "orden": 3
   },
   {
     "id": "1dc81492-884c-4c7e-8d65-68b2825da3c3",
