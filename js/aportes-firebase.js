@@ -20,7 +20,7 @@ export async function revisar(uid,id,status,reviewNote,version,examen=null){sesi
       actualizacion.githubQueue=true;
       if(a.section==='examenes')Object.assign(actualizacion,{examType:tipo,examPc:pc,examCycle:ciclo});
       tx.set(pub,{section:a.section,unit:a.unit,title:a.title,authorName:a.authorName,examType:tipo,examPc:pc,examCycle:ciclo,published:serverTimestamp(),githubQueue:true});
-      tx.set(body,{markdown:md,...(a.enunciadoPng?{enunciadoPng:a.enunciadoPng}:{}),...(a.enunciadoMarkdown?{enunciadoMarkdown:a.enunciadoMarkdown}:{})});
+      tx.set(body,{markdown:md,...(a.adjuntosJson?{adjuntosJson:a.adjuntosJson}:{}),...(a.enunciadoPng?{enunciadoPng:a.enunciadoPng}:{}),...(a.enunciadoMarkdown?{enunciadoMarkdown:a.enunciadoMarkdown}:{})});
     }else{tx.delete(body);tx.delete(pub);}
   }
   tx.update(ref,actualizacion);

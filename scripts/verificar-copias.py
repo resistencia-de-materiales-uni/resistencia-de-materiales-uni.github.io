@@ -70,7 +70,14 @@ def audit(pub,root,rows,fetch=read_site):
                 svg=file_bytes(name);tikz.validar_svg(svg);pub.require(fetch(name)==svg,'SVG ausente o diferente en Pages')
             item=pub.snapshot(ident)
             pub.require(item['section']==sec,'Sección cambió durante la consulta')
-            equal=(item['markdown'].encode()==md and item['title']==e.get('titulo') and item['author']==e.get('autor') and item['published']==e.get('fecha'))
+            expected_md,expected_images=pub.preparar_adjuntos(root,item,route)
+            listed=e.get('imagenesAdjuntas',[])
+            pub.require(isinstance(listed,list) and len(listed)<=12 and len(set(listed))==len(listed),'Manifiesto de imágenes inválido')
+            for rel_image in listed:
+                pub.require(isinstance(rel_image,str) and re.fullmatch(re.escape(sec)+r'/adjuntos/'+re.escape(eid)+r'/[0-9a-f]{64}\.(png|svg)',rel_image),'Ruta de imagen no reconocida')
+                raw_image=file_bytes(rel_image);pub.require(hashlib.sha256(raw_image).hexdigest()==Path(rel_image).stem and fetch(rel_image)==raw_image,'Imagen diferente o ausente en Pages')
+            pub.require(set(expected_images)<=set(listed) and all(file_bytes(k)==v for k,v in expected_images.items()),'Adjuntos originales no confirmados; conservar copia')
+            equal=(expected_md.encode()==md and set(expected_images)==set(listed) and item['title']==e.get('titulo') and item['author']==e.get('autor') and item['published']==e.get('fecha'))
             if sec=='examenes':equal=equal and (item['type'],item['pc'],item['cycle'])==(e.get('tipo'),e.get('pc'),e.get('ciclo'))
             else:equal=equal and item['unit']==e.get('unidad')
             # El enunciado original no debe perderse si existe.
