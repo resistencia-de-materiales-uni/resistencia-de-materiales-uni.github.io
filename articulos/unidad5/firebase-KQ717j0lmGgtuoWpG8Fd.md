@@ -35,3 +35,14 @@ node[right] {$P$};
 </script>
 
 *Figura 2. Barra sometida a compresión.*
+
+### Verificación editorial (piloto)
+
+<script type="text/tikz">
+\begin{tikzpicture}
+\draw[thick] (0,0) rectangle (4,1);
+\draw[->,thick,red] (2,1)--(2,2) node[above] {$F$};
+\end{tikzpicture}
+</script>
+
+*Figura 3. Prueba de actualización vectorial.*
