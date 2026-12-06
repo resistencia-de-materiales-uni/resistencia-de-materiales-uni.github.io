@@ -170,6 +170,20 @@
     "seccion": "propuestos"
   },
   {
+    "id": "d71cd34b-fd4f-411c-ac04-609b9dc4beaf",
+    "origen": "estudiante",
+    "unidad": "unidad4",
+    "titulo": "Ejercicio N.º 2: Deflexión vertical de una barra semicircular",
+    "descripcion": "Aplicación del teorema de Castigliano a una barra semicircular empotrada",
+    "autor": "Docente",
+    "formato": "web",
+    "fecha": null,
+    "ruta": "ejercicios/articulos/d71cd34b-fd4f-411c-ac04-609b9dc4beaf.md",
+    "enunciadoRuta": null,
+    "orden": 6,
+    "seccion": "propuestos"
+  },
+  {
     "id": "1dc81492-884c-4c7e-8d65-68b2825da3c3",
     "origen": "estudiante",
     "unidad": "unidad5",

@@ -102,7 +102,7 @@
   }
   function ordenarEjercicios(arr) {
     const orden=$('ex-orden').value;
-    return arr.sort((a,b)=>compararSeccion(a,b) || (orden==='titulo'
+    return arr.sort((a,b)=>compararSeccion(a,b) || (esProblemaPropuesto(a) ? compararOrdenEditorial(a,b) : orden==='titulo'
       ? String(a.titulo).localeCompare(String(b.titulo),'es')
       : orden==='antiguos'
         ? fechaEjercicio(a)-fechaEjercicio(b)
