@@ -96,6 +96,14 @@ def preview_counts():
     print('En GitHub: presencia del ID en el catalogo de este commit, no prueba de igualdad de contenido ni de despliegue.')
     print('Solo Firebase: sin autorizacion registrada para GitHub; requiere revision antes de transferir.')
     print('No se han transferido ni eliminado documentos.')
+    if limited or any(total[k] for k in ('en_cola','solo_firebase','revisar')):
+        print('6F.1 omitida: inventario parcial o contenido pendiente.')
+        return
+    print('MC325 - Fase 6F.1: verificar copias en main y sitio publicado (sin escritura)')
+    import importlib.util
+    spec=importlib.util.spec_from_file_location('audit_copies',Path(__file__).with_name('verificar-copias.py'))
+    audit=importlib.util.module_from_spec(spec);spec.loader.exec_module(audit)
+    audit.audit(sys.modules[__name__],root,rows)
 
 def snapshot(docid):
     require(ID_RE.fullmatch(docid), 'Identificador inválido. Usa el ID de Firestore sin el prefijo firebase-.')
