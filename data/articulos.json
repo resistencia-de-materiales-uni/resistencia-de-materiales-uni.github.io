@@ -229,5 +229,15 @@
     "titulo": "Material de consulta",
     "revision": "ca4c408e",
     "ruta": "articulos/unidad3/1796143432758-Material-de-consulta.md"
+  },
+  {
+    "id": "firebase-WJkuGh8zSQoRaI6xaIWy",
+    "titulo": "lalalallala",
+    "ruta": "articulos/unidad8/firebase-WJkuGh8zSQoRaI6xaIWy.md",
+    "autor": "MICHAEL STUAR CASTILLO LUIS",
+    "origen": "estudiante",
+    "fecha": "2026-12-03T07:20:10.874Z",
+    "unidad": "unidad8",
+    "revision": "663f38cfd44ab975"
   }
 ]
