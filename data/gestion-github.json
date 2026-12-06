@@ -1,1 +1,13 @@
-{"operaciones":{},"orden":{}}
+{
+  "operaciones": {
+    "zDznFnzSNMX0HtJRYCG3": {
+      "estado": "aplicada",
+      "seccion": "articulos",
+      "accion": "edit"
+    }
+  },
+  "orden": {},
+  "rutas": {
+    "articulos/unidad5/firebase-KQ717j0lmGgtuoWpG8Fd.md": true
+  }
+}
