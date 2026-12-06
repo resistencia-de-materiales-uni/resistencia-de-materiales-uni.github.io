@@ -1112,26 +1112,26 @@ El apoyo articulado A y el apoyo móvil C generan tres componentes de reacción 
 
 $$
 \begin{gathered}
-\sum F_x=0 \Rightarrow \boxed{A_x=0}\\
-\sum M_A=0 \Rightarrow C_y(2R)-(2PR)R=0 \Rightarrow C_y=PR\\
-\sum F_y=0 \Rightarrow A_y+PR-2PR=0 \Rightarrow \boxed{A_y=C_y=PR}
+\sum F_x=0 \quad\Rightarrow\quad A_x=0\\
+\sum M_A=0 \quad\Rightarrow\quad C_y(2R)-(2PR)R=0 Rightarrow C_y=PR\\
+\sum F_y=0 \quad\Rightarrow\quad A_y+PR-2PR=0 Rightarrow A_y=C_y=PR
 \end{gathered}
 $$
 
 **Cálculo de las fuerzas internas.**
 
-Según la Figura 10, se aísla el segmento derecho mediante un corte a un ángulo $\Theta$ medido desde la horizontal que pasa por C. La longitud horizontal cargada es $R-R\cos\Theta$. Por lo tanto, la resultante distribuida, dirigida hacia abajo, es:
+Según la Figura 10, se aísla el segmento derecho mediante un corte a un ángulo $\theta$ medido desde la horizontal que pasa por C. La longitud horizontal cargada es $R-R\cos\theta$. Por lo tanto, la resultante distribuida, dirigida hacia abajo, es:
 
 $$
-P(R-R\cos\Theta)=PR(1-\cos\Theta).
+P(R-R\cos\theta)=PR(1-\cos\theta).
 $$
 
-Esta resultante actúa a una distancia horizontal $(R-R\cos\Theta)/2$ del corte. Al combinarla con la reacción vertical $PR$ del apoyo C se obtiene:
+Esta resultante actúa a una distancia horizontal $(R-R\cos\theta)/2$ del corte. Al combinarla con la reacción vertical $PR$ del apoyo C se obtiene:
 
 $$
 \begin{gathered}
-PR-PR(1-\cos\Theta)\\
-=PR-PR+PR\cos\Theta=PR\cos\Theta.
+PR-PR(1-\cos\theta)\\
+=PR-PR+PR\cos\theta=PR\cos\theta.
 \end{gathered}
 $$
 
@@ -1139,71 +1139,71 @@ $$
 
 $$
 \begin{gathered}
-N+(PR\cos\Theta)\cos\Theta=0\\
-\Rightarrow N=-PR\cos\Theta\cos\Theta \Rightarrow \boxed{N=-PR\cos^2\Theta}
+N+(PR\cos\theta)\cos\theta=0\\
+\Rightarrow N=-PR\cos\theta\cos\theta \quad\Rightarrow\quad N=-PR\cos^2\theta
 \end{gathered}
 $$
 
 La fuerza normal es de compresión salvo en la cúspide, donde se anula.
 
-**Fuerza cortante.** Proyectando sobre la dirección radial, con la convención de signos de los diagramas, y usando $\sin 2\Theta=2\sin\Theta\cos\Theta$:
+**Fuerza cortante.** Proyectando sobre la dirección radial, con la convención de signos de los diagramas, y usando $\operatorname{sen} 2\theta=2\operatorname{sen}\theta\cos\theta$:
 
 $$
 \begin{gathered}
-v-(PR\cos\Theta)\sin\Theta=0\\
-\Rightarrow v=PR\cos\Theta\sin\Theta \Rightarrow \boxed{v=\frac{PR}{2}\sin 2\Theta}
+v-(PR\cos\theta)\operatorname{sen}\theta=0\\
+\Rightarrow v=PR\cos\theta\operatorname{sen}\theta \quad\Rightarrow\quad v=\frac{PR}{2}\operatorname{sen} 2\theta
 \end{gathered}
 $$
 
-**Momento flector.** Tomando momentos respecto al corte, las fuerzas internas $N$ y $v$ no producen momento. El brazo de la reacción $PR$ es $R-R\cos\Theta$ y el de la carga distribuida es $(R-R\cos\Theta)/2$.
+**Momento flector.** Tomando momentos respecto al corte, las fuerzas internas $N$ y $v$ no producen momento. El brazo de la reacción $PR$ es $R-R\cos\theta$ y el de la carga distribuida es $(R-R\cos\theta)/2$.
 
 $$
 \begin{gathered}
 \begin{aligned}
--M+PR(R-R\cos\Theta)&\\
-{}-PR(1-\cos\Theta)\frac{R-R\cos\Theta}{2}&=0
+-M+PR(R-R\cos\theta)&\\
+{}-PR(1-\cos\theta)\frac{R-R\cos\theta}{2}&=0
 \end{aligned}\\
-\Rightarrow M=PR^2(1-\cos\Theta)-\frac{PR^2}{2}(1-\cos\Theta)^2\\
-=\frac{PR^2}{2}\bigl[2(1-\cos\Theta)-(1-\cos\Theta)^2\bigr]\\
+\Rightarrow M=PR^2(1-\cos\theta)-\frac{PR^2}{2}(1-\cos\theta)^2\\
+=\frac{PR^2}{2}\bigl[2(1-\cos\theta)-(1-\cos\theta)^2\bigr]\\
 =\frac{PR^2}{2}
-[2-2\cos\Theta-1+2\cos\Theta-\cos^2\Theta]\\
-=\frac{PR^2}{2}(1-\cos^2\Theta) \Rightarrow \boxed{M=\frac{PR^2}{2}\sin^2\Theta}
+[2-2\cos\theta-1+2\cos\theta-\cos^2\theta]\\
+=\frac{PR^2}{2}(1-\cos^2\theta) \quad\Rightarrow\quad M=\frac{PR^2}{2}\operatorname{sen}^2\theta
 \end{gathered}
 $$
 
-Las funciones son válidas para $0^\circ\leq\Theta\leq180^\circ$. No existe discontinuidad de las fuerzas internas en la cúspide, pues no hay carga puntual allí.
+Las funciones son válidas para $0^\circ\leq\theta\leq180^\circ$. No existe discontinuidad de las fuerzas internas en la cúspide, pues no hay carga puntual allí.
 
 **Determinación de los valores extremos.** Las derivadas se toman respecto al ángulo en radianes.
 
 $$
-\frac{dN}{d\Theta}=PR\sin 2\Theta=0 \Rightarrow \Theta\in\{0^\circ,90^\circ,180^\circ\}.
+\frac{dN}{d\theta}=PR\operatorname{sen} 2\theta=0 \quad\Rightarrow\quad \theta\in\{0^\circ,90^\circ,180^\circ\}.
 $$
 
 Los puntos estacionarios y extremos del intervalo son $0^\circ$, $90^\circ$ y $180^\circ$. En los apoyos $N=-PR$ (máxima compresión); en la cúspide $N=0$.
 
 $$
-\frac{dv}{d\Theta}=PR\cos 2\Theta=0 \Rightarrow \Theta\in\{45^\circ,135^\circ\}.
+\frac{dv}{d\theta}=PR\cos 2\theta=0 \quad\Rightarrow\quad \theta\in\{45^\circ,135^\circ\}.
 $$
 
 Al sustituir ambos ángulos en la expresión de $v$ se obtienen sus extremos.
 
 $$
-\boxed{v_{\max}=PR/2,\qquad v_{\min}=-PR/2}.
+v_{\max}=PR/2,\qquad v_{\min}=-PR/2.
 $$
 
-Para el momento, la condición estacionaria interior corresponde a $\Theta=90^\circ$, donde $v=0$. En ambos apoyos el momento se anula.
+Para el momento, la condición estacionaria interior corresponde a $\theta=90^\circ$, donde $v=0$. En ambos apoyos el momento se anula.
 
 $$
 \begin{gathered}
-\frac{dM}{d\Theta}=PR^2\sin\Theta\cos\Theta=Rv\\
-\Rightarrow \left.\frac{dM}{d\Theta}\right|_{\Theta=90^\circ}=0
-\Rightarrow \boxed{M_{\max}=PR^2/2\quad(\Theta=90^\circ)}
+\frac{dM}{d\theta}=PR^2\operatorname{sen}\theta\cos\theta=Rv\\
+\Rightarrow \left.\frac{dM}{d\theta}\right|_{\theta=90^\circ}=0
+\Rightarrow M_{\max}=PR^2/2\quad(\theta=90^\circ)
 \end{gathered}
 $$
 
 **Valores para construir los diagramas.** Las ordenadas se normalizan con $PR$ para fuerzas y $PR^2$ para momentos.
 
-| $\Theta$ | $N/(PR)$ | $v/(PR)$ | $M/(PR^2)$ |
+| $\theta$ | $N/(PR)$ | $v/(PR)$ | $M/(PR^2)$ |
 |---|---:|---:|---:|
 | 0° | -1.000 | 0 | 0 |
 | 15° | -0.933 | 0.250 | 0.033 |
