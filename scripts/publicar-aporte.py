@@ -3,6 +3,10 @@
 No ejecuta Markdown/TeX. No escribe Firestore. No accede a aportes privados.
 """
 import argparse
+import base64
+import binascii
+import struct
+import zlib
 import datetime as dt
 import hashlib
 import json
@@ -113,11 +117,16 @@ def snapshot(docid):
     content = api('/publicaciones/'+docid+'/contenido/texto?'+urllib.parse.urlencode({'readTime':readtime}))
     pc = doc.get('fields',{}).get('examPc',{})
     require('nullValue' in pc or 'integerValue' in pc, 'Clasificación de examen inválida.')
-    return {'id':docid, 'section':field(doc,'section','stringValue'),
+    item={'id':docid, 'section':field(doc,'section','stringValue'),
         'unit':field(doc,'unit','stringValue'), 'title':field(doc,'title','stringValue'),
         'author':field(doc,'authorName','stringValue'), 'published':field(doc,'published','timestampValue'),
         'type':field(doc,'examType','stringValue'), 'pc':int(pc['integerValue']) if 'integerValue' in pc else None,
         'cycle':field(doc,'examCycle','stringValue'), 'markdown':field(content,'markdown','stringValue')}
+    if 'enunciadoPng' in content.get('fields',{}):
+        item['enunciadoPng']=field(content,'enunciadoPng','stringValue')
+    if 'enunciadoMarkdown' in content.get('fields',{}):
+        item['enunciadoMarkdown']=field(content,'enunciadoMarkdown','stringValue')
+    return item
 
 def load_json(path):
     return json.loads(path.read_text(encoding='utf-8-sig'))
@@ -130,8 +139,45 @@ def safe_path(root, rel):
         require(not p.is_symlink(), 'Ruta con enlace simbólico; operación cancelada.')
     return p
 
+def normalizar_png(value):
+    # Only accept bounded RGB/RGBA PNGs, without metadata, executable attachments or trailing bytes.
+    require(isinstance(value,str) and 0<len(value)<=400000,'Enunciado fuera del límite.')
+    try: raw=base64.b64decode(value,validate=True)
+    except (ValueError,binascii.Error): raise Invalid('Enunciado base64 inválido.') from None
+    require(len(raw)<=300000 and raw.startswith(b'\x89PNG\r\n\x1a\n'),'Enunciado PNG inválido.')
+    pos=8; header=None; data=[]; ended=False; seen_idat=False; closed_idat=False; count=0
+    while pos<len(raw):
+        count+=1; require(count<=1024 and pos+12<=len(raw),'Estructura PNG inválida.')
+        n=struct.unpack_from('>I',raw,pos)[0]; typ=raw[pos+4:pos+8]; end=pos+12+n
+        require(end<=len(raw) and re.fullmatch(rb'[A-Za-z]{4}',typ),'Bloque PNG inválido.')
+        block=raw[pos+8:pos+8+n]
+        require(zlib.crc32(typ+block)==struct.unpack_from('>I',raw,pos+8+n)[0],'CRC PNG inválido.')
+        pos=end
+        if header is None:
+            require(typ==b'IHDR' and n==13,'Cabecera PNG inválida.')
+            w,h,depth,color,comp,filt,interlace=struct.unpack('>IIBBBBB',block)
+            require(1<=w<=1800 and 1<=h<=1800 and depth==8 and color in (2,6) and (comp,filt,interlace)==(0,0,0),'Dimensiones o formato PNG no admitidos.')
+            header=block; row=1+w*(3 if color==2 else 4)
+        elif typ==b'IDAT':
+            require(not closed_idat,'Bloques IDAT no consecutivos.');seen_idat=True;data.append(block)
+        elif typ==b'IEND':
+            require(n==0 and seen_idat and pos==len(raw),'Final PNG inválido.');ended=True;break
+        else:
+            require(typ[0:1].islower(),'Bloque crítico PNG no admitido.')
+            if seen_idat: closed_idat=True
+    require(ended,'Falta el final PNG.')
+    try:
+        dec=zlib.decompressobj(); pixels=dec.decompress(b''.join(data),row*h+1)
+        require(len(pixels)==row*h and dec.eof and not dec.unused_data and not dec.unconsumed_tail,'Datos PNG inválidos.')
+    except zlib.error: raise Invalid('Compresión PNG inválida.') from None
+    require(all(pixels[i]<5 for i in range(0,len(pixels),row)),'Filtro PNG inválido.')
+    def chunk(t,b): return struct.pack('>I',len(b))+t+b+struct.pack('>I',zlib.crc32(t+b))
+    # Preserve only the actual pixel data; remove any ancillary metadata.
+    return b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',header)+chunk(b'IDAT',b''.join(data))+chunk(b'IEND',b'')
+
 def apply(root, item):
-    require(isinstance(item,dict) and set(item)=={'id','section','unit','title','author','published','type','pc','cycle','markdown'}, 'Formato de transferencia inválido.')
+    required={'id','section','unit','title','author','published','type','pc','cycle','markdown'}
+    require(isinstance(item,dict) and required<=set(item)<=required|{'enunciadoPng','enunciadoMarkdown'}, 'Formato de transferencia inválido.')
     ident, section, unit = item['id'],item['section'],item['unit']
     require(isinstance(ident,str) and ID_RE.fullmatch(ident), 'ID inválido.')
     require(section in SECTIONS, 'Sección no admitida.')
@@ -162,6 +208,13 @@ def apply(root, item):
     retiros=safe_path(root,'data/retiros-github.json')
     require(not retiros.exists() or entry_id not in load_json(retiros),'Este aporte fue retirado; no se puede republicar.')
     route=f'articulos/{unit}/{entry_id}.md' if section=='articulos' else f'{section}/articulos/{entry_id}.md'
+    enunciado=item.get('enunciadoMarkdown')
+    if 'enunciadoMarkdown' in item:
+        require(section=='ejercicios' and 'enunciadoPng' not in item and isinstance(enunciado,str) and enunciado.strip() and len(enunciado)<=20000 and '\x00' not in enunciado and not re.search(r'<\s*/?\s*script\b',enunciado,re.I),'Enunciado Markdown inválido o no admitido.')
+    image=None; image_route=None; image_out=None
+    if 'enunciadoPng' in item:
+        require(section in ('ejercicios','examenes'),'No se admite enunciado en esta sección.')
+        image=normalizar_png(item['enunciadoPng']); image_route=f'{section}/enunciados/{entry_id}.png'; image_out=safe_path(root,image_route)
     catalog=safe_path(root,f'data/{section}.json')
     out=safe_path(root,route)
     records=load_json(catalog)
@@ -176,15 +229,20 @@ def apply(root, item):
     if section=='articulos':
         record.update(unidad=unit,revision=hashlib.sha256(md.encode()).hexdigest()[:16])
     elif section=='ejercicios':
-        record.update(unidad=unit,descripcion='Aporte aprobado',formato='web',enunciadoRuta=None)
+        record.update(unidad=unit,descripcion='Aporte aprobado',formato='web',enunciadoRuta=image_route)
+        if enunciado is not None: record['enunciadoMarkdown']=enunciado
     else:
-        record.update(tipo=tipo,pc=pc,ciclo=ciclo,descripcion='Aporte aprobado',formato='web',enunciadoRuta=None,enunciadoPdfRuta=None,solucionPdfRuta=None)
+        record.update(tipo=tipo,pc=pc,ciclo=ciclo,descripcion='Aporte aprobado',formato='web',enunciadoRuta=image_route,enunciadoPdfRuta=None,solucionPdfRuta=None)
+    if image_route:
+        for sec in SECTIONS:
+            require(not any(str(e['id'])!=entry_id and image_route in [e.get(k) for k in ('ruta','enunciadoRuta','enunciadoPdfRuta','solucionPdfRuta')] for e in load_json(safe_path(root,f'data/{sec}.json'))),'Ruta de enunciado compartida.')
     if existing:
+        require(image_out is None or (image_out.is_file() and image_out.read_bytes()==image),'Enunciado existente distinto.')
         # No sobrescribir un registro preexistente distinto, ni una revisión de otro origen.
         require(existing[0].get('ruta')==route and out.is_file() and out.read_bytes()==md.encode('utf-8') and all(existing[0].get(k)==v for k,v in record.items()), 'Ya existe una versión distinta de este ID. No se sobrescribe en el piloto.')
         print('Material ya transferido: sin cambios.')
         return False
-    require(not out.exists(), 'Ya existe el archivo de destino; no se sobrescribe.')
+    require(not out.exists() and (image_out is None or not image_out.exists()), 'Ya existe el archivo de destino; no se sobrescribe.')
     # No reordenar archivos existentes; el orden compartido se migrará en fase 6D.
     if section in ('articulos','ejercicios'):
         record['orden']=max([e['orden'] for e in records if e.get('unidad')==unit and type(e.get('orden')) is int and 0<=e['orden']<9007199254740990]+[-1])+1
@@ -192,6 +250,8 @@ def apply(root, item):
         if any(e.get('unidad')==unit and not isinstance(e.get('orden'),int) for e in records): record.pop('orden',None)
     out.parent.mkdir(parents=True,exist_ok=True)
     out.write_bytes(md.encode('utf-8'))
+    if image_out is not None:
+        image_out.parent.mkdir(parents=True,exist_ok=True); image_out.write_bytes(image)
     catalog.write_text(json.dumps(records+[record],ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print(f'Transferencia preparada: sección {section}; {len(figures)} figura(s) TikZ; {len(md.encode())} bytes de Markdown.')
     return True

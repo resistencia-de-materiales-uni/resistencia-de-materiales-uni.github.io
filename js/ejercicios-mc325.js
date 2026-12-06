@@ -458,7 +458,7 @@
         const articulo=document.createElement('article');
         articulo.className='ex-markdown ex-enunciado-markdown';
         mostrarModal(`Enunciado · ${e.titulo}`,articulo);
-        renderMarkdownSegura(e.enunciadoMarkdown,articulo);
+        renderMarkdownSegura(e.enunciadoMarkdown,articulo,undefined,!!e.publicacionId,!e.publicacionId&&/^firebase-[A-Za-z0-9_-]{1,100}$/.test(String(e.id)));
         return;
       }
       let url=e.enunciadoRuta;
@@ -586,7 +586,7 @@
     rellenarUnidades();actualizar();
     MC325Publicaciones.observarOrden('ejercicios',renderizar,{rows:estado.publicados});
     await MC325Publicaciones.observar('ejercicios',items=>{estado.nube=items;actualizar();});
-    if(estado.unidades.length)setEstado('Material de GitHub y aportes aprobados disponibles. Las ediciones del repositorio siguen siendo borradores locales.');
+    if(estado.unidades.length)setEstado('Material publicado en GitHub y aportes aprobados disponibles. Las ediciones Markdown y el orden se publican desde Modo Docente.');
     // Enlace directo desde el botón «Ejercicios del capítulo» de Materiales.
     // Usa el mismo ID para ejercicios WEB (lector) y PDF (visor modal).
     const ejercicioSolicitado=new URLSearchParams(window.location.search).get('ejercicio');
