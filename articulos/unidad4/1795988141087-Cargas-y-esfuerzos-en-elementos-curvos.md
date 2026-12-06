@@ -894,6 +894,86 @@ $$
 
 
 
+**Convención para los diagramas.** Se mide $\theta$ desde el apoyo derecho $C$ hacia el izquierdo $A$. La tracción axial es positiva y las ordenadas positivas de $N$ y $V$ se dibujan hacia afuera del arco. El momento se dibuja del lado de la fibra traccionada, hacia el interior en este caso.
+
+**Verificación por equilibrio.** Cada apoyo aporta una reacción vertical $P/2$ y la reacción horizontal es nula. Con $P>0$ aplicado hacia abajo, las proyecciones de las reacciones, expresadas con la convención de los diagramas, dan
+
+$$
+N=-\frac{P}{2}|\cos\theta|,
+\qquad
+V=\begin{cases}
++\frac{P}{2}\sin\theta, & 0^\circ\leq\theta<90^\circ,\\
+-\frac{P}{2}\sin\theta, & 90^\circ<\theta\leq180^\circ.
+\end{cases}
+$$
+
+Para el momento se emplea el brazo horizontal de la reacción del apoyo del tramo correspondiente. La expresión original del segundo tramo daría $M=PR$ en $A$, donde el momento debe ser cero. El brazo obtenido por equilibrio en ese tramo es $R(1+\cos\theta)$. Así, el diagrama usa
+
+$$
+M=\frac{PR}{2}\bigl(1-|\cos\theta|\bigr).
+$$
+
+<script type="text/tikz">
+\begin{tikzpicture}[>=stealth,font=\itshape\normalsize,scale=0.75]
+\foreach \x in {0,1,...,180} {\draw[red!15,line width=2pt,line cap=butt] (\x:4) -- (\x:{4+(-0.9*abs(cos(\x)))});}
+\foreach \x in {0,5,...,180} {\draw[red!60!black,very thin] (\x:4) -- (\x:{4+(-0.9*abs(cos(\x)))});}
+\draw[red!60!black,thin] plot[domain=180:0,samples=61] (\x:{4+(-0.9*abs(cos(\x)))});
+\draw[violet!80!black,very thick] (4,0) arc (0:180:4);
+\draw[thin,fill=white] (-4,0)--(-4.22,-.4)--(-3.78,-.4)--cycle;
+\draw[thin] (-4.35,-.4)--(-3.65,-.4);
+\draw[thin,fill=white] (4,0)--(3.78,-.4)--(4.22,-.4)--cycle;
+\foreach \x in {3.88,4.12}{\draw[thin] (\x,-.48) circle (.08);}
+\draw[thin] (3.65,-.56)--(4.35,-.56);
+\node[font=\itshape\small] at (-4.5,0.3) {$-\frac{P}{2}$};
+\node[font=\itshape\small] at (4.5,0.3) {$-\frac{P}{2}$};
+\node[font=\itshape\small] at (0,3.8) {$N=0$};
+\end{tikzpicture}
+</script>
+
+Figura 8a: Diagrama de fuerza normal. La compresión máxima es $N=-P/2$ en ambos apoyos y el máximo algebraico es $N=0$ en la cúspide.
+
+<script type="text/tikz">
+\begin{tikzpicture}[>=stealth,font=\itshape\normalsize,scale=0.75]
+\foreach \x in {0,1,...,90} {\draw[blue!15,line width=2pt,line cap=butt] (\x:4) -- (\x:{4+(0.9*sin(\x))});}
+\foreach \x in {0,5,...,90} {\draw[blue!60!black,very thin] (\x:4) -- (\x:{4+(0.9*sin(\x))});}
+\draw[blue!60!black,thin] plot[domain=90:0,samples=61] (\x:{4+(0.9*sin(\x))});
+\foreach \x in {90,91,...,180} {\draw[blue!15,line width=2pt,line cap=butt] (\x:4) -- (\x:{4+(-(0.9*sin(\x)))});}
+\foreach \x in {90,95,...,180} {\draw[blue!60!black,very thin] (\x:4) -- (\x:{4+(-(0.9*sin(\x)))});}
+\draw[blue!60!black,thin] plot[domain=180:90,samples=61] (\x:{4+(-(0.9*sin(\x)))});
+\draw[violet!80!black,very thick] (4,0) arc (0:180:4);
+\draw[thin,fill=white] (-4,0)--(-4.22,-.4)--(-3.78,-.4)--cycle;
+\draw[thin] (-4.35,-.4)--(-3.65,-.4);
+\draw[thin,fill=white] (4,0)--(3.78,-.4)--(4.22,-.4)--cycle;
+\foreach \x in {3.88,4.12}{\draw[thin] (\x,-.48) circle (.08);}
+\draw[thin] (3.65,-.56)--(4.35,-.56);
+\node[font=\itshape\small] at (-0.65,2.8) {$-\frac{P}{2}$};
+\node[font=\itshape\small] at (0.7,4.65) {$+\frac{P}{2}$};
+\node[font=\itshape\small] at (-4.4,0.3) {$0$};
+\node[font=\itshape\small] at (4.4,0.3) {$0$};
+\end{tikzpicture}
+</script>
+
+Figura 8b: Diagrama de fuerza cortante. El cortante es nulo en ambos apoyos y sus límites en la cúspide son $+P/2$ por el lado de $C$ y $-P/2$ por el lado de $A$, con un salto de $-P$ al recorrer el arco de $C$ a $A$.
+
+<script type="text/tikz">
+\begin{tikzpicture}[>=stealth,font=\itshape\normalsize,scale=0.75]
+\foreach \x in {0,1,...,180} {\draw[green!20,line width=2pt,line cap=butt] (\x:4) -- (\x:{4+(-1.2*(1-abs(cos(\x))))});}
+\foreach \x in {0,5,...,180} {\draw[green!50!black,very thin] (\x:4) -- (\x:{4+(-1.2*(1-abs(cos(\x))))});}
+\draw[green!50!black,thin] plot[domain=180:0,samples=61] (\x:{4+(-1.2*(1-abs(cos(\x))))});
+\draw[violet!80!black,very thick] (4,0) arc (0:180:4);
+\draw[thin,fill=white] (-4,0)--(-4.22,-.4)--(-3.78,-.4)--cycle;
+\draw[thin] (-4.35,-.4)--(-3.65,-.4);
+\draw[thin,fill=white] (4,0)--(3.78,-.4)--(4.22,-.4)--cycle;
+\foreach \x in {3.88,4.12}{\draw[thin] (\x,-.48) circle (.08);}
+\draw[thin] (3.65,-.56)--(4.35,-.56);
+\node[font=\itshape\small] at (0,2.15) {$+\frac{PR}{2}$};
+\node[font=\itshape\small] at (-4.4,0.3) {$0$};
+\node[font=\itshape\small] at (4.4,0.3) {$0$};
+\end{tikzpicture}
+</script>
+
+Figura 8c: Diagrama de momento flector. El mínimo es $M=0$ en ambos apoyos y el máximo es $M=PR/2$ en la cúspide.
+
 ## 6. Semiarco sujeto a carga distribuida uniforme
 
 Un arco semicircular de radio R se encuentra sujeto a una carga distribuida P, tal como se muestra en la siguiente figura. Calcule las reacciones del arco y encuentre las funciones de fuerzas internas para la fuerza axial, fuerza cortante y momento flector. Después grafique estos sobre el arco con las reglas de la mecánica de materiales.
