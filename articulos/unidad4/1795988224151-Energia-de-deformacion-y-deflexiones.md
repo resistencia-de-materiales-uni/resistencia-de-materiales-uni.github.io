@@ -927,9 +927,11 @@ $$
 \boxed{\Delta=\frac{\partial U}{\partial P}=\int_0^L\frac{M}{EI}\left(\frac{\partial M}{\partial P}\right)dx}
 $$
 
-## 5. Ejemplo de aplicación del teorema de Castigliano: estructura arco-columna bajo carga y momento concentrados
+## 5. Ejercicios de aplicación
 
-### Enunciado
+### 5.1. Ejercicio 1: Estructura arco-columna.
+
+#### 5.1.1. Enunciado
 
 Una estructura que soporta un techo industrial consta de una columna vertical AB de altura $H$ y un arco circular BCD de radio centroidal $R$. El extremo A está empotrado. En D actúa una carga vertical $P$ y en C un par horario $M_0=2PR$. El radio OD forma $45^\circ$ con la horizontal. Despreciar el peso propio. El material tiene propiedades $E$, $G$, $A$, $I$ y factor de cortante $\alpha$ (multiplicador de la energía de cortante).
 
@@ -939,7 +941,7 @@ Determinar el diagrama de momentos, el esfuerzo normal máximo en el arco, la de
 <figure class="ejemplo-castigliano-figura">
 
 <script type="text/tikz" data-precompilado="true">
-\begin{tikzpicture}[scale=1.61,>=stealth,every node/.style={font=\LARGE}]
+\begin{tikzpicture}[scale=1.288,>=stealth,every node/.style={font=\LARGE}]
 \draw[magenta!65!black,line width=3pt] (0,-2.6)--(0,0) arc (180:45:2.6);
 \draw[gray,dashed] (0,0)--(2.6,0)--(4.438,1.838) (2.6,0)--(2.6,2.6);
 \draw[gray] (-.38,-2.6)--(.38,-2.6);
@@ -958,17 +960,17 @@ Figura 23: Geometría y cargas de la estructura.
 
 </figure>
 
-### 1. Reacciones y coordenadas
+#### 5.1.2. Reacciones y coordenadas
 
 Por equilibrio, $A_x=0$, $A_y=P$ y el momento de reacción antihorario es $M_A=M_0+PR(1+1/\sqrt{2})$. Se define $\theta$ desde OD hacia OB, con $0\leq\theta\leq3\pi/4$, y $x$ desde B hacia A. Sea $f(\theta)=1/\sqrt{2}-\cos(\theta+\pi/4)$ y $k=1+1/\sqrt{2}$. El brazo horizontal de P es $Rf(\theta)$.
 
-### 2. Fuerzas internas y momento por tramos
+#### 5.1.3. Fuerzas internas y momento por tramos
 
 
 <figure class="ejemplo-castigliano-figura">
 
 <script type="text/tikz" data-precompilado="true">
-\begin{tikzpicture}[scale=1.61,>=stealth,every node/.style={font=\LARGE}]
+\begin{tikzpicture}[scale=1.288,>=stealth,every node/.style={font=\LARGE}]
 \draw[magenta!65!black,line width=3pt] (0,-2.6)--(0,0) arc (180:45:2.6);
 \draw[gray,dashed] (0,0)--(2.6,0)--(4.438,1.838) (2.6,0)--(2.6,2.6);
 \draw[gray] (-.38,-2.6)--(.38,-2.6);
@@ -999,7 +1001,7 @@ $$M_1=PRf(\theta).$$
 <figure class="ejemplo-castigliano-figura">
 
 <script type="text/tikz" data-precompilado="true">
-\begin{tikzpicture}[scale=1.61,>=stealth,every node/.style={font=\LARGE}]
+\begin{tikzpicture}[scale=1.288,>=stealth,every node/.style={font=\LARGE}]
 \draw[magenta!65!black,line width=3pt] (0,-2.6)--(0,0) arc (180:45:2.6);
 \draw[gray,dashed] (0,0)--(2.6,0)--(4.438,1.838) (2.6,0)--(2.6,2.6);
 \draw[gray] (-.38,-2.6)--(.38,-2.6);
@@ -1032,7 +1034,7 @@ En ambos tramos, tomando tracción positiva, $N=P\cos(\theta+\pi/4)$; el cortant
 <figure class="ejemplo-castigliano-figura">
 
 <script type="text/tikz" data-precompilado="true">
-\begin{tikzpicture}[scale=1.61,>=stealth,every node/.style={font=\LARGE}]
+\begin{tikzpicture}[scale=1.288,>=stealth,every node/.style={font=\LARGE}]
 \draw[magenta!65!black,line width=3pt] (0,-2.6)--(0,0) arc (180:45:2.6);
 \draw[gray,dashed] (0,0)--(2.6,0)--(4.438,1.838) (2.6,0)--(2.6,2.6);
 \draw[gray] (-.38,-2.6)--(.38,-2.6);
@@ -1064,7 +1066,7 @@ El momento es constante en toda la columna. Al sustituir $M_0=2PR$, resulta $M_{
 <figure class="ejemplo-castigliano-figura">
 
 <script type="text/tikz" data-precompilado="true">
-\begin{tikzpicture}[x=1.48cm,y=1.28cm,>=stealth,every node/.style={font=\LARGE}]
+\begin{tikzpicture}[x=1.184cm,y=1.024cm,>=stealth,every node/.style={font=\LARGE}]
 \draw[->] (0,0)--(7.4,0) node[right] {Recorrido};
 \draw[->] (0,0)--(0,4.5) node[above] {$\displaystyle\frac{M}{PR}$};
 \draw[magenta!70!black,very thick,domain=0:45,samples=40] plot ({\x/30},{.70710678-cos(\x+45)});
@@ -1081,7 +1083,7 @@ Figura 27: Diagrama de momentos flectores normalizado; la longitud gráfica de B
 
 </figure>
 
-### 3. Esfuerzo normal máximo
+#### 5.1.4. Esfuerzo normal máximo
 
 El máximo momento del arco ocurre en B y coincide con el máximo de toda la estructura: la fracción solicitada es $1$ (100 %). En B también actúa compresión axial $P$. Para una sección simétrica y la aproximación de viga delgada, con distancia extrema $c$:
 
@@ -1089,7 +1091,7 @@ $$\sigma_{\rm interior}=-\frac{P}{A}-\frac{(2+k)PRc}{I},\qquad \sigma_{\rm exter
 
 El mayor valor absoluto es compresivo en la fibra interior. Si se requiere teoría de viga curva gruesa, con radio neutro $r_n=A/(\int_A dA/r)$ y $e=R-r_n$, sustituir la expresión de flexión por $M(r-r_n)/(Aer)$, con el signo indicado. No se fija una dimensión circular: el enunciado no la proporciona y el cálculo numérico del solucionario mezcla radios distintos.
 
-### 4. Deflexión vertical del punto D por Castigliano
+#### 5.1.5. Deflexión vertical del punto D por Castigliano
 
 Se usa la energía de viga delgada incluyendo axial y cortante:
 
@@ -1109,13 +1111,13 @@ Por tanto, el desplazamiento vertical hacia abajo es
 
 $$\boxed{\delta_D=\frac{PR^3}{EI}\left[7.327636+(2+k)k\frac{H}{R}\right]+\frac{P}{EA}\left[H+R\left(\frac{3\pi}{8}-\frac14\right)\right]+\frac{\alpha PR}{GA}\left(\frac{3\pi}{8}+\frac14\right).}$$
 
-### 5. Desplome horizontal de la columna
+#### 5.1.6. Desplome horizontal de la columna
 
 
 <figure class="ejemplo-castigliano-figura">
 
 <script type="text/tikz" data-precompilado="true">
-\begin{tikzpicture}[scale=1.61,>=stealth,every node/.style={font=\LARGE}]
+\begin{tikzpicture}[scale=1.288,>=stealth,every node/.style={font=\LARGE}]
 \draw[magenta!65!black,line width=3pt] (0,-2.6)--(0,0) arc (180:45:2.6);
 \draw[gray,dashed] (0,0)--(2.6,0)--(4.438,1.838) (2.6,0)--(2.6,2.6);
 \draw[gray] (-.38,-2.6)--(.38,-2.6);
@@ -1145,19 +1147,19 @@ Si adicionalmente se supone $H=R$, se obtiene $\delta_B=1.853553PR^3/EI$. Esta h
 
 **Nota de revisión:** se conserva la geometría del solucionario, pero se corrige la separación angular en C, la derivación de Castigliano manteniendo el par independiente, y se incluyen axial y cortante. Los resultados se expresan en función de H y las propiedades dadas. Se utiliza la aproximación energética de viga curva delgada; no se presume una sección ni un espesor no especificados.
 
-### Ejemplo b. Arco circular bajo carga gravitacional distribuida
+### 5.2. Ejercicio 2: Arco con carga distribuida.
 
 Un arco de radio $R$ soporta una carga vertical uniforme $w$ por unidad de longitud horizontal. Determine la energía de deformación, la deflexión vertical máxima y su relación con la luz, y el desplazamiento horizontal del apoyo C. Considere vigas curvas delgadas, con $E$ e $I$ constantes. El apoyo A es articulado y C es móvil. Según los ángulos empleados en el solucionario, el arco abarca $120^\circ$.
 
 <figure class="ejemplo-castigliano-figura ejemplo-castigliano-b">
 
 <script type="text/tikz" data-precompilado="true">
-\begin{tikzpicture}[scale=1.47,>=stealth,every node/.style={font=\LARGE}]
+\begin{tikzpicture}[scale=1.176,>=stealth,every node/.style={font=\LARGE}]
 \coordinate (O) at (0,0); \coordinate (A) at (-3.464,2); \coordinate (B) at (0,4); \coordinate (C) at (3.464,2);
 \draw[magenta!65!black,line width=5pt] (C) arc (30:150:4);
 \draw[magenta!25,line width=3pt] (C) arc (30:150:4);
 \draw[dashed,gray] (A)--(O)--(C) (O)--(B);
-\node[below] at (O) {$O$}; \node[left] at (A) {$A$}; \node[above left] at (B) {$B$}; \node[right] at (C) {$C$};
+\node[below] at (O) {$O$}; \node[left] at (A) {$A$}; \node[below left,xshift=-3pt] at (B) {$B$}; \node[right] at (C) {$C$};
 \node[below left] at (-1.7,1) {$R$};
 \draw (A)--++(-.22,-.35)--++(.44,0)--cycle;
 \draw (C)--++(-.22,-.28)--++(.44,0)--cycle;
@@ -1173,7 +1175,7 @@ Figura 29: Geometría y carga distribuida.
 
 </figure>
 
-#### 1. Reacciones y momento flector
+#### 5.2.1. Reacciones y momento flector
 
 Sea $t=\pi/6+\theta$, medido desde la horizontal positiva, con $0\leq\theta\leq2\pi/3$. Las coordenadas son $x=R\cos t$, $y=R\sin t$. La luz es $L=\sqrt{3}R$.
 
@@ -1183,7 +1185,7 @@ $$A_x=0,\qquad A_y=C_y=\frac{\sqrt{3}}{2}wR.$$
 <figure class="ejemplo-castigliano-figura ejemplo-castigliano-b">
 
 <script type="text/tikz" data-precompilado="true">
-\begin{tikzpicture}[scale=1.47,>=stealth,every node/.style={font=\LARGE}]
+\begin{tikzpicture}[scale=1.176,>=stealth,every node/.style={font=\LARGE}]
 \coordinate (O) at (0,0); \coordinate (A) at (-3.464,2); \coordinate (B) at (0,4); \coordinate (C) at (3.464,2);
 \draw[magenta!65!black,line width=5pt] (C) arc (30:150:4);
 \draw[magenta!25,line width=3pt] (C) arc (30:150:4);
@@ -1201,8 +1203,8 @@ $$A_x=0,\qquad A_y=C_y=\frac{\sqrt{3}}{2}wR.$$
 \draw[blue,->] (S) ++(10:.35) arc (10:260:.35); \node[blue,right] at ([shift={(.62,-.15)}]S) {$M$};
 \draw[gray] (0.65,0) arc (0:30:.65); \node at (1.16,.28) {$30^\circ$};
 \draw[gray] (30:1.3) arc (30:55:1.3); \node at (43:1.86) {$\theta$};
-\draw[<->,gray] (2.294,4.45)--(3.464,4.45) node[midway,above] {$d'$};
-\draw[dashed,gray] (S)--(2.294,4.45) (C)--(3.464,4.45);
+\draw[<->,gray] (2.294,4.76)--(3.464,4.76) node[midway,above] {$d'$};
+\draw[dashed,gray] (S)--(2.294,4.76) (C)--(3.464,4.76);
 \draw[blue,->] (3.464,.55)--(3.464,1.48); \node[blue,right] at (3.55,.85) {$R_{C}$};
 \end{tikzpicture}
 </script>
@@ -1219,7 +1221,7 @@ $$M=\frac{wR^2}{8}(4\cos^2t-3).$$
 
 En A y C el momento es cero; en B alcanza $-3wR^2/8$. El signo negativo corresponde a la convención adoptada.
 
-#### 2. Energía de deformación
+#### 5.2.2. Energía de deformación
 
 Para el modelo de flexión dominante, $ds=R\,dt$:
 
@@ -1229,14 +1231,14 @@ Usando $(4\cos^2t-3)^2=3-4\cos 2t+2\cos 4t$:
 
 $$\boxed{U=\frac{2\pi+3\sqrt{3}/2}{128}\frac{w^2R^5}{EI}=0.069385\frac{w^2R^5}{EI}}.$$
 
-#### 3. Deflexión vertical de B
+#### 5.2.3. Deflexión vertical de B
 
 Se aplica una fuerza auxiliar $Q$ vertical hacia abajo en B. Las reacciones adicionales son $Q/2$ en cada apoyo.
 
 <figure class="ejemplo-castigliano-figura ejemplo-castigliano-b">
 
 <script type="text/tikz" data-precompilado="true">
-\begin{tikzpicture}[scale=1.47,>=stealth,every node/.style={font=\LARGE}]
+\begin{tikzpicture}[scale=1.176,>=stealth,every node/.style={font=\LARGE}]
 \coordinate (O) at (0,0); \coordinate (A) at (-3.464,2); \coordinate (B) at (0,4); \coordinate (C) at (3.464,2);
 \draw[magenta!65!black,line width=5pt] (C) arc (30:150:4);
 \draw[magenta!25,line width=3pt] (C) arc (30:150:4);
@@ -1254,8 +1256,8 @@ Se aplica una fuerza auxiliar $Q$ vertical hacia abajo en B. Las reacciones adic
 \draw[blue,->] (S) ++(10:.35) arc (10:260:.35); \node[blue,right] at ([shift={(.62,-.15)}]S) {$M$};
 \draw[gray] (0.65,0) arc (0:30:.65); \node at (1.16,.28) {$30^\circ$};
 \draw[gray] (30:1.3) arc (30:55:1.3); \node at (43:1.86) {$\theta$};
-\draw[<->,gray] (2.294,4.45)--(3.464,4.45) node[midway,above] {$d'$};
-\draw[dashed,gray] (S)--(2.294,4.45) (C)--(3.464,4.45);
+\draw[<->,gray] (2.294,4.76)--(3.464,4.76) node[midway,above] {$d'$};
+\draw[dashed,gray] (S)--(2.294,4.76) (C)--(3.464,4.76);
 \draw[blue,->] (3.464,.55)--(3.464,1.48); \node[blue,right] at (3.55,.85) {$R_{C}$};
 \draw[green!55!black,->,thick] (0,5.1)--(0,4.12) node[pos=0,above] {$Q$};
 \node[green!55!black,left] at (3.35,.45) {$\displaystyle\frac{Q}{2}$};
@@ -1280,14 +1282,14 @@ La expresión exacta equivalente se obtiene integrando el producto anterior; el 
 
 $$\boxed{\frac{\delta_{\max}}{L}=0.071464\frac{wR^3}{EI}}.$$
 
-#### 4. Desplazamiento horizontal de C
+#### 5.2.4. Desplazamiento horizontal de C
 
 Se aplica una fuerza auxiliar $Q$ hacia la derecha en C. Como ambos apoyos están a igual altura, las reacciones verticales no cambian; la reacción horizontal adicional en A es $-Q$.
 
 <figure class="ejemplo-castigliano-figura ejemplo-castigliano-b">
 
 <script type="text/tikz" data-precompilado="true">
-\begin{tikzpicture}[scale=1.47,>=stealth,every node/.style={font=\LARGE}]
+\begin{tikzpicture}[scale=1.176,>=stealth,every node/.style={font=\LARGE}]
 \coordinate (O) at (0,0); \coordinate (A) at (-3.464,2); \coordinate (B) at (0,4); \coordinate (C) at (3.464,2);
 \draw[magenta!65!black,line width=5pt] (C) arc (30:150:4);
 \draw[magenta!25,line width=3pt] (C) arc (30:150:4);
@@ -1305,8 +1307,8 @@ Se aplica una fuerza auxiliar $Q$ hacia la derecha en C. Como ambos apoyos está
 \draw[blue,->] (S) ++(10:.35) arc (10:260:.35); \node[blue,right] at ([shift={(.62,-.15)}]S) {$M$};
 \draw[gray] (0.65,0) arc (0:30:.65); \node at (1.16,.28) {$30^\circ$};
 \draw[gray] (30:1.3) arc (30:55:1.3); \node at (43:1.86) {$\theta$};
-\draw[<->,gray] (2.294,4.45)--(3.464,4.45) node[midway,above] {$d'$};
-\draw[dashed,gray] (S)--(2.294,4.45) (C)--(3.464,4.45);
+\draw[<->,gray] (2.294,4.76)--(3.464,4.76) node[midway,above] {$d'$};
+\draw[dashed,gray] (S)--(2.294,4.76) (C)--(3.464,4.76);
 \draw[blue,->] (3.464,.55)--(3.464,1.48); \node[blue,right] at (3.55,.85) {$R_{C}$};
 \draw[green!55!black,->,thick] (3.7,2)--(4.65,2) node[right] {$Q$};
 \draw[green!55!black,->,thick] (-3.7,2)--(-4.65,2) node[left] {$Q$};
@@ -1328,7 +1330,7 @@ $$\boxed{\delta_C=0.193860\frac{wR^4}{EI}}.$$
 
 El apoyo C se desplaza hacia la derecha.
 
-#### 5. Resumen
+#### 5.2.5. Resumen
 
 | Magnitud | Resultado |
 |---|---|
@@ -1339,14 +1341,14 @@ El apoyo C se desplaza hacia la derecha.
 
 Nota: el resultado vertical $0.207$ del solucionario no considera correctamente el cambio de dominio de la carga auxiliar. Se conserva el modelo de flexión dominante del enunciado.
 
-### Ejemplo c. Gancho de elevación: vigas curvas gruesas
+### 5.3. Ejercicio 3: Gancho de elevación.
 
 Determine la carga máxima $P$ que puede soportar el gancho de sección circular para un esfuerzo normal admisible $\sigma_{adm}$ y la deflexión vertical del punto D. Se conocen $E$, $G$, $d=R$, $h=R/2$, $R/r=2$ y el factor de cortante $\beta$. Se adopta $\alpha=45^\circ$ según la geometría y los límites del solucionario. Se desprecia el peso propio y la concentración local de esfuerzos en uniones y aplicación de carga.
 
 <figure class="ejemplo-castigliano-figura ejemplo-castigliano-c">
 
 <script type="text/tikz" data-precompilado="true">
-\begin{tikzpicture}[scale=1.47,>=stealth,every node/.style={font=\LARGE}]
+\begin{tikzpicture}[scale=1.176,>=stealth,every node/.style={font=\LARGE}]
 \coordinate (O) at (0,0); \coordinate (D) at (0,-2.6); \coordinate (C) at (135:2.6); \coordinate (E) at (45:2.6);
 \coordinate (B) at (0,3.677); \coordinate (A) at (0,4.977);
 \draw[violet!65!black,line width=12pt,line cap=round] (A)--(B)--(C) arc (135:405:2.6);
@@ -1373,7 +1375,7 @@ Figura 33: Geometría del gancho y sección circular X-X.
 
 </figure>
 
-#### 1. Propiedades geométricas
+#### 5.3.1. Propiedades geométricas
 
 $$r=\frac R2,\qquad A=\pi r^2=\frac{\pi R^2}{4},\qquad I=\frac{\pi r^4}{4}=\frac{\pi R^4}{64}.$$
 
@@ -1383,14 +1385,14 @@ $$r_n=\frac{A}{\int_A dA/\rho}=\frac{R+\sqrt{R^2-r^2}}2=\frac{2+\sqrt3}{4}R.$$
 
 $$e=R-r_n=\frac{2-\sqrt3}{4}R,\qquad \rho_i=R/2,\qquad \rho_o=3R/2.$$
 
-#### 2. Fuerzas internas
+#### 5.3.2. Fuerzas internas
 
 El extremo ED está libre de cargas, por lo que sus solicitaciones son nulas. En el arco DC se mide $\theta$ desde el radio vertical inferior hacia C. La fuerza axial se toma positiva en tracción y el momento positivo cuando aumenta la tracción en la fibra interior.
 
 <figure class="ejemplo-castigliano-figura ejemplo-castigliano-c">
 
 <script type="text/tikz" data-precompilado="true">
-\begin{tikzpicture}[scale=1.47,>=stealth,every node/.style={font=\LARGE}]
+\begin{tikzpicture}[scale=1.176,>=stealth,every node/.style={font=\LARGE}]
 \coordinate (O) at (0,0); \coordinate (D) at (0,-2.6); \coordinate (C) at (135:2.6); \coordinate (E) at (45:2.6);
 \coordinate (B) at (0,3.677); \coordinate (A) at (0,4.977);
 \draw[violet!65!black,line width=12pt,line cap=round] (A)--(B)--(C) arc (135:405:2.6);
@@ -1428,7 +1430,7 @@ En CB, $x$ se mide desde C hacia B. El brazo horizontal de P disminuye linealmen
 <figure class="ejemplo-castigliano-figura ejemplo-castigliano-c">
 
 <script type="text/tikz" data-precompilado="true">
-\begin{tikzpicture}[scale=1.47,>=stealth,every node/.style={font=\LARGE}]
+\begin{tikzpicture}[scale=1.176,>=stealth,every node/.style={font=\LARGE}]
 \coordinate (O) at (0,0); \coordinate (D) at (0,-2.6); \coordinate (C) at (135:2.6); \coordinate (E) at (45:2.6);
 \coordinate (B) at (0,3.677); \coordinate (A) at (0,4.977);
 \draw[violet!65!black,line width=12pt,line cap=round] (A)--(B)--(C) arc (135:405:2.6);
@@ -1464,7 +1466,7 @@ En BA la carga es colineal con el eje:
 <figure class="ejemplo-castigliano-figura ejemplo-castigliano-c">
 
 <script type="text/tikz" data-precompilado="true">
-\begin{tikzpicture}[scale=1.47,>=stealth,every node/.style={font=\LARGE}]
+\begin{tikzpicture}[scale=1.176,>=stealth,every node/.style={font=\LARGE}]
 \coordinate (O) at (0,0); \coordinate (D) at (0,-2.6); \coordinate (C) at (135:2.6); \coordinate (E) at (45:2.6);
 \coordinate (B) at (0,3.677); \coordinate (A) at (0,4.977);
 \draw[violet!65!black,line width=12pt,line cap=round] (A)--(B)--(C) arc (135:405:2.6);
@@ -1490,7 +1492,7 @@ Figura 36: Corte en el tramo vertical BA.
 
 $$0\leq x\leq R/2,\qquad N=P,\quad V=M=0.$$
 
-#### 3. Carga máxima admisible
+#### 5.3.3. Carga máxima admisible
 
 En el arco, la fórmula de Winkler con fuerza axial es
 
@@ -1508,7 +1510,7 @@ En CB el máximo esfuerzo absoluto según flexión recta es $P/(\sqrt2 A)+PRr/(\
 
 $$\boxed{P_{max}=\frac{\pi R^2\sigma_{adm}}{4(7+4\sqrt3)}}.$$
 
-#### 4. Deflexión vertical del punto D
+#### 5.3.4. Deflexión vertical del punto D
 
 Para el arco grueso, la energía normal se obtiene integrando $\sigma^2/(2E)$ con el volumen diferencial $d\mathcal V=(\rho/R)dA\,ds$. Se añade la energía de cortante con el factor multiplicador $\beta$:
 
@@ -1539,7 +1541,7 @@ $$I_4=\int_{DC}\frac{M}{EAR}\frac{\partial N}{\partial P}ds=\frac{PR}{EA}J_s.$$
 
 $$I_5=\int_{DC}\frac{N}{EAR}\frac{\partial M}{\partial P}ds=\frac{PR}{EA}J_s.$$
 
-#### 5. Resultado final
+#### 5.3.5. Resultado final
 
 $$\delta_D=I_1+I_2+I_3-I_4-I_5.$$
 

@@ -125,13 +125,14 @@
         }
         .mc325-reading .toc-expand:hover { background: #f3f3f4; }
         .mc325-reading .toc-expand i { transition: transform 160ms ease; }
-        .mc325-reading .toc-section.toc-expanded .toc-expand i { transform: rotate(90deg); }
+        .mc325-reading .toc-section.toc-expanded > .toc-section-row > .toc-expand i { transform: rotate(90deg); }
         .mc325-reading .toc-children {
             display: none;
             padding-left: 13px;
             margin: 0 0 7px;
         }
-        .mc325-reading .toc-section.toc-expanded .toc-children { display: block; }
+        .mc325-reading .toc-section.toc-expanded > .toc-children { display: block; }
+        .mc325-reading .toc-children .toc-children .toc-sub-nivel4 { padding-left: 9px; }
         .mc325-reading .toc-children .toc-link {
             font-size: 0.755rem;
             padding-top: 6px;

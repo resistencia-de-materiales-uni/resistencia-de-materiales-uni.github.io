@@ -210,12 +210,9 @@
             margin: 0 auto;
         }
         .latex-content .ejemplo-castigliano-figura .article-caption {
-            margin: 12px auto 0;
+            margin: 10px auto 0;
         }
-        .latex-content :is(.ejemplo-castigliano-b, .ejemplo-castigliano-c) .article-caption {
-            margin-top: 10px;
-        }
-        html[data-theme="dark"] .latex-content :is(.ejemplo-castigliano-b, .ejemplo-castigliano-c) .article-caption {
+        html[data-theme="dark"] .latex-content .ejemplo-castigliano-figura .article-caption {
             margin-top: 4px;
         }
         .latex-content .tikz-figure {
@@ -542,8 +539,8 @@
     <!-- Modo oscuro persistente: se aplica antes de pintar la pagina. -->
     <script src="js/tema-mc325.js?v=20261115-02"></script>
     <link rel="stylesheet" href="modo-oscuro.css?v=6d1-tema2">
-    <link rel="stylesheet" href="css/indice-lectura.css?v=1">
-    <script src="js/indice-lectura.js?v=1"></script>
+    <link rel="stylesheet" href="css/indice-lectura.css?v=2">
+    <script src="js/indice-lectura.js?v=2"></script>
 
     <!-- Corrección del desplazamiento al usar el menú contextual de MathJax.
          El contenido y el menú lateral siguen desplazándose de forma independiente. -->
@@ -1661,8 +1658,9 @@
         function activarEnlaceIndice(id) { indiceLectura.activate(id); }
         function actualizarEstadoIndiceLateral(forzarInicio = false) { indiceLectura.dock(forzarInicio); }
         function navegarAlTitulo(elemento) { indiceLectura.navigate(elemento); }
-        function construirIndiceArticulo(lector) {
-            indiceLectura.build(lector);
+        function construirIndiceArticulo(lector, articulo) {
+            const seccionAnidada = articulo.id === '1795988224151' ? '5. Ejercicios de aplicación' : undefined;
+            indiceLectura.build(lector, {seccionAnidada});
             titulosDeLectura = indiceLectura.headings;
         }
 
@@ -2012,7 +2010,7 @@ capitulos.forEach((c,i) => {
             if (actual >= 0) {
                 construirIndiceCapitulos(lector,articulo,capitulos,actual);
                 pintarNavegacionInterna(articulo,capitulos,actual);
-            } else { construirIndiceArticulo(lector); pintarNavegacionCapitulos(articulo); }
+            } else { construirIndiceArticulo(lector, articulo); pintarNavegacionCapitulos(articulo); }
             mostrarMarcoLectura();
             if (actual >= 0 && apartado !== null && /^\d+$/.test(String(apartado))) {
                 const destino = titulosDeLectura[Number(apartado)];
