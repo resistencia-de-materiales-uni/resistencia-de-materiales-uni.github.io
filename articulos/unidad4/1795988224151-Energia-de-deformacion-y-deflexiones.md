@@ -1144,3 +1144,197 @@ $$\boxed{\delta_B=\frac{(2+k)PRH^2}{2EI}}\qquad\text{(hacia la derecha).}$$
 Si adicionalmente se supone $H=R$, se obtiene $\delta_B=1.853553PR^3/EI$. Esta hipótesis no está especificada en el enunciado.
 
 **Nota de revisión:** se conserva la geometría del solucionario, pero se corrige la separación angular en C, la derivación de Castigliano manteniendo el par independiente, y se incluyen axial y cortante. Los resultados se expresan en función de H y las propiedades dadas. Se utiliza la aproximación energética de viga curva delgada; no se presume una sección ni un espesor no especificados.
+
+### Ejemplo b. Arco circular bajo carga gravitacional distribuida
+
+Un arco de radio $R$ soporta una carga vertical uniforme $w$ por unidad de longitud horizontal. Determine la energía de deformación, la deflexión vertical máxima y su relación con la luz, y el desplazamiento horizontal del apoyo C. Considere vigas curvas delgadas, con $E$ e $I$ constantes. El apoyo A es articulado y C es móvil. Según los ángulos empleados en el solucionario, el arco abarca $120^\circ$.
+
+<figure class="ejemplo-castigliano-figura ejemplo-castigliano-b">
+
+<script type="text/tikz" data-precompilado="true">
+\begin{tikzpicture}[scale=1.47,>=stealth,every node/.style={font=\LARGE}]
+\coordinate (O) at (0,0); \coordinate (A) at (-3.464,2); \coordinate (B) at (0,4); \coordinate (C) at (3.464,2);
+\draw[magenta!65!black,line width=5pt] (C) arc (30:150:4);
+\draw[magenta!25,line width=3pt] (C) arc (30:150:4);
+\draw[dashed,gray] (A)--(O)--(C) (O)--(B);
+\node[below] at (O) {$O$}; \node[left] at (A) {$A$}; \node[above left] at (B) {$B$}; \node[right] at (C) {$C$};
+\node[below left] at (-1.7,1) {$R$};
+\draw (A)--++(-.22,-.35)--++(.44,0)--cycle;
+\draw (C)--++(-.22,-.28)--++(.44,0)--cycle;
+\foreach \x in {3.34,3.59} {\draw (\x,1.62) circle (.10);}
+\draw (-3.8,1.65)--(-3.1,1.65) (3.1,1.50)--(3.8,1.50);
+\draw[red] (-3.464,4.65)--(3.464,4.65);
+\foreach \x in {-3.464,-3,-2.5,-2,-1.5,-1,-.5,0,.5,1,1.5,2,2.5,3,3.464} {\draw[red,->] (\x,4.65)--(\x,{sqrt(16-\x*\x)+.10});}
+\node[red,above] at (0,4.65) {$w$};
+\end{tikzpicture}
+</script>
+
+Figura 29: Geometría y carga distribuida.
+
+</figure>
+
+#### 1. Reacciones y momento flector
+
+Sea $t=\pi/6+\theta$, medido desde la horizontal positiva, con $0\leq\theta\leq2\pi/3$. Las coordenadas son $x=R\cos t$, $y=R\sin t$. La luz es $L=\sqrt{3}R$.
+
+$$A_x=0,\qquad A_y=C_y=\frac{\sqrt{3}}{2}wR.$$
+
+
+<figure class="ejemplo-castigliano-figura ejemplo-castigliano-b">
+
+<script type="text/tikz" data-precompilado="true">
+\begin{tikzpicture}[scale=1.47,>=stealth,every node/.style={font=\LARGE}]
+\coordinate (O) at (0,0); \coordinate (A) at (-3.464,2); \coordinate (B) at (0,4); \coordinate (C) at (3.464,2);
+\draw[magenta!65!black,line width=5pt] (C) arc (30:150:4);
+\draw[magenta!25,line width=3pt] (C) arc (30:150:4);
+\draw[dashed,gray] (A)--(O)--(C) (O)--(B);
+\node[below] at (O) {$O$}; \node[left] at (A) {$A$}; \node[above left] at (B) {$B$}; \node[right] at (C) {$C$};
+\node[below left] at (-1.7,1) {$R$};
+\draw (A)--++(-.22,-.35)--++(.44,0)--cycle;
+\draw (C)--++(-.22,-.28)--++(.44,0)--cycle;
+\foreach \x in {3.34,3.59} {\draw (\x,1.62) circle (.10);}
+\draw (-3.8,1.65)--(-3.1,1.65) (3.1,1.50)--(3.8,1.50);
+\coordinate (S) at (55:4);
+\draw[dashed,gray] (O)--(S) (S)--(2.294,2);
+\draw[blue,->,thick] (S)--++(55:0.85) node[above] {$V$};
+\draw[blue,->,thick] (S)--++(145:0.85) node[above left,yshift=4pt] {$N$};
+\draw[blue,->] (S) ++(10:.35) arc (10:260:.35); \node[blue,right] at ([shift={(.62,-.15)}]S) {$M$};
+\draw[gray] (0.65,0) arc (0:30:.65); \node at (1.16,.28) {$30^\circ$};
+\draw[gray] (30:1.3) arc (30:55:1.3); \node at (43:1.86) {$\theta$};
+\draw[<->,gray] (2.294,4.45)--(3.464,4.45) node[midway,above] {$d'$};
+\draw[dashed,gray] (S)--(2.294,4.45) (C)--(3.464,4.45);
+\draw[blue,->] (3.464,.55)--(3.464,1.48); \node[blue,right] at (3.55,.85) {$R_{C}$};
+\end{tikzpicture}
+</script>
+
+Figura 30: Corte del arco y fuerzas internas.
+
+</figure>
+
+La distancia horizontal del corte a C es $d'=R(\sqrt{3}/2-\cos t)$. La resultante de la carga a la derecha del corte es $wd'$ y actúa a distancia $d'/2$. Con la convención del solucionario:
+
+$$M+C_y d'=\frac{w(d')^2}{2}.$$
+
+$$M=\frac{wR^2}{8}(4\cos^2t-3).$$
+
+En A y C el momento es cero; en B alcanza $-3wR^2/8$. El signo negativo corresponde a la convención adoptada.
+
+#### 2. Energía de deformación
+
+Para el modelo de flexión dominante, $ds=R\,dt$:
+
+$$U=\int\frac{M^2}{2EI}\,ds=\frac{w^2R^5}{128EI}\int_{\pi/6}^{5\pi/6}(4\cos^2t-3)^2\,dt.$$
+
+Usando $(4\cos^2t-3)^2=3-4\cos 2t+2\cos 4t$:
+
+$$\boxed{U=\frac{2\pi+3\sqrt{3}/2}{128}\frac{w^2R^5}{EI}=0.069385\frac{w^2R^5}{EI}}.$$
+
+#### 3. Deflexión vertical de B
+
+Se aplica una fuerza auxiliar $Q$ vertical hacia abajo en B. Las reacciones adicionales son $Q/2$ en cada apoyo.
+
+<figure class="ejemplo-castigliano-figura ejemplo-castigliano-b">
+
+<script type="text/tikz" data-precompilado="true">
+\begin{tikzpicture}[scale=1.47,>=stealth,every node/.style={font=\LARGE}]
+\coordinate (O) at (0,0); \coordinate (A) at (-3.464,2); \coordinate (B) at (0,4); \coordinate (C) at (3.464,2);
+\draw[magenta!65!black,line width=5pt] (C) arc (30:150:4);
+\draw[magenta!25,line width=3pt] (C) arc (30:150:4);
+\draw[dashed,gray] (A)--(O)--(C) (O)--(B);
+\node[below] at (O) {$O$}; \node[left] at (A) {$A$}; \node[above left] at (B) {$B$}; \node[right] at (C) {$C$};
+\node[below left] at (-1.7,1) {$R$};
+\draw (A)--++(-.22,-.35)--++(.44,0)--cycle;
+\draw (C)--++(-.22,-.28)--++(.44,0)--cycle;
+\foreach \x in {3.34,3.59} {\draw (\x,1.62) circle (.10);}
+\draw (-3.8,1.65)--(-3.1,1.65) (3.1,1.50)--(3.8,1.50);
+\coordinate (S) at (55:4);
+\draw[dashed,gray] (O)--(S) (S)--(2.294,2);
+\draw[blue,->,thick] (S)--++(55:0.85) node[above] {$V$};
+\draw[blue,->,thick] (S)--++(145:0.85) node[above left,yshift=4pt] {$N$};
+\draw[blue,->] (S) ++(10:.35) arc (10:260:.35); \node[blue,right] at ([shift={(.62,-.15)}]S) {$M$};
+\draw[gray] (0.65,0) arc (0:30:.65); \node at (1.16,.28) {$30^\circ$};
+\draw[gray] (30:1.3) arc (30:55:1.3); \node at (43:1.86) {$\theta$};
+\draw[<->,gray] (2.294,4.45)--(3.464,4.45) node[midway,above] {$d'$};
+\draw[dashed,gray] (S)--(2.294,4.45) (C)--(3.464,4.45);
+\draw[blue,->] (3.464,.55)--(3.464,1.48); \node[blue,right] at (3.55,.85) {$R_{C}$};
+\draw[green!55!black,->,thick] (0,5.1)--(0,4.12) node[pos=0,above] {$Q$};
+\node[green!55!black,left] at (3.35,.45) {$\displaystyle\frac{Q}{2}$};
+\end{tikzpicture}
+</script>
+
+Figura 31: Carga auxiliar vertical en B.
+
+</figure>
+
+Para el tramo CB, el momento auxiliar por unidad de carga es $m_B=-R(\sqrt{3}/2-\cos t)/2$. Para BA es $m_B=-R(\sqrt{3}/2+\cos t)/2$. No debe prolongarse la primera expresión a todo el arco, pues la carga auxiliar queda incluida en el segundo dominio.
+
+$$\delta_B=\frac{R}{EI}\int_{\pi/6}^{5\pi/6}M m_B\,dt.$$
+
+Por simetría:
+
+$$\delta_B=-\frac{wR^4}{8EI}\int_{\pi/6}^{\pi/2}(4\cos^2t-3)(\sqrt{3}/2-\cos t)\,dt.$$
+
+$$\boxed{\delta_B=\left(\frac{\sqrt{3}\pi}{48}+\frac{1}{96}\right)\frac{wR^4}{EI}=0.123779\frac{wR^4}{EI}}.$$
+
+La expresión exacta equivalente se obtiene integrando el producto anterior; el coeficiente numérico se verifica por cuadratura. La deflexión es hacia abajo. Para verificar que es máxima, para una carga auxiliar en una abscisa $z$ medida desde A, el momento virtual es el de una viga simplemente apoyada de luz $L$. La función de desplazamiento satisface $\delta''(z)=M(z)/(EI\sin t)$, negativa en el interior; por simetría su máximo está en B.
+
+$$\boxed{\frac{\delta_{\max}}{L}=0.071464\frac{wR^3}{EI}}.$$
+
+#### 4. Desplazamiento horizontal de C
+
+Se aplica una fuerza auxiliar $Q$ hacia la derecha en C. Como ambos apoyos están a igual altura, las reacciones verticales no cambian; la reacción horizontal adicional en A es $-Q$.
+
+<figure class="ejemplo-castigliano-figura ejemplo-castigliano-b">
+
+<script type="text/tikz" data-precompilado="true">
+\begin{tikzpicture}[scale=1.47,>=stealth,every node/.style={font=\LARGE}]
+\coordinate (O) at (0,0); \coordinate (A) at (-3.464,2); \coordinate (B) at (0,4); \coordinate (C) at (3.464,2);
+\draw[magenta!65!black,line width=5pt] (C) arc (30:150:4);
+\draw[magenta!25,line width=3pt] (C) arc (30:150:4);
+\draw[dashed,gray] (A)--(O)--(C) (O)--(B);
+\node[below] at (O) {$O$}; \node[above left,yshift=4pt] at (A) {$A$}; \node[above left] at (B) {$B$}; \node[above right,yshift=4pt] at (C) {$C$};
+\node[below left] at (-1.7,1) {$R$};
+\draw (A)--++(-.22,-.35)--++(.44,0)--cycle;
+\draw (C)--++(-.22,-.28)--++(.44,0)--cycle;
+\foreach \x in {3.34,3.59} {\draw (\x,1.62) circle (.10);}
+\draw (-3.8,1.65)--(-3.1,1.65) (3.1,1.50)--(3.8,1.50);
+\coordinate (S) at (55:4);
+\draw[dashed,gray] (O)--(S) (S)--(2.294,2);
+\draw[blue,->,thick] (S)--++(55:0.85) node[above] {$V$};
+\draw[blue,->,thick] (S)--++(145:0.85) node[above left,yshift=4pt] {$N$};
+\draw[blue,->] (S) ++(10:.35) arc (10:260:.35); \node[blue,right] at ([shift={(.62,-.15)}]S) {$M$};
+\draw[gray] (0.65,0) arc (0:30:.65); \node at (1.16,.28) {$30^\circ$};
+\draw[gray] (30:1.3) arc (30:55:1.3); \node at (43:1.86) {$\theta$};
+\draw[<->,gray] (2.294,4.45)--(3.464,4.45) node[midway,above] {$d'$};
+\draw[dashed,gray] (S)--(2.294,4.45) (C)--(3.464,4.45);
+\draw[blue,->] (3.464,.55)--(3.464,1.48); \node[blue,right] at (3.55,.85) {$R_{C}$};
+\draw[green!55!black,->,thick] (3.7,2)--(4.65,2) node[right] {$Q$};
+\draw[green!55!black,->,thick] (-3.7,2)--(-4.65,2) node[left] {$Q$};
+\draw[<->,gray] (4.1,2)--(4.1,3.277) node[midway,right,xshift=3pt] {$d''$};
+\end{tikzpicture}
+</script>
+
+Figura 32: Carga auxiliar horizontal en C.
+
+</figure>
+
+$$M(t,Q)=\frac{wR^2}{8}(4\cos^2t-3)-QR(\sin t-1/2).$$
+
+$$\frac{\partial M}{\partial Q}=-R(\sin t-1/2).$$
+
+$$\delta_C=-\frac{wR^4}{8EI}\int_{\pi/6}^{5\pi/6}(4\cos^2t-3)(\sin t-1/2)\,dt.$$
+
+$$\boxed{\delta_C=0.193860\frac{wR^4}{EI}}.$$
+
+El apoyo C se desplaza hacia la derecha.
+
+#### 5. Resumen
+
+| Magnitud | Resultado |
+|---|---|
+| Energía | $0.069385w^2R^5/(EI)$ |
+| Deflexión máxima vertical | $0.123779wR^4/(EI)$ |
+| Relación deflexión/luz | $0.071464wR^3/(EI)$ |
+| Desplazamiento horizontal de C | $0.193860wR^4/(EI)$ |
+
+Nota: el resultado vertical $0.207$ del solucionario no considera correctamente el cambio de dominio de la carga auxiliar. Se conserva el modelo de flexión dominante del enunciado.
