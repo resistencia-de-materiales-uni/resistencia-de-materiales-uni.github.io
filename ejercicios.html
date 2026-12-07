@@ -96,7 +96,7 @@
     <script src="assets/imagenes-optimizadas/manifest.js?v=mc325-rendimiento-2"></script>
     <script src="js/imagenes-mc325.js?v=mc325-rendimiento-2"></script>
     <script src="js/tikz-precompilado.js?v=mc325-rendimiento-3"></script>
-    <script defer src="js/ejercicios-mc325.js?v=mc325-rendimiento-3"></script>
+    <script defer src="js/ejercicios-mc325.js?v=20261207-gestion1"></script>
     <!-- Modo oscuro persistente: se aplica antes de pintar la página. -->
     <script src="js/tema-mc325.js?v=20261115-02"></script>
     <link rel="stylesheet" href="modo-oscuro.css?v=6d1-tema2">
@@ -116,7 +116,7 @@
         }
         .sidebar, .content-area { overscroll-behavior: contain; }
     </style>
-<link rel="stylesheet" href="acceso-mc325.css?v=20261206-seguimiento1"><script src="js/acceso-mc325.js?v=c1" defer></script><script src="js/catalogo-publicaciones.js?v=c1"></script><style>#ex-btn-docente{background:var(--uni-red-dark);color:#fff;border-color:var(--uni-red-dark)}#ex-btn-docente:hover{background:var(--uni-red);color:#fff}html[data-theme="dark"] #ex-btn-docente{background:#592524!important;border-color:#592524!important;color:#fff!important}</style></head>
+<link rel="stylesheet" href="acceso-mc325.css?v=20261206-seguimiento1"><script src="js/acceso-mc325.js?v=20261207-gestion1" defer></script><script src="js/catalogo-publicaciones.js?v=20261207-gestion1"></script><style>#ex-btn-docente{background:var(--uni-red-dark);color:#fff;border-color:var(--uni-red-dark)}#ex-btn-docente:hover{background:var(--uni-red);color:#fff}html[data-theme="dark"] #ex-btn-docente{background:#592524!important;border-color:#592524!important;color:#fff!important}</style></head>
 <body data-mc325-page="ejercicios">
     <!-- BARRA SUPERIOR -->
     <header class="navbar mc325-topbar">
@@ -142,10 +142,10 @@
                 </div>
                 <div class="ex-heading-actions">
                     <button type="button" class="ex-btn ex-btn-outline mc325-student" data-mc325-propose="ejercicios"><i class="fa-solid fa-plus"></i> Proponer ejercicio</button>
-                    <button id="ex-btn-docente" data-mc325-admin-control class="ex-btn" type="button"><i class="fa-solid fa-lock"></i> Modo Docente</button>
+                    <button id="ex-btn-docente" data-mc325-admin-control class="ex-btn" type="button"><i class="fa-solid fa-lock"></i> Gestionar ejercicios</button>
                 </div>
             </div>
-            <div class="ex-note" role="status"><i class="fa-solid fa-circle-info"></i> Los estudiantes proponen ejercicios para revisión; el docente puede enviarlos directamente a GitHub. El material Markdown publicado se puede editar y retirar desde Modo Docente.</div>
+            <div class="ex-note" role="status"><i class="fa-solid fa-circle-info"></i> Los estudiantes proponen ejercicios para revisión; el docente puede enviarlos directamente a GitHub. El material Markdown publicado se puede editar y retirar desde modo de edición.</div>
             <section id="ex-admin" class="ex-admin-pane" hidden aria-label="Administración de ejercicios">
                 <div><h3><i class="fa-solid fa-graduation-cap"></i> Gestión de ejercicios</h3><p>Publica, edita, elimina y cambia el orden de los ejercicios dentro de cada unidad con las flechas ↑ ↓ (selecciona «Orden personalizado» y limpia la búsqueda). El orden y las ediciones Markdown se publican en GitHub; los cambios de orden se guardan en bloque.</p></div>
                 <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="ex-btn ex-btn-outline" data-mc325-propose="ejercicios"><i class="fa-solid fa-plus"></i> Subir ejercicio</button><a class="ex-btn ex-btn-outline" href="revision.html"><i class="fa-solid fa-clipboard-check"></i> Revisar aportes</a></div>

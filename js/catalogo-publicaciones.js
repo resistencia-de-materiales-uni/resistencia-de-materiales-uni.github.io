@@ -2,7 +2,7 @@
 (function(){
   const url=new URL('publicaciones-firebase.js?v=20261206-6d2',document.currentScript.src).href;
   const api=()=>import(url);
-  const editorial=()=>import(new URL('editorial-github.js?v=c1',url).href);
+  const editorial=()=>import(new URL('editorial-github.js?v=20261207-gestion1',url).href);
   let retirados={},ordenGit={};
   const vigente=item=>!Object.prototype.hasOwnProperty.call(retirados,String(item.id));
   const ordenEnGit=(s,g)=>Array.isArray(ordenGit[s]?.[g])||ordenGit[s]?.[g]===true;
@@ -13,7 +13,7 @@
   const esAdmin=()=>document.documentElement.dataset.mc325Role==='admin';
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const modoDocente=()=>esAdmin()&&document.documentElement.dataset.mc325Docente==='true';
-  // El orden en edición existe solo en esta pestaña y solo se muestra en Modo Docente.
+  // El orden en edición existe solo en esta pestaña y solo se muestra en modo de edición.
   const ordenes=new Map(), listos=new Set(), bases=new Map(), renders=new Map();
   let borrador=null;
   const cambios=d=>d?.changes||new Map();
@@ -99,7 +99,7 @@
     if(!actuales.includes(key)||(!legacy&&!base?.rows?.some(x=>String(x.id)===String(item.id)))){alert('El artículo no está en el catálogo de GitHub.');return;}
     const previous=cambios(borrador).get(String(item.id));
     try{await (await editorial()).gestionar(seccion,item,borrar,{base,previous,legacy,canFigure:()=>!borrador&&ordenListo(seccion),add(op){
-      if(!modoDocente()||!ordenListo(seccion))throw new Error('Modo Docente desactivado o lote enviado.');
+      if(!modoDocente()||!ordenListo(seccion))throw new Error('modo de edición desactivado o lote enviado.');
       if(borrador&&(borrador.seccion!==seccion||borrador.grupo!==grupo||!mismaLista(borrador.ids,actuales)))throw new Error('La lista cambió. Vuelve a abrir el editor.');
       if(!borrador)borrador=nuevoBorrador(seccion,grupo,actuales);
       if(cambios(borrador).size>=12&&!cambios(borrador).has(String(item.id)))throw new Error('Máximo 12 ediciones o retiradas por lote.');

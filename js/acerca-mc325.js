@@ -20,10 +20,10 @@
       icon.className='fa-solid fa-user-graduate'; icon.setAttribute('aria-hidden','true'); strong.textContent=n; li.append(icon,strong); return li;
     }));
   }
-  function close(){editor.hidden=true; toggle.setAttribute('aria-pressed','false'); toggle.innerHTML='<i class="fa-solid fa-lock" aria-hidden="true"></i> Modo Docente'; baseRevision=null; fieldTeacher.value=''; fieldTeam.value=''; status('about-edit-status','');}
+  function close(){editor.hidden=true; toggle.setAttribute('aria-pressed','false'); toggle.innerHTML='<i class="fa-solid fa-lock" aria-hidden="true"></i> Gestionar proyecto'; baseRevision=null; fieldTeacher.value=''; fieldTeam.value=''; status('about-edit-status','');}
   function sync(){toggle.hidden=!admin()||!loaded; if(!admin())close();}
   new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-mc325-role']});
-  function open(){if(!admin()||!loaded||saving)return; baseRevision=state.revision; fieldTeacher.value=state.docente; fieldTeam.value=state.integrantes; editor.hidden=false; toggle.setAttribute('aria-pressed','true');toggle.innerHTML='<i class="fa-solid fa-lock-open" aria-hidden="true"></i> Cerrar Modo Docente'; fieldTeacher.focus();}
+  function open(){if(!admin()||!loaded||saving)return; baseRevision=state.revision; fieldTeacher.value=state.docente; fieldTeam.value=state.integrantes; editor.hidden=false; toggle.setAttribute('aria-pressed','true');toggle.innerHTML='<i class="fa-solid fa-lock-open" aria-hidden="true"></i> Cerrar gestión'; fieldTeacher.focus();}
   toggle.addEventListener('click',()=>{if(saving)return; if(editor.hidden)open();else close();});
   $('about-cancel').addEventListener('click',()=>{if(!saving)close();});
   function decode(snap){if(!snap.exists())return defaults; const x=snap.data(); if(typeof x.docente!=='string'||typeof x.integrantes!=='string'||!Number.isSafeInteger(x.revision)||x.revision<1||!x.docente.trim()||!names(x.integrantes).length)throw new Error('Créditos compartidos inválidos.');return x;}

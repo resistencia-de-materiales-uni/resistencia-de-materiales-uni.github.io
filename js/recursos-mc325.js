@@ -215,7 +215,7 @@
     if (panel) panel.hidden = !admin;
     const adminButton = $('btn-modo-docente-recursos');
     if (adminButton) {
-      adminButton.innerHTML = '<i class="fa-solid fa-' + (admin?'unlock':'lock') + '"></i> ' + (admin?'Salir de Modo Docente':'Modo Docente');
+      adminButton.innerHTML = '<i class="fa-solid fa-' + (admin?'unlock':'lock') + '"></i> ' + (admin?'Cerrar gestión':'Gestionar recursos');
       adminButton.setAttribute('aria-pressed',String(admin));
     }
     const publish = $('recursos-publicacion');
@@ -341,7 +341,7 @@
     busy=true;render();message('Enviando cambios a GitHub…');
     try{
       const data=await verifyLatest();
-      const api=await import('./editorial-github.js?v=c2');
+      const api=await import('./editorial-github.js?v=20261207-gestion1');
       const result=await api.publicarRecursos(data.recursos,baseSHA);
       queuedId=result.id;
       localStorage.setItem(DRAFT_KEY,JSON.stringify({baseHash,recursos:items,queuedId}));

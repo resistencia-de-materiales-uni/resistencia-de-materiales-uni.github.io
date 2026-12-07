@@ -164,7 +164,7 @@
     text('contacto-sidebar-ciclo', state.current.curso.ciclo);
     text('delegado-descripcion-publica', 'Delegado del curso · Ciclo ' + state.current.curso.ciclo);
     if (state.error) showMessage(state.error, true);
-    else if (!state.initialized) showMessage(state.admin ? 'Importa el respaldo inicial desde Modo Docente para habilitar la edición.' : 'Los datos de contacto aún no han sido inicializados.', false);
+    else if (!state.initialized) showMessage(state.admin ? 'Importa el respaldo inicial desde modo de edición para habilitar la edición.' : 'Los datos de contacto aún no han sido inicializados.', false);
     else hideMessage();
     byId('contacto-importacion').hidden = !state.admin || state.initialized;
     for (const section of ['docente','delegado','curso']) byId('contacto-form-'+section).querySelector('[type=submit]').disabled = !state.admin || !state.initialized;
@@ -207,6 +207,7 @@
     if (!state.admin || state.error) return;
     admin.hidden = !admin.hidden;
     byId('contacto-toggle-admin').setAttribute('aria-expanded', String(!admin.hidden));
+    byId('contacto-toggle-admin').innerHTML=admin.hidden?'<i class="fa-solid fa-lock"></i> Gestionar contacto':'<i class="fa-solid fa-lock-open"></i> Cerrar gestión';
     if (!admin.hidden) populateAll();
   });
   ['docente', 'delegado', 'curso'].forEach(section => {

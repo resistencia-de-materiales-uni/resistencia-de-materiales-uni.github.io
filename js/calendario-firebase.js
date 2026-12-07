@@ -16,3 +16,31 @@ export async function observar(callback,error){await auth.authStateReady();retur
 export async function inicializar(items){const inicial=validar(items);return runTransaction(db,async tx=>{const snap=await tx.get(ref);if(snap.exists())throw new Error('El calendario ya fue inicializado. No se sobrescribió.');tx.set(ref,{items:inicial,actualizado:serverTimestamp()});});}
 export function aplicarCambio(items,accion,evento,anterior){const lista=validar(items);const id=String(evento.id);const i=lista.findIndex(x=>x.id===id);if(accion==='crear'){if(i!==-1)throw new Error('El evento ya existe.');lista.push(normalizar(evento));}else{if(i===-1||JSON.stringify(lista[i])!==JSON.stringify(normalizar(anterior)))throw new Error('Otro administrador modificó este evento. Vuelve a abrirlo antes de guardar.');if(accion==='borrar')lista.splice(i,1);else if(accion==='editar')lista[i]=normalizar(evento);else throw new Error('Acción inválida.');}return validar(lista);}
 export async function cambiar(accion,evento,anterior){return runTransaction(db,async tx=>{const snap=await tx.get(ref);if(!snap.exists())throw new Error('Inicializa el calendario antes de editar.');const items=aplicarCambio(snap.data().items,accion,evento,anterior);tx.update(ref,{items,actualizado:serverTimestamp()});return items;});}
+
+// Retención de siete días calendario (hora de Lima). No depende de la zona del dispositivo.
+export function fechaCorteLima(ahora=new Date()) {
+  const partes=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Lima',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(ahora);
+  const valor=tipo=>partes.find(p=>p.type===tipo).value;
+  const corte=new Date(`${valor('year')}-${valor('month')}-${valor('day')}T00:00:00Z`);
+  corte.setUTCDate(corte.getUTCDate()-7);
+  return corte.toISOString().slice(0,10);
+}
+export function eventoVencido(evento,corte){
+  const fecha=String(evento.end||evento.start||'').slice(0,10);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(fecha))return false;
+  const d=new Date(fecha+'T00:00:00Z');
+  return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===fecha&&fecha<=corte;
+}
+export async function limpiarVencidos(){
+  const corte=fechaCorteLima();
+  // Leer de nuevo dentro de la transacción: preservar cambios simultáneos de otros administradores.
+  return runTransaction(db,async tx=>{
+    const snap=await tx.get(ref);
+    if(!snap.exists())return 0;
+    const actuales=validar(snap.data().items);
+    const vigentes=actuales.filter(e=>!eventoVencido(e,corte));
+    const cantidad=actuales.length-vigentes.length;
+    if(cantidad)tx.update(ref,{items:vigentes,actualizado:serverTimestamp()});
+    return cantidad;
+  });
+}

@@ -1,6 +1,6 @@
 /* MC325 · Interfaz de Ejercicios Resueltos
    Las operaciones de escritura son SOLO locales hasta disponer de Firebase.
-   El botón Modo Docente NO constituye autorización de servidor.
+   El botón modo de edición NO constituye autorización de servidor.
  */
 (function () {
   'use strict';
@@ -220,7 +220,7 @@
     if(estado.admin) $('ex-orden').value='personalizado';
     $('ex-admin').hidden=!estado.admin;
     $('ex-btn-docente').setAttribute('aria-pressed',String(estado.admin));
-    $('ex-btn-docente').innerHTML=estado.admin?'<i class="fa-solid fa-lock-open"></i> Cerrar Modo Docente':'<i class="fa-solid fa-lock"></i> Modo Docente';
+    $('ex-btn-docente').innerHTML=estado.admin?'<i class="fa-solid fa-lock-open"></i> Cerrar gestión':'<i class="fa-solid fa-lock"></i> Gestionar ejercicios';
     if (!estado.admin && estado.editorRol==='clase') cerrarEditor();
     if (!estado.admin) cerrarEditor();
     renderizar();
@@ -589,7 +589,7 @@
     rellenarUnidades();actualizar();
     MC325Publicaciones.observarOrden('ejercicios',renderizar,{rows:estado.publicados});
     await MC325Publicaciones.observar('ejercicios',items=>{estado.nube=items;actualizar();});
-    if(estado.unidades.length)setEstado('Material publicado en GitHub y aportes aprobados disponibles. Las ediciones Markdown y el orden se publican desde Modo Docente.');
+    if(estado.unidades.length)setEstado('Material publicado en GitHub y aportes aprobados disponibles. Las ediciones Markdown y el orden se publican desde modo de edición.');
     // Enlace directo desde el botón «Ejercicios del capítulo» de Materiales.
     // Usa el mismo ID para ejercicios WEB (lector) y PDF (visor modal).
     const ejercicioSolicitado=new URLSearchParams(window.location.search).get('ejercicio');

@@ -144,9 +144,9 @@ export async function descargarRespaldo(op){
 }
 async function admin(){await auth.authStateReady();const u=auth.currentUser;if(!u||await obtenerRol(u)!=='admin'||auth.currentUser?.uid!==u.uid)throw new Error('Se requiere una cuenta administrativa.');return u;}
 async function encolar(op){
-  if(!okMode()||location.origin!==origin)throw new Error('Realiza la operación en Modo Docente desde la página oficial publicada.');
+  if(!okMode()||location.origin!==origin)throw new Error('Realiza la operación en modo de edición desde la página oficial publicada.');
   const u=await admin();const {cabecera,fragmentos}=await empaquetar(op);
-  if(!okMode()||auth.currentUser?.uid!==u.uid)throw new Error('Modo Docente desactivado.');
+  if(!okMode()||auth.currentUser?.uid!==u.uid)throw new Error('modo de edición desactivado.');
   const datos={...cabecera,publico:true,creado:serverTimestamp()};let ref;
   if(!fragmentos.length)ref=await addDoc(collection(db,'gestion_github'),datos);
   else{
@@ -244,7 +244,7 @@ export async function crearExamenPDF(){
     if(!confirm('¿Autorizas publicar estos PDF completos en GitHub público?'))return;
     busy=true;save.disabled=cancel.disabled=true;status.textContent='Preparando documentos y enviando operación…';
     const op={section:'examenes',action:'create_pdf',format:'pdf',title,description,tipo:grupo,pc:numero,ciclo:periodo,catalog:(await catalog('examenes')).version,enunciado:await base64PDF(a),solucion:await base64PDF(b)};
-    if(!modal.isConnected||!okMode())throw new Error('Modo Docente desactivado.');
+    if(!modal.isConnected||!okMode())throw new Error('modo de edición desactivado.');
     const res=await encolar(op);submitted=true;status.textContent=res.msg+' ID de operación: '+res.id;save.remove();form.querySelectorAll('input,select,textarea').forEach(x=>x.disabled=true);
     const link=node('a','Revisar aportes');link.href='revision.html';link.className='mc325-context-action secondary';form.append(link);
   }catch(err){status.textContent='No se pudo publicar: '+err.message;}finally{busy=false;save.disabled=cancel.disabled=false;}};
@@ -282,7 +282,7 @@ export async function gestionar(section,item,borrar=false,staging=null){
 }
 // Una sola operación para la permutación completa de un grupo.
 async function prepararOrden(section,group,ids,base){
-  if(!okMode()||location.origin!==origin)throw new Error('Reordena desde la página oficial en Modo Docente.');
+  if(!okMode()||location.origin!==origin)throw new Error('Reordena desde la página oficial en modo de edición.');
   const c=await catalog(section);
   checkGroupRows(section,group,c.rows,base);
   const k=section==='examenes'?'tipo':'unidad',pref=section==='articulos'?'articulo:':'';

@@ -100,7 +100,7 @@
     }
     $('em-sin-filtros').hidden=total!==0;
     $('em-docente-panel').hidden=!S.docente;
-    $('em-docente').innerHTML=S.docente?'<i class="fa-solid fa-lock-open"></i> Cerrar Modo Docente':'<i class="fa-solid fa-lock"></i> Modo Docente';
+    $('em-docente').innerHTML=S.docente?'<i class="fa-solid fa-lock-open"></i> Cerrar gestión':'<i class="fa-solid fa-lock"></i> Gestionar exámenes';
     $('em-docente').setAttribute('aria-pressed',String(S.docente));
     $('em-descartar').disabled=!hayCambios();
     window.MC325CatalogoLateral={seccion:'examenes',unidades:[],items:TIPOS.flatMap(tipo=>S.items.filter(e=>e.tipo===tipo&&e.formato==='web').sort(ordenar))};
@@ -486,7 +486,7 @@
       mensaje('');
       render();
     });
-    $('em-subir-pdf')?.addEventListener('click',async()=>{if(!S.docente||!MC325Publicaciones.modoDocente())return;try{await (await import('./editorial-github.js?v=c1')).crearExamenPDF();}catch(err){mensaje('No se pudo abrir el editor PDF: '+err.message,true);}});
+    $('em-subir-pdf')?.addEventListener('click',async()=>{if(!S.docente||!MC325Publicaciones.modoDocente())return;try{await (await import('./editorial-github.js?v=20261207-gestion1')).crearExamenPDF();}catch(err){mensaje('No se pudo abrir el editor PDF: '+err.message,true);}});
     $('em-cerrar-editor').addEventListener('click',cerrarEditor);
     $('em-cancelar').addEventListener('click',cerrarEditor);
     $('em-cerrar-aporte').addEventListener('click',()=>{$('em-aporte-resultado').hidden=true;});

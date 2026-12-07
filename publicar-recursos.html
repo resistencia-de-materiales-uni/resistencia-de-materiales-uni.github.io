@@ -29,7 +29,7 @@
     <!-- Modo oscuro persistente: se aplica antes de pintar la página. -->
     <script src="js/tema-mc325.js?v=20261115-02"></script>
     <link rel="stylesheet" href="modo-oscuro.css?v=20261115-05">
-<link rel="stylesheet" href="acceso-mc325.css?v=20261202-auth3"><script src="js/acceso-mc325.js?v=20261206-sin-apuntes1" defer></script></head>
+<link rel="stylesheet" href="acceso-mc325.css?v=20261202-auth3"><script src="js/acceso-mc325.js?v=20261207-gestion1" defer></script></head>
 <body data-mc325-page="publicar-recursos">
 <div class="publicador-mc325">
   <header><h1><i class="fa-solid fa-file-export"></i> Publicar Recursos Adicionales</h1><p>Exportar borradores locales para GitHub Pages</p></header>
@@ -50,11 +50,11 @@
       <li>Comprueba mediante Live Server, preferiblemente en incógnito, que los recursos y su orden sean correctos.</li>
       <li>Revisa <strong>Changes</strong>, realiza Commit y Push origin. Verifica GitHub Pages cuando se despliegue.</li>
     </ol>
-    <p style="font-size:.83rem;color:#666">Si un compañero también modificó <code>data/recursos.json</code>, no lo sobrescribas: compara los registros y fusiona los cambios. El exportador detecta discrepancias entre el borrador y el JSON que sirve tu Live Server, pero no puede detectar automáticamente todos los cambios de GitHub remoto. El Modo Docente todavía no tiene autenticación.</p>
+    <p style="font-size:.83rem;color:#666">Si un compañero también modificó <code>data/recursos.json</code>, no lo sobrescribas: compara los registros y fusiona los cambios. El exportador detecta discrepancias entre el borrador y el JSON que sirve tu Live Server, pero no puede detectar automáticamente todos los cambios de GitHub remoto. El modo de edición todavía no tiene autenticación.</p>
   </main>
 </div>
 <script src="lib/jszip.min.js"></script>
-<script src="js/recursos-mc325.js?v=20261114-recursos-01"></script>
+<script src="js/recursos-mc325.js?v=20261207-gestion1"></script>
 <script>
 (async () => {
   const store=window.MC325Recursos;
@@ -68,7 +68,7 @@
   document.getElementById('resumen-pendiente').textContent = state.error ? 'Error' : state.conflict ? 'Conflicto' : state.pending ? 'Borrador pendiente' : 'Sin cambios';
   if (state.error) {status.textContent='Error: '+state.error;status.className='notice error';}
   else if (state.conflict) {status.textContent='El borrador se creó con un catálogo anterior. Para evitar pérdidas de datos, no puedes exportarlo hasta conciliar las versiones.';status.className='notice error';}
-  else if (!state.pending) {status.textContent='No hay cambios pendientes. Primero crea, edita, elimina u ordena recursos desde Modo Docente.';}
+  else if (!state.pending) {status.textContent='No hay cambios pendientes. Primero crea, edita, elimina u ordena recursos desde modo de edición.';}
   else {status.textContent='Hay cambios pendientes. Se exportará el catálogo completo de Recursos Adicionales.';status.className='notice ok';button.disabled=false;}
   button.addEventListener('click',async()=>{
     button.disabled=true;
