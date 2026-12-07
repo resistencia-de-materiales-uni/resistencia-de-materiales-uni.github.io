@@ -263,6 +263,7 @@
       .trim();
   }
   function renderMarkdown(md,contenedor,nube=false,precompiladoGit=false){
+    MC325Matematicas.limpiar([contenedor]);
     contenedor.replaceChildren();
     if(!window.marked||!window.DOMPurify){
       const p=document.createElement('pre');p.textContent=md;contenedor.appendChild(p);return;
@@ -306,12 +307,12 @@
       if(nube){MC325Publicaciones.tikz(figure,dibujos[i]);return;}
       window.MC325Tikz.mostrarOptimizado(figure,dibujos[i]);
     });
-    if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([contenedor]).catch(console.warn);
+    // El contenido y sus índices se procesan juntos después de construirlos.
   }
   function cambiarVista(vista){
     $('em-vista-lista').hidden=vista!=='lista';
     $('em-lector').hidden=vista!=='lector';
-    if(vista!=='lector') indiceLectura.reset(true);
+    if(vista!=='lector') { MC325Matematicas.limpiar(indiceLectura.destinations); indiceLectura.reset(true); }
     // La vista lectora reemplaza el catálogo completo, no se agrega debajo de él.
     const main=document.querySelector('.content-area');
     main.scrollTo?.({top:0,behavior:'instant'});
@@ -364,11 +365,12 @@
   }
   async function abrirSolucionWeb(e){
     const solicitud=++solicitudLecturaWeb;
+    MC325Matematicas.preparar();
     $('em-lector').dataset.catalogoId=String(e.id);
     cambiarVista('lector');
     $('em-lector-titulo').textContent=e.titulo;
     $('em-lector-meta').textContent=`${e.ciclo} · ${e.tipo==='pc'?'PC'+e.pc:NOMBRES[e.tipo]} · ${e.autor||'Sin autor'} · ${fechaBonita(e.fecha)}`;
-    const out=$('em-lector-contenido');out.textContent='Cargando desarrollo...';
+    const out=$('em-lector-contenido');MC325Matematicas.limpiar([out,...indiceLectura.destinations]);out.textContent='Cargando desarrollo...';
     indiceLectura.reset(true);
     $('em-nav-web').hidden=true;
     vecinoWebAnterior=null;vecinoWebSiguiente=null;
@@ -379,9 +381,7 @@
       renderMarkdown(markdown,out,!!e.publicacionId,!e.publicacionId && (e.tikzEditorial===true || /^firebase-[A-Za-z0-9_-]{1,100}$/.test(String(e.id))));
       crearIndice();
       actualizarNavegacionWeb(e);
-      if(window.MathJax?.typesetPromise && !$('em-lector-indice').hidden){
-        window.MathJax.typesetPromise(indiceLectura.destinations).catch(console.warn);
-      }
+      MC325Matematicas.renderizar([out,...indiceLectura.destinations], () => solicitud===solicitudLecturaWeb);
     }catch(err){
       if(solicitud===solicitudLecturaWeb){out.textContent='No se pudo abrir: '+err.message;$('em-nav-web').hidden=true;}
     }

@@ -157,17 +157,80 @@
         pendientes.set(nodo, tarea); observador.observe(nodo);
     }
     // El motor histórico se conserva como respaldo. Solo se ejecuta si falta un SVG.
-    let turno;
+    let turno, motorTikz, ejecutando = false;
+    const colaOriginal = new Set();
+    function cargarMotorOriginal() {
+        if (motorTikz) return motorTikz;
+        if (!document.getElementById('mc325-tikz-fonts')) {
+            const link=document.createElement('link'); link.id='mc325-tikz-fonts';
+            link.rel='stylesheet';link.href='https://tikzjax.com/v1/fonts.css';document.head.append(link);
+        }
+        motorTikz=new Promise((resolve,reject)=>{
+            const script=document.createElement('script');script.id='mc325-tikz-engine';
+            script.src='https://tikzjax.com/v1/tikzjax.js';script.async=true;
+            const previo=window.onload, auto=window.TikZJaxNoAutostart;
+            // Las versiones con API explícita no deben ejecutar también el arranque automático.
+            window.TikZJaxNoAutostart=true;
+            function restaurar() {
+                const handler=window.onload;
+                if(handler!==previo)window.onload=previo;
+                if(auto===undefined)delete window.TikZJaxNoAutostart;
+                else window.TikZJaxNoAutostart=auto;
+                return handler!==previo && typeof handler==='function' ? handler : null;
+            }
+            script.onload=()=>{
+                const legacy=restaurar();
+                if(legacy)resolve(()=>legacy.call(window));
+                else if(typeof window.TikZJax==='function')resolve(()=>window.TikZJax(document));
+                else {script.remove();reject(new Error('API TikZJax no disponible'));}
+            };
+            script.onerror=()=>{restaurar();script.remove();reject(new Error('No se pudo descargar TikZJax'));};
+            document.head.append(script);
+        });
+        motorTikz.catch(()=>{motorTikz=null;});
+        return motorTikz;
+    }
+    function esperarFiguras(lote) {
+        // Algunas versiones del motor devuelven antes de sustituir todos los scripts.
+        return new Promise((resolve,reject)=>{
+            let timer;
+            const obs=new MutationObserver(comprobar);
+            function terminar(error) {obs.disconnect();clearTimeout(timer);error?reject(error):resolve();}
+            function comprobar(){if(lote.every(n=>!n.isConnected))terminar();}
+            obs.observe(document.body,{childList:true,subtree:true});
+            timer=setTimeout(()=>terminar(new Error('Tiempo agotado al renderizar TikZ')),90000);
+            comprobar();
+        });
+    }
+    function programarOriginal(){clearTimeout(turno);turno=setTimeout(procesarOriginal,60);}
+    async function procesarOriginal() {
+        if(ejecutando)return;
+        // No insertar los scripts nuevos hasta disponer del motor. Así un lote en curso no los captura dos veces.
+        for(const item of colaOriginal)if(!item.contenedor.isConnected || item.marca.parentNode!==item.contenedor)colaOriginal.delete(item);
+        if(!colaOriginal.size)return;
+        ejecutando=true;let lote=[];
+        try {
+            const ejecutar=await cargarMotorOriginal();
+            const items=[...colaOriginal];colaOriginal.clear();
+            lote=items.filter(i=>i.contenedor.isConnected&&i.marca.parentNode===i.contenedor).map(i=>{
+                const script=document.createElement('script');script.type='text/tikz';script.textContent=i.codigo;
+                i.contenedor.replaceChildren(script);return script;
+            });
+            if(lote.length){await Promise.all([Promise.resolve().then(ejecutar),esperarFiguras(lote)]);}
+        } catch(error) {
+            console.warn('MC325 TikZJax:',error);
+            for(const item of colaOriginal) {
+                if(item.marca.parentNode===item.contenedor)item.marca.textContent='No se pudo cargar el motor TikZJax. Recarga la página.';
+            }
+            colaOriginal.clear();
+            for(const script of lote)if(script.isConnected){const aviso=document.createElement('p');aviso.className='tikz-aviso';aviso.textContent='No se pudo generar esta figura. Recarga la página.';script.replaceWith(aviso);}
+        } finally {ejecutando=false;if(colaOriginal.size)programarOriginal();}
+    }
     function respaldo(contenedor, codigo) {
         if (!contenedor.isConnected) return;
-        const script = document.createElement('script'); script.type='text/tikz'; script.textContent=codigo;
-        contenedor.replaceChildren(script);
-        clearTimeout(turno);
-        turno=setTimeout(()=>{
-            const ejecutar=()=>{if(typeof window.onload==='function') window.onload();};
-            if(document.readyState==='complete') ejecutar();
-            else window.addEventListener('load',ejecutar,{once:true});
-        },60);
+        const marca=document.createElement('p');marca.className='tikz-aviso';marca.setAttribute('role','status');
+        marca.textContent='Cargando figura TikZ…';contenedor.replaceChildren(marca);
+        colaOriginal.add({contenedor,codigo,marca});programarOriginal();
     }
     // Comparación y recuperación: conserva el motor anterior para los TikZ tradicionales.
     // No modifica la decisión de utilizar v1/v2 para las figuras ya precompiladas.

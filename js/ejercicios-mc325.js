@@ -349,6 +349,7 @@
     D.eliminarCambio(id,estado.publicados); actualizar();setEstado('El ejercicio se ha retirado del borrador local. Para retirar su versión pública, exporta los cambios.');
   }
   function renderMarkdownSegura(md, contenedor, alPrepararDom, nube=false, precompiladoGit=false) {
+    MC325Matematicas.limpiar([contenedor]);
     contenedor.replaceChildren();
     if(!window.marked || !window.DOMPurify) {const pre=document.createElement('pre');pre.textContent=md;contenedor.appendChild(pre);if(typeof alPrepararDom==='function')alPrepararDom();return;}
     const bloquesTikz=[];const bloques=[];const lineas=[];
@@ -388,13 +389,8 @@
       else if(extra) objetivosMath.push(extra);
     }
     const versionActual=estado.lecturaVersion;
-    if(window.MathJax?.typesetClear) window.MathJax.typesetClear(objetivosMath);
-    if(window.MathJax?.typesetPromise) window.MathJax.typesetPromise(objetivosMath).catch(console.warn);
-    else if(window.MathJax?.startup?.promise) {
-      window.MathJax.startup.promise.then(()=>{
-        if(versionActual===estado.lecturaVersion && window.MathJax?.typesetPromise) return window.MathJax.typesetPromise(objetivosMath);
-      }).catch(console.warn);
-    }
+    MC325Matematicas.renderizar(objetivosMath, () => contenedor.isConnected &&
+      (contenedor.classList.contains('ex-enunciado-markdown') || versionActual===estado.lecturaVersion));
     contenedor.querySelectorAll('[data-ex-tikz]').forEach(el=>{
       
       const idx=Number(el.dataset.exTikz);
@@ -412,12 +408,13 @@
     top:'ex-lector-indice-superior', side:'ex-lector-indice',
     topLinks:'ex-indice-superior-links', sideLinks:'ex-indice-links', back:'ex-ir-inicio'
   });
-  function limpiarIndice() { indiceLectura.reset(true); }
+  function limpiarIndice() { MC325Matematicas.limpiar(indiceLectura.destinations); indiceLectura.reset(true); }
   function crearIndice() { return indiceLectura.build(); }
   // Visor común: el PDF nunca desplaza la página de ejercicios, se abre en una ventana.
   function cerrarModal() {
     const modal=$('ex-modal'); if(modal.hidden)return;
     modal.hidden=true;
+    MC325Matematicas.limpiar([$('ex-modal-contenido')]);
     $('ex-modal-contenido').replaceChildren();
     $('ex-modal-contenido').classList.remove('ex-modal-markdown');
     document.querySelector('#ex-modal .ex-modal-dialog')?.classList.remove('ex-modal-dialog--markdown');
@@ -459,6 +456,7 @@
     if(!tieneEnunciado(e))return;
     try {
       if(tieneEnunciadoMarkdown(e)){
+        MC325Matematicas.preparar();
         const articulo=document.createElement('article');
         articulo.className='ex-markdown ex-enunciado-markdown';
         mostrarModal(`Enunciado · ${e.titulo}`,articulo);
@@ -481,6 +479,7 @@
   async function abrirLector(id) {
     const e=estado.ejercicios.find(x=>String(x.id)===String(id));if(!e)return;
     if(e.formato==='pdf'){await abrirPdf(e);return;}
+    MC325Matematicas.preparar();
     estado.seleccionadoId=e.id;
     $('ex-lector').dataset.catalogoId=String(e.id);
     const version=++estado.lecturaVersion;
@@ -492,7 +491,7 @@
     $('ex-lector-enunciado').hidden=!tieneEnunciado(e);
     const fechaTexto=formatoFecha(e.fecha);
     $('ex-lector-meta').textContent=`${nombreUnidad(e.unidad)} · ${esProblemaPropuesto(e)?'Problemas propuestos · ':''}${e.origen==='clase'?'Hecho en clase':'Aporte de estudiante'} · ${e.autor||'Sin autor'}${fechaTexto?` · ${fechaTexto}`:''}`;
-    const out=$('ex-lector-contenido');out.replaceChildren();out.textContent='Cargando ejercicio...';$('ex-lector-indice').hidden=true;
+    const out=$('ex-lector-contenido');MC325Matematicas.limpiar([out,...indiceLectura.destinations]);out.replaceChildren();out.textContent='Cargando ejercicio...';$('ex-lector-indice').hidden=true;
     try {
       const markdown=e.publicacionId?await MC325Publicaciones.leer(e):await D.obtenerMarkdown(e);
       if (version!==estado.lecturaVersion || String(estado.seleccionadoId)!==String(e.id)) return;

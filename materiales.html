@@ -25,18 +25,17 @@
     </script>
     
     <!-- LIBRERÍAS EXTERNAS -->
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-svg-nofont.js"></script>
+    <script src="js/matematicas-mc325.js?v=mc325-rendimiento-3"></script>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
     <script src="js/datos-mc325.js?v=20261122-capitulos"></script>
-    <script src="js/tablas-placas-carrusel.js?v=20261122-restauracion2" defer></script>
+    <script src="js/tablas-placas-carrusel.js?v=mc325-rendimiento-3" defer></script>
     <script src="js/ejercicios-datos.js"></script>
 <!-- MOTOR TIKZJAX (Agregado para leer los gráficos vectoriales) -->
-    <link rel="stylesheet" type="text/css" href="https://tikzjax.com/v1/fonts.css">
-    <script src="https://tikzjax.com/v1/tikzjax.js"></script>
+    <!-- TikZJax se carga solo cuando falta un SVG precompilado. -->
     <script src="assets/imagenes-optimizadas/manifest.js?v=mc325-rendimiento-2"></script>
     <script src="js/imagenes-mc325.js?v=mc325-rendimiento-2"></script>
-    <script src="js/tikz-precompilado.js?v=mc325-rendimiento-2"></script>
+    <script src="js/tikz-precompilado.js?v=mc325-rendimiento-3"></script>
     <!-- ESTILOS DE LECTURA: afectan únicamente a los artículos, no al resto del sitio -->
     <style>
         @media (max-width: 1350px) {
@@ -1793,7 +1792,7 @@
         }
         function limpiarContenidoLectura() {
             const lector = document.getElementById('lectura-contenido');
-            if (window.MathJax && typeof MathJax.typesetClear === 'function') MathJax.typesetClear([lector]);
+            MC325Matematicas.limpiar([lector, document.getElementById('lectura-indice-superior-enlaces'), document.getElementById('lectura-indice-enlaces')]);
             lector.replaceChildren(); titulosDeLectura = []; indiceLectura.reset();
         }
         function configurarMarcoCapitulos(esPortada, dividido) {
@@ -1808,7 +1807,7 @@
         }
         function pintarPortadaCapitulos(articulo, capitulos) {
             limpiarContenidoLectura(); configurarMarcoCapitulos(true, true);
-            const portada = document.getElementById('lectura-portada'); portada.replaceChildren();
+            const portada = document.getElementById('lectura-portada'); MC325Matematicas.limpiar([portada]); portada.replaceChildren();
             const total = capitulos.filter(c => !c.referencia).length;
             const intro = document.createElement('p'); intro.textContent = total + (total === 1 ? ' capítulo' : ' capítulos') + ' · Desarrollo teórico. Selecciona un capítulo para comenzar la lectura.';
             const h = document.createElement('h2'); h.textContent = 'Contenido del artículo'; portada.append(intro,h);
@@ -1865,6 +1864,8 @@ capitulos.forEach((c,i) => {
             document.getElementById('lectura-indice-superior-enlaces').replaceChildren();
             document.getElementById('lectura-indice-enlaces').replaceChildren();
             mostrarMarcoLectura();
+            const version = versionLectura;
+            MC325Matematicas.renderizar([portada], () => version === versionLectura);
         }
         function construirIndiceCapitulos(lector, articulo, capitulos, actual) {
             indiceLectura.reset();
@@ -1911,6 +1912,7 @@ capitulos.forEach((c,i) => {
             const versionActual = ++versionLectura;
             const articulo = articulosPublicados().find(a => String(a.id) === String(idArticulo));
             if (!articulo) return;
+            MC325Matematicas.preparar();
             const precompiladoGit = !articulo.publicacionId && (articulo.tikzEditorial===true || /^firebase-[A-Za-z0-9_-]{1,100}$/.test(String(articulo.id)));
 
             document.getElementById('vista-lectura-articulo').dataset.catalogoId = String(articulo.id);
@@ -1991,7 +1993,7 @@ capitulos.forEach((c,i) => {
             });
 
             const lector = document.getElementById('lectura-contenido');
-            if (window.MathJax && typeof MathJax.typesetClear === 'function') MathJax.typesetClear([lector]);
+            MC325Matematicas.limpiar([lector, document.getElementById('lectura-indice-superior-enlaces'), document.getElementById('lectura-indice-enlaces')]);
             if(articulo.publicacionId || precompiladoGit){
                 if(!window.DOMPurify){lector.textContent='No se pudo cargar la protección de contenido. Recarga la página.';return;}
                 MC325Imagenes.insertar(lector, DOMPurify.sanitize(marked.parse(contenidoCrudo),{USE_PROFILES:{html:true},FORBID_TAGS:['script','style','iframe','object','embed','form','input','button'],FORBID_ATTR:['style','id','name'],ADD_ATTR:['data-math-block','data-tikz-block']}), articulo.ruta);
@@ -2081,13 +2083,7 @@ capitulos.forEach((c,i) => {
                 document.getElementById('lectura-indice-superior-enlaces'),
                 document.getElementById('lectura-indice-enlaces')
             ].filter(Boolean);
-            if (window.MathJax && typeof MathJax.typesetPromise === 'function') {
-                MathJax.typesetPromise(objetivosMath).catch(error => console.error('Error al mostrar las fórmulas:', error));
-            } else if (window.MathJax && MathJax.startup && MathJax.startup.promise) {
-                MathJax.startup.promise.then(function () {
-                    if (versionActual === versionLectura && typeof MathJax.typesetPromise === 'function') return MathJax.typesetPromise(objetivosMath);
-                }).catch(error => console.error('Error al mostrar las fórmulas:', error));
-            }
+            MC325Matematicas.renderizar(objetivosMath, () => versionActual === versionLectura);
 
             // 9. Montar los nodos <script type="text/tikz"> y despertar el motor de TikZJax.
             lector.querySelectorAll('[data-tikz-block]').forEach(function (contenedorTikz) {
@@ -2109,13 +2105,12 @@ capitulos.forEach((c,i) => {
             ++versionLectura; estadoCapitulos=null; cacheLectura=null;
             const url=new URL(location.href); url.searchParams.delete('articulo'); url.searchParams.delete('capitulo'); url.searchParams.delete('apartado'); url.hash='';
             actualizarURLLectura(url,registrar);
+            MC325Matematicas.limpiar([document.getElementById('lectura-portada')]);
             document.getElementById('lectura-portada').replaceChildren();
             configurarMarcoCapitulos(false,false);
             document.getElementById('vista-lectura-articulo').style.display = 'none';
             document.getElementById('vista-lista-materiales').style.display = 'block';
-            if (window.MathJax && typeof MathJax.typesetClear === 'function') {
-                MathJax.typesetClear([document.getElementById('lectura-contenido')]);
-            }
+            MC325Matematicas.limpiar([document.getElementById('lectura-contenido'), document.getElementById('lectura-indice-superior-enlaces'), document.getElementById('lectura-indice-enlaces')]);
             document.getElementById('lectura-contenido').innerHTML = '';
             document.getElementById('lectura-indice-superior-enlaces').replaceChildren();
             document.getElementById('lectura-indice-enlaces').replaceChildren();

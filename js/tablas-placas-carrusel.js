@@ -40,11 +40,7 @@
         if (ajuste) carril.scrollLeft += ajuste;
         if (desplazar) widget.scrollIntoView({block: 'start', behavior: 'smooth'});
         const panel = paneles[siguiente];
-        if (window.MathJax && typeof window.MathJax.typesetPromise === 'function' && panel) {
-            window.MathJax.typesetPromise([panel]).catch(function (error) {
-                console.warn('No se pudo actualizar una ecuación de la tabla:', error);
-            });
-        }
+        if (panel) MC325Matematicas.renderizar([panel]);
     }
 
     document.addEventListener('click', function (e) {
