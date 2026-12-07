@@ -12,6 +12,8 @@ spec_ext=importlib.util.spec_from_file_location('cola_extensa',Path(__file__).wi
 ext=importlib.util.module_from_spec(spec_ext);spec_ext.loader.exec_module(ext)
 spec_opt=importlib.util.spec_from_file_location('optimizar_tikz',Path(__file__).with_name('optimizar-tikz.py'))
 opt=importlib.util.module_from_spec(spec_opt);spec_opt.loader.exec_module(opt)
+spec_img=importlib.util.spec_from_file_location('imagenes_editoriales',Path(__file__).with_name('imagenes-editoriales.py'))
+img=importlib.util.module_from_spec(spec_img);spec_img.loader.exec_module(img)
 RECEIPTS='data/gestion-github.json'; RETIROS=m.RETIROS
 ID=re.compile(r'[A-Za-z0-9_-]{1,100}\Z'); SHA=re.compile(r'[0-9a-f]{64}\Z')
 def check(ok,msg): m.require(ok,msg)
@@ -195,8 +197,8 @@ def destino_figura(root,op,item,rel):
 
 def plan_single(root,op):
     check(isinstance(op,dict) and ID.fullmatch(str(op.get('opid',''))),'ID inválido')
-    s=op.get('section');act=op.get('action');check(s in m.SECTIONS and act in ('edit','delete','order','figure'),'Operación inválida')
-    fields={'opid','section','action','catalog'}|({'group','ids','docs'} if act=='order' else {'id','source'}|({'title','markdown'} if act=='edit' else {'title','figure','figureSource','code'} if act=='figure' else set()))
+    s=op.get('section');act=op.get('action');check(s in m.SECTIONS and act in ('edit','delete','order','figure','image'),'Operación inválida')
+    fields={'opid','section','action','catalog'}|({'group','ids','docs'} if act=='order' else {'id','source'}|({'title','markdown'} if act=='edit' else {'title','figure','figureSource','code'} if act=='figure' else {'title','imageMode','image','imageSource','alt','format','data'} if act=='image' else set()))
     check(set(op)==fields|({'scope'} if 'scope' in op else set()),'Campos inesperados');check(SHA.fullmatch(str(op['catalog'])),'Versión inválida')
     reg=state(root);check(op['opid'] not in reg['operaciones'],'Operación ya registrada')
     if 'scope' not in op:check(sha(read(root,f'data/{s}.json'))==op['catalog'],'Conflicto: cambió el catálogo. Recarga y solicita otra operación.')
@@ -219,6 +221,11 @@ def plan_single(root,op):
     if 'scope' in op:check(op['scope']=={'item':e},'Conflicto: cambió el registro seleccionado. Recarga y revisa.')
     rel=ruta(root,s,e) if e.get('ruta') and str(e['ruta']).endswith('.md') else None
     check((sha(read(root,rel)) if rel else '')==op['source'],'Conflicto: cambió el archivo fuente.')
+    if act=='image':
+        check(rel is not None and op['title']==e.get('titulo'),'Material o título cambiado.')
+        check(not any(rel in [x.get(k) for k in ('ruta','enunciadoRuta','enunciadoPdfRuta','solucionPdfRuta')] for sec in m.SECTIONS for x in m.catalog(root,sec) if not (sec==s and x['id']==ident)), 'Fuente compartida: edición cancelada.')
+        img.cambio(root,op,e,rel,pub,check,read,m.path)
+        return rows,e,rel,{}
     if act=='figure':
         check(rel is not None and op['title']==e.get('titulo'),'Material o título cambiado.')
         check(not any(rel in [x.get(k) for k in ('ruta','enunciadoRuta','enunciadoPdfRuta','solucionPdfRuta')] for sec in m.SECTIONS for x in m.catalog(root,sec) if not (sec==s and x['id']==ident)), 'Fuente compartida: edición cancelada.')
@@ -316,6 +323,15 @@ def integrate(root,op,out):
     for n in codes:
         p=out/n;check(p.is_file() and not p.is_symlink() and p.stat().st_size<=tikz.MAX_SVG,'SVG inválido');raw=tikz.validar_svg(p.read_bytes());dst=destino_figura(root,op,e,rel) if op.get('action')=='figure' else m.path(root,m.mod.CARPETA+'/'+n);check(not dst.exists() or dst.read_bytes()==raw,'Colisión SVG');svg[n]=raw
     s,act=op['section'],op['action'];cat=m.path(root,f'data/{s}.json')
+    if act=='image':
+        nuevo,dest,raw=img.cambio(root,op,e,rel,pub,check,read,m.path)
+        if dest:
+            f=m.path(root,dest);f.parent.mkdir(parents=True,exist_ok=True)
+            if not f.exists():f.write_bytes(raw)
+        e['revision']=sha(nuevo.encode())[:16]
+        m.path(root,rel).write_bytes(nuevo.encode());cat.write_bytes(m.encode(rows))
+        reg['operaciones'][ident]={'estado':'aplicada','seccion':s,'accion':act}
+        m.path(root,RECEIPTS).write_bytes(m.encode(reg));print('Imagen individual integrada; pendiente despliegue.');return
     if act=='figure':
         nuevo,version,nombre,_,fuente=cambio_figura(root,op,e,rel)
         dst=destino_figura(root,op,e,rel); raw=svg[nombre]

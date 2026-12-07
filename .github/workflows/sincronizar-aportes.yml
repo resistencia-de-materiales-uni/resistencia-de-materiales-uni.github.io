@@ -90,6 +90,11 @@ jobs:
           if [[ -f "$DEST" ]]; then
             if python3 -c 'import json,sys; sys.exit(0 if "opid" in json.load(open(sys.argv[1])) else 1)' "$DEST"; then
               echo 'editorial=true' >> "$GITHUB_OUTPUT"
+              if python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d.get("action")=="image" and d.get("format") in ("png","jpg","webp") else 1)' "$DEST"; then
+                python3 -m venv "$RUNNER_TEMP/mc325-imagenes"
+                "$RUNNER_TEMP/mc325-imagenes/bin/pip" install --disable-pip-version-check --only-binary=:all: Pillow==12.3.0
+                export PATH="$RUNNER_TEMP/mc325-imagenes/bin:$PATH"
+              fi
               # Una edición de texto no necesita construir la imagen Docker.
               if [[ "$(python3 scripts/editorial-github.py necesita-compilar --root . --entrada "$DEST")" == false ]]; then
                 echo 'solo_orden=true' >> "$GITHUB_OUTPUT"
@@ -139,6 +144,12 @@ jobs:
         env:
           EDITORIAL: ${{ needs.preparar.outputs.editorial }}
         run: |
+          DEST="$RUNNER_TEMP/mc325-transferencia/mc325-aporte.json"
+          if python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d.get("action")=="image" and d.get("format") in ("png","jpg","webp") else 1)' "$DEST"; then
+            python3 -m venv "$RUNNER_TEMP/mc325-imagenes"
+            "$RUNNER_TEMP/mc325-imagenes/bin/pip" install --disable-pip-version-check --only-binary=:all: Pillow==12.3.0
+            export PATH="$RUNNER_TEMP/mc325-imagenes/bin:$PATH"
+          fi
           if [[ "$EDITORIAL" == true ]]; then SCRIPT=editorial-github.py; else SCRIPT=integrar-aporte.py; fi
           python3 "scripts/$SCRIPT" compilar --root . --entrada "$RUNNER_TEMP/mc325-transferencia/mc325-aporte.json" --salida "$RUNNER_TEMP/mc325-svg-integrados"
       - name: Adjuntar SVG validados
@@ -172,6 +183,12 @@ jobs:
         env:
           EDITORIAL: ${{ needs.preparar.outputs.editorial }}
         run: |
+          DEST="$RUNNER_TEMP/mc325-transferencia/mc325-aporte.json"
+          if python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d.get("action")=="image" and d.get("format") in ("png","jpg","webp") else 1)' "$DEST"; then
+            python3 -m venv "$RUNNER_TEMP/mc325-imagenes"
+            "$RUNNER_TEMP/mc325-imagenes/bin/pip" install --disable-pip-version-check --only-binary=:all: Pillow==12.3.0
+            export PATH="$RUNNER_TEMP/mc325-imagenes/bin:$PATH"
+          fi
           if [[ "$EDITORIAL" == true ]]; then SCRIPT=editorial-github.py; else SCRIPT=integrar-aporte.py; fi
           python3 "scripts/$SCRIPT" integrar --root . --entrada "$RUNNER_TEMP/mc325-transferencia/mc325-aporte.json" --salida "$RUNNER_TEMP/mc325-svg-integrados"
       - name: Guardar en main mediante push normal
@@ -180,7 +197,7 @@ jobs:
           MAIN=$(git ls-remote origin refs/heads/main | cut -f1)
           test "$MAIN" = "$GITHUB_SHA" || { echo '::error::main cambio durante la compilacion. Reintenta desde main.'; exit 1; }
           git add -- data/articulos.json data/ejercicios.json data/examenes.json data/documentos.json data/gestion-github.json data/retiros-github.json articulos ejercicios examenes
-          for carpeta in assets/tikz-precompilado/v1 assets/tikz-precompilado/v2 assets/tikz-precompilado/v3 assets/tikz-fuentes; do
+          for carpeta in assets/tikz-precompilado/v1 assets/tikz-precompilado/v2 assets/tikz-precompilado/v3 assets/tikz-fuentes assets/imagenes-editoriales; do
             if [[ -d "$carpeta" ]]; then git add -- "$carpeta"; fi
           done
           if git diff --cached --quiet; then echo 'El material ya esta guardado. Sin duplicados.'; exit 0; fi

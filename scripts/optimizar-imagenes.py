@@ -17,7 +17,7 @@ def main():
     p.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[1]); args=p.parse_args()
     root=args.root.resolve(); salida=root/'assets/imagenes-optimizadas'; salida.mkdir(parents=True,exist_ok=True)
     total_original=total_opt=0; manifest={}
-    for directorio in ('articulos','ejercicios','examenes'):
+    for directorio in ('articulos','ejercicios','examenes','assets/imagenes-editoriales'):
         for fuente in sorted((root/directorio).rglob('*')):
             if not fuente.is_file() or fuente.suffix.lower() not in ('.png','.jpg','.jpeg','.webp'): continue
             ruta=fuente.relative_to(root).as_posix()
