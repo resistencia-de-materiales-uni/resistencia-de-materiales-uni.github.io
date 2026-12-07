@@ -99,9 +99,10 @@
                 const [, , ancho, alto] = svg.getAttribute("viewBox").trim().split(/[\s,]+/).map(Number);
                 if (Number.isFinite(ancho) && Number.isFinite(alto) && ancho > 0 && alto > 0) {
                     const esEjemploCastigliano = Boolean(contenedor.closest(".ejemplo-castigliano-figura"));
-                // Mantener la referencia de los propuestos y reducir solo los ejemplos del artículo.
-                const factor = esEjemploCastigliano ? 0.6 / 2 : 1;
-                const escala = Math.min(521 * factor / ancho, 387 * factor / alto);
+                    // Conservar el tamaño nativo del artículo, con un límite de 440 × 380 px.
+                    const escala = esEjemploCastigliano
+                        ? Math.min(4 / 3, 440 / ancho, 380 / alto)
+                        : Math.min(521 / ancho, 387 / alto);
                     svg.setAttribute("width", (ancho * escala).toFixed(2));
                     svg.setAttribute("height", (alto * escala).toFixed(2));
                 }

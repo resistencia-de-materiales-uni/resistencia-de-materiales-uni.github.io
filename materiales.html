@@ -34,7 +34,7 @@
 <!-- MOTOR TIKZJAX (Agregado para leer los gráficos vectoriales) -->
     <link rel="stylesheet" type="text/css" href="https://tikzjax.com/v1/fonts.css">
     <script src="https://tikzjax.com/v1/tikzjax.js"></script>
-    <script src="js/tikz-precompilado.js?v=escala-castigliano-060-seccion-5"></script>
+    <script src="js/tikz-precompilado.js?v=correccion-castigliano-5"></script>
     <!-- ESTILOS DE LECTURA: afectan únicamente a los artículos, no al resto del sitio -->
     <style>
         @media (max-width: 1350px) {
@@ -226,8 +226,21 @@
             line-height: 1.7;
             color: #65717e;
         }
-        .latex-content .ejemplo-castigliano-figura {
-            margin: 1.5rem auto;
+        /* Solo figuras de los ejemplos de Castigliano. */
+        figure.ejemplo-castigliano-figura {
+            width: 100%;
+            max-width: 440px;
+            margin: 1.25rem auto;
+            text-align: center;
+        }
+        figure.ejemplo-castigliano-figura svg,
+        figure.ejemplo-castigliano-figura img,
+        figure.ejemplo-castigliano-figura object {
+            max-width: 100%;
+            max-height: 380px;
+            height: auto;
+            display: block;
+            margin-inline: auto;
         }
         .latex-content .ejemplo-castigliano-figura .tikz-figure {
             margin: 0 auto;
