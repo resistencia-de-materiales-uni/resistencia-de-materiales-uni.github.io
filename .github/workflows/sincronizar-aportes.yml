@@ -90,7 +90,7 @@ jobs:
           if [[ -f "$DEST" ]]; then
             if python3 -c 'import json,sys; sys.exit(0 if "opid" in json.load(open(sys.argv[1])) else 1)' "$DEST"; then
               echo 'editorial=true' >> "$GITHUB_OUTPUT"
-              if python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d.get("action") in ("image","statement") and d.get("format") in ("png","jpg","webp","pdf") else 1)' "$DEST"; then
+              if python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d.get("action") in ("image","statement","create_pdf") and d.get("format") in ("png","jpg","webp","pdf") else 1)' "$DEST"; then
                 python3 -m venv "$RUNNER_TEMP/mc325-imagenes"
                 if python3 -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get("format")=="pdf" else 1)' "$DEST"; then
                   "$RUNNER_TEMP/mc325-imagenes/bin/pip" install --disable-pip-version-check --only-binary=:all: pypdf==7.2.0
@@ -149,7 +149,7 @@ jobs:
           EDITORIAL: ${{ needs.preparar.outputs.editorial }}
         run: |
           DEST="$RUNNER_TEMP/mc325-transferencia/mc325-aporte.json"
-          if python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d.get("action") in ("image","statement") and d.get("format") in ("png","jpg","webp","pdf") else 1)' "$DEST"; then
+          if python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d.get("action") in ("image","statement","create_pdf") and d.get("format") in ("png","jpg","webp","pdf") else 1)' "$DEST"; then
             python3 -m venv "$RUNNER_TEMP/mc325-imagenes"
             if python3 -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get("format")=="pdf" else 1)' "$DEST"; then
               "$RUNNER_TEMP/mc325-imagenes/bin/pip" install --disable-pip-version-check --only-binary=:all: pypdf==7.2.0
@@ -192,7 +192,7 @@ jobs:
           EDITORIAL: ${{ needs.preparar.outputs.editorial }}
         run: |
           DEST="$RUNNER_TEMP/mc325-transferencia/mc325-aporte.json"
-          if python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d.get("action") in ("image","statement") and d.get("format") in ("png","jpg","webp","pdf") else 1)' "$DEST"; then
+          if python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit(0 if d.get("action") in ("image","statement","create_pdf") and d.get("format") in ("png","jpg","webp","pdf") else 1)' "$DEST"; then
             python3 -m venv "$RUNNER_TEMP/mc325-imagenes"
             if python3 -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get("format")=="pdf" else 1)' "$DEST"; then
               "$RUNNER_TEMP/mc325-imagenes/bin/pip" install --disable-pip-version-check --only-binary=:all: pypdf==7.2.0

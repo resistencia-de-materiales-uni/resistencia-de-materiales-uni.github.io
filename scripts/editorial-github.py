@@ -195,6 +195,20 @@ def destino_figura(root,op,item,rel):
     _,version,nombre,_,_=cambio_figura(root,op,item,rel)
     return m.path(root,'assets/tikz-precompilado/'+version+'/'+nombre)
 
+def validar_pdf_estatico(raw):
+    # Validar estructura sin alterar el PDF ni extraer su contenido.
+    check(raw.startswith(b'%PDF-') and raw.rstrip().endswith(b'%%EOF'),'PDF inválido.')
+    from pypdf import PdfReader
+    try:
+        reader=PdfReader(io.BytesIO(raw),strict=True)
+        check(not reader.is_encrypted and 1<=len(reader.pages)<=300,'PDF cifrado, vacío o demasiado extenso.')
+        # Los enunciados deben ser documentos estáticos, no formularios o adjuntos.
+        catalog=reader.trailer['/Root'];check(not any(k in catalog for k in ('/OpenAction','/AA','/AcroForm')),'PDF con acciones o formularios no admitido.')
+        names=catalog.get('/Names');check(not names or not any(k in names.get_object() for k in ('/JavaScript','/EmbeddedFiles')),'PDF con scripts o adjuntos no admitido.')
+        for page in reader.pages:
+            check('/AA' not in page and '/Annots' not in page,'PDF con anotaciones o acciones no admitido.')
+    except Exception as exc:raise pub.Invalid('PDF inválido o no estático.') from exc
+
 def cambio_enunciado(root,op,item):
     """Editar solo un enunciado independiente, sin tocar la solución ni sus archivos."""
     s=op['section'];fmt=op['format'];data=op['data'];old=item.get('enunciadoMarkdown')
@@ -218,18 +232,7 @@ def cambio_enunciado(root,op,item):
     except (ValueError,binascii.Error):raise pub.Invalid('Archivo Base64 inválido.') from None
     check(0<len(raw)<=2097152 and raw!=original,'Archivo vacío, idéntico o superior a 2 MiB.')
     if pdf:
-        # Validar estructura sin alterar el PDF ni extraer su contenido.
-        check(raw.startswith(b'%PDF-') and raw.rstrip().endswith(b'%%EOF'),'PDF inválido.')
-        from pypdf import PdfReader
-        try:
-            reader=PdfReader(io.BytesIO(raw),strict=True)
-            check(not reader.is_encrypted and 1<=len(reader.pages)<=300,'PDF cifrado, vacío o demasiado extenso.')
-            # Los enunciados deben ser documentos estáticos, no formularios o adjuntos.
-            catalog=reader.trailer['/Root'];check(not any(k in catalog for k in ('/OpenAction','/AA','/AcroForm')),'PDF con acciones o formularios no admitido.')
-            names=catalog.get('/Names');check(not names or not any(k in names.get_object() for k in ('/JavaScript','/EmbeddedFiles')),'PDF con scripts o adjuntos no admitido.')
-            for page in reader.pages:
-                check('/AA' not in page and '/Annots' not in page,'PDF con anotaciones o acciones no admitido.')
-        except Exception as exc:raise pub.Invalid('PDF inválido o no estático.') from exc
+        validar_pdf_estatico(raw)
     else:
         from PIL import Image
         try:
@@ -258,8 +261,37 @@ def destino_operacion(root,op,item,rel,n):
     if op.get('action')=='statement':return destinos_enunciado(root,op,item,n)[0]
     return m.path(root,m.mod.CARPETA+'/'+n)
 
+def nuevo_examen_pdf(root,op):
+    check(set(op)=={'opid','section','action','catalog','title','format','tipo','pc','ciclo','description','enunciado','solucion'},'Campos de examen inválidos.')
+    check(op['section']=='examenes' and op['format']=='pdf' and ID.fullmatch(str(op['opid'])) and SHA.fullmatch(str(op['catalog'])),'Operación PDF inválida.')
+    title=op['title'];desc=op['description'];tipo=op['tipo'];pc=op['pc'];ciclo=op['ciclo']
+    check(isinstance(title,str) and 3<=len(title.strip())<=100 and not any(c in '<>&' or ord(c)<32 for c in title),'Título inválido.')
+    check(isinstance(desc,str) and len(desc)<=500 and not any(c in '<>&' or ord(c)<32 for c in desc),'Descripción inválida.')
+    check(tipo in ('pc','parcial','final','sustitutorio') and ((type(pc) is int and 1<=pc<=4) if tipo=='pc' else pc is None),'Tipo de examen o PC inválido.')
+    check(isinstance(ciclo,str) and re.fullmatch(r'[0-9]{4}-[12]',ciclo),'Ciclo inválido.')
+    rows=m.catalog(root,'examenes');reg=state(root);ident='pdf-'+op['opid']
+    check(op['opid'] not in reg['operaciones'] and not any(x['id']==ident for x in rows) and ident not in pub.load_json(m.path(root,RETIROS)),'Examen ya registrado.')
+    item={'id':ident,'tipo':tipo,'pc':pc,'ciclo':ciclo,'titulo':title.strip(),'descripcion':desc.strip(),'autor':'Docente','origen':'docente','formato':'pdf','ruta':None,'enunciadoRuta':None,'enunciadoPdfRuta':None,'solucionPdfRuta':None}
+    files={};total=0
+    for key in ('enunciado','solucion'):
+        data=op[key];check(isinstance(data,str) and len(data)<=4*((2097152+2)//3),'PDF superior a 2 MiB.')
+        if not data:continue
+        try:raw=base64.b64decode(data,validate=True)
+        except (ValueError,binascii.Error):raise pub.Invalid('PDF Base64 inválido.') from None
+        check(0<len(raw)<=2097152,'PDF vacío o superior a 2 MiB.')
+        total+=len(raw);check(total<=3*1024*1024,'Los PDF superan 3 MiB en conjunto.')
+        validar_pdf_estatico(raw)
+        route=f'examenes/pdfs/{ident}-{key}-{sha(raw)}.pdf';path=m.path(root,route)
+        check(not path.exists() or path.read_bytes()==raw,'Colisión de PDF.')
+        item[key+'PdfRuta']=route;files[route]=raw
+    check(bool(files),'Adjunta al menos un PDF.')
+    return rows,item,files
+
 def plan_single(root,op):
     check(isinstance(op,dict) and ID.fullmatch(str(op.get('opid',''))),'ID inválido')
+    if op.get('action')=='create_pdf':
+        rows,item,_=nuevo_examen_pdf(root,op)
+        return rows,item,None,{}
     s=op.get('section');act=op.get('action');check(s in m.SECTIONS and act in ('edit','delete','order','figure','image','statement'),'Operación inválida')
     fields={'opid','section','action','catalog'}|({'group','ids','docs'} if act=='order' else {'id','source'}|({'title','markdown'} if act=='edit' else {'title','figure','figureSource','code'} if act=='figure' else {'title','imageMode','image','imageSource','alt','format','data'} if act=='image' else {'title','format','data','statementSource'} if act=='statement' else set()))
     check(set(op)==fields|({'scope'} if 'scope' in op else set())|(({ 'line','caption'} & set(op)) if act=='image' else set()),'Campos inesperados');check(SHA.fullmatch(str(op['catalog'])),'Versión inválida')
@@ -389,6 +421,15 @@ def integrate(root,op,out):
     for n in codes:
         p=out/n;check(p.is_file() and not p.is_symlink() and p.stat().st_size<=tikz.MAX_SVG,'SVG inválido');raw=tikz.validar_svg(p.read_bytes());dst=destino_operacion(root,op,e,rel,n);check(not dst.exists() or dst.read_bytes()==raw,'Colisión SVG');svg[n]=raw
     s,act=op['section'],op['action'];cat=m.path(root,f'data/{s}.json')
+    if act=='create_pdf':
+        rows,item,files=nuevo_examen_pdf(root,op)
+        item['fecha']=datetime.datetime.now(datetime.timezone.utc).isoformat().replace('+00:00','Z')
+        for route,raw in files.items():
+            path=m.path(root,route);path.parent.mkdir(parents=True,exist_ok=True)
+            if not path.exists():path.write_bytes(raw)
+        rows.append(item);cat.write_bytes(m.encode(rows))
+        reg['operaciones'][ident]={'estado':'aplicada','seccion':s,'accion':act}
+        m.path(root,RECEIPTS).write_bytes(m.encode(reg));print('Examen PDF integrado; pendiente despliegue.');return
     if act=='statement':
         key,value,raw,_=cambio_enunciado(root,op,e)
         if raw is not None:
