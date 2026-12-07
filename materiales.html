@@ -34,7 +34,9 @@
 <!-- MOTOR TIKZJAX (Agregado para leer los gráficos vectoriales) -->
     <link rel="stylesheet" type="text/css" href="https://tikzjax.com/v1/fonts.css">
     <script src="https://tikzjax.com/v1/tikzjax.js"></script>
-    <script src="js/tikz-precompilado.js?v=mc325-rendimiento-1"></script>
+    <script src="assets/imagenes-optimizadas/manifest.js?v=mc325-rendimiento-2"></script>
+    <script src="js/imagenes-mc325.js?v=mc325-rendimiento-2"></script>
+    <script src="js/tikz-precompilado.js?v=mc325-rendimiento-2"></script>
     <!-- ESTILOS DE LECTURA: afectan únicamente a los artículos, no al resto del sitio -->
     <style>
         @media (max-width: 1350px) {
@@ -1992,9 +1994,9 @@ capitulos.forEach((c,i) => {
             if (window.MathJax && typeof MathJax.typesetClear === 'function') MathJax.typesetClear([lector]);
             if(articulo.publicacionId || precompiladoGit){
                 if(!window.DOMPurify){lector.textContent='No se pudo cargar la protección de contenido. Recarga la página.';return;}
-                lector.innerHTML=DOMPurify.sanitize(marked.parse(contenidoCrudo),{USE_PROFILES:{html:true},FORBID_TAGS:['script','style','iframe','object','embed','form','input','button'],FORBID_ATTR:['style','id','name'],ADD_ATTR:['data-math-block','data-tikz-block']});
+                MC325Imagenes.insertar(lector, DOMPurify.sanitize(marked.parse(contenidoCrudo),{USE_PROFILES:{html:true},FORBID_TAGS:['script','style','iframe','object','embed','form','input','button'],FORBID_ATTR:['style','id','name'],ADD_ATTR:['data-math-block','data-tikz-block']}), articulo.ruta);
                 lector.querySelectorAll('a').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer';});
-            }else lector.innerHTML = marked.parse(contenidoCrudo);
+            }else MC325Imagenes.insertar(lector, marked.parse(contenidoCrudo), articulo.ruta);
 
             // 4. Insertar fórmulas de bloque como TEXTO para que MathJax las interprete.
             lector.querySelectorAll('[data-math-block]').forEach(function (bloque) {
@@ -2024,19 +2026,6 @@ capitulos.forEach((c,i) => {
                 parrafo.classList.add('article-figure');
             });
 
-            lector.querySelectorAll('img').forEach(function (img) {
-                img.loading = 'lazy';
-                const src = img.getAttribute('src') || '';
-                if (articulo.ruta && src && !/^(?:[a-z]+:|\/|#)/i.test(src)) {
-                    const alternativaRaiz = new URL(src, document.baseURI).href;
-                    img.onerror = function () {
-                        img.onerror = null;
-                        if (img.src !== alternativaRaiz) img.src = alternativaRaiz;
-                    };
-                    const urlOriginal = new URL(src, new URL(articulo.ruta, document.baseURI)).href;
-                    if (!window.MC325Tikz.optimizarImagen(img,urlOriginal)) img.src = urlOriginal;
-                } else if (src) { window.MC325Tikz.optimizarImagen(img,src); }
-            });
 
             // Agrupar gráfico + leyenda explícita (a), gráfico + leyenda (b), ...
             // antes de montar TikZ. No modificar los bloques fuente ni sus hashes.

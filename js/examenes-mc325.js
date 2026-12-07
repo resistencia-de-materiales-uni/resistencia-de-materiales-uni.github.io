@@ -238,7 +238,8 @@
       else if(!D.rutaSegura(ruta,imagen?'imagen':'pdf'))throw new Error('No hay archivo publicado o la ruta no es válida.');
       const node=document.createElement(imagen?'img':'iframe');
       if(imagen)node.alt=`Enunciado antiguo de ${e.titulo}`;else node.title=`PDF completo (todas las páginas): ${e.titulo}`;
-      node.src=url;abrirModal(`${soloPdfEnunciado?'Documento PDF':tipo==='enunciado'?'Enunciado':'Solución'} · ${e.titulo}`,node);
+      if(imagen) MC325Imagenes.asignar(node,url); else node.src=url;
+      abrirModal(`${soloPdfEnunciado?'Documento PDF':tipo==='enunciado'?'Enunciado':'Solución'} · ${e.titulo}`,node);
       if(esBlob)S.modalUrl=url;
     }catch(err){mensaje(err.message,true);}
   }
@@ -276,10 +277,10 @@
     });
     raw=raw.replace(/\$\$([\s\S]+?)\$\$/g,(_,tex)=>`\n\n<div class="ex-mathblock" data-em-math="${bloques.push(tex)-1}"></div>\n\n`);
     raw=raw.replace(/\$((?:\\.|[^$\n])+?)\$/g,(_,tex)=>`EMINLINEFORMULA${inline.push(tex)-1}FIN`);
-    contenedor.innerHTML=window.DOMPurify.sanitize(window.marked.parse(raw),{
+    MC325Imagenes.insertar(contenedor, window.DOMPurify.sanitize(window.marked.parse(raw),{
       USE_PROFILES:{html:true},ADD_ATTR:['data-em-math','data-em-tikz'],
       FORBID_TAGS:['script','iframe','object','embed','style',...(nube||precompiladoGit?['form','input','button','select','textarea']:[])],FORBID_ATTR:['style',...(nube||precompiladoGit?['id','name']:[])]
-    });
+    }), null, 'Ilustración del examen');
     contenedor.querySelectorAll('[data-em-math]').forEach(el=>{
       el.textContent=`$$${bloques[Number(el.dataset.emMath)]}$$`;
       el.removeAttribute('data-em-math');
@@ -290,10 +291,6 @@
     contenedor.querySelectorAll('a').forEach(a=>{
       if(!/^https?:$/i.test(a.protocol))a.removeAttribute('href');
       else {a.target='_blank';a.rel='noopener noreferrer';}
-    });
-    contenedor.querySelectorAll('img').forEach(img=>{
-      img.loading='lazy';
-      img.alt=img.alt||'Ilustración del examen';
     });
     contenedor.querySelectorAll('p').forEach(p=>{
       if(/^Figura\s+(?:(?:N(?:[.º°]|o\.?)?|N[úu]mero)\s*)?\d/i.test(p.textContent.trim()))p.classList.add('article-caption');

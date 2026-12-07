@@ -373,7 +373,7 @@
     });
     preparado=preparado.replace(/\$((?:\\.|[^$\n])+?)\$/g,(_match,tex)=>`EXINLINEFORMULA${lineas.push(tex)-1}FIN`);
     const html=window.marked.parse(preparado);
-    contenedor.innerHTML=window.DOMPurify.sanitize(html,{USE_PROFILES:{html:true},ADD_ATTR:['data-ex-tikz','data-ex-math'],FORBID_TAGS:['style','script','iframe','object','embed',...(nube||precompiladoGit?['form','input','button','select','textarea']:[])],FORBID_ATTR:['style',...(nube||precompiladoGit?['id','name']:[])]});
+    MC325Imagenes.insertar(contenedor, window.DOMPurify.sanitize(html,{USE_PROFILES:{html:true},ADD_ATTR:['data-ex-tikz','data-ex-math'],FORBID_TAGS:['style','script','iframe','object','embed',...(nube||precompiladoGit?['form','input','button','select','textarea']:[])],FORBID_ATTR:['style',...(nube||precompiladoGit?['id','name']:[])]}), null, 'Ilustración del ejercicio');
     contenedor.querySelectorAll('[data-ex-math]').forEach(el=>{
       const idx=Number(el.dataset.exMath);if(Number.isInteger(idx)&&idx>=0&&idx<bloques.length)el.textContent=`$$${bloques[idx]}$$`;
     });
@@ -381,7 +381,6 @@
     while(walk.nextNode())if(walk.currentNode.nodeValue.includes('EXINLINEFORMULA'))nodos.push(walk.currentNode);
     nodos.forEach(nodo=>{nodo.nodeValue=nodo.nodeValue.replace(/EXINLINEFORMULA(\d+)FIN/g,(match,i)=>lineas[Number(i)]===undefined?match:`$${lineas[Number(i)]}$`);});
     contenedor.querySelectorAll('a').forEach(a=>{if(a.href?.startsWith('javascript:'))a.removeAttribute('href');else if(a.href){a.target='_blank';a.rel='noopener noreferrer';}});
-    contenedor.querySelectorAll('img').forEach(img=>{img.loading='lazy';img.alt=img.alt||'Ilustración del ejercicio';});
     const objetivosMath=[contenedor];
     if(typeof alPrepararDom==='function') {
       const extra=alPrepararDom();
@@ -474,7 +473,7 @@
       } else if(!rutaImagenValida(url)) throw new Error('Ruta de imagen no válida.');
       const imagen=document.createElement('img');
       imagen.alt=`Enunciado completo de ${e.titulo}`;
-      imagen.src=url;
+      MC325Imagenes.asignar(imagen,url);
       mostrarModal(`Enunciado · ${e.titulo}`,imagen);
       if(url.startsWith('blob:'))estado.modalUrl=url;
     } catch(err){alert('No se pudo abrir el enunciado: '+err.message);}
@@ -513,7 +512,7 @@
             imagenEnunciado.addEventListener('load',()=>URL.revokeObjectURL(url),{once:true});
             imagenEnunciado.addEventListener('error',()=>URL.revokeObjectURL(url),{once:true});
             imagenEnunciado.src=url;
-          } else if(rutaImagenValida(e.enunciadoRuta)) imagenEnunciado.src=e.enunciadoRuta;
+          } else if(rutaImagenValida(e.enunciadoRuta)) MC325Imagenes.asignar(imagenEnunciado,e.enunciadoRuta);
         } catch(err) {console.warn('Enunciado no disponible:',err);imagenEnunciado=null;}
       }
       if(version!==estado.lecturaVersion || String(estado.seleccionadoId)!==String(e.id))return;

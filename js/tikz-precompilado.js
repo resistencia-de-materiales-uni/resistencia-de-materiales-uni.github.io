@@ -177,7 +177,7 @@
         contenedor.replaceChildren(marca);
         if (new URLSearchParams(location.search).get('tikzOriginal') === '1') { respaldo(contenedor,codigo); return; }
         let id, caja;
-        try { id=await clave(codigo); caja=(await leerManifiesto())[id]; } catch (_) { /* Live Server o navegador sin crypto */ }
+        try { const [hash,indice]=await Promise.all([clave(codigo),leerManifiesto()]); id=hash; caja=indice[id]; } catch (_) { /* Live Server o navegador sin crypto */ }
         if (!contenedor.isConnected || marca.parentNode!==contenedor) return;
         if (!cajaValida(caja)) {
             respaldo(contenedor,codigo); return;
