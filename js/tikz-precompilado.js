@@ -100,7 +100,7 @@
                 if (Number.isFinite(ancho) && Number.isFinite(alto) && ancho > 0 && alto > 0) {
                     const esEjemploCastigliano = Boolean(contenedor.closest(".ejemplo-castigliano-figura"));
                 // Mantener la referencia de los propuestos y reducir solo los ejemplos del artículo.
-                const factor = esEjemploCastigliano ? 1.15 / 2 : 1;
+                const factor = esEjemploCastigliano ? 0.95 / 2 : 1;
                 const escala = Math.min(521 * factor / ancho, 387 * factor / alto);
                     svg.setAttribute("width", (ancho * escala).toFixed(2));
                     svg.setAttribute("height", (alto * escala).toFixed(2));
