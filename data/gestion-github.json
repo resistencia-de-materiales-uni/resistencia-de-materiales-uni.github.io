@@ -29,6 +29,11 @@
       "estado": "aplicada",
       "seccion": "articulos",
       "accion": "batch"
+    },
+    "zZXQjR64xfGfzuz3fefA": {
+      "estado": "aplicada",
+      "seccion": "articulos",
+      "accion": "batch"
     }
   },
   "orden": {
@@ -44,6 +49,12 @@
         "articulo:1795193200001",
         "articulo:1795193200002",
         "articulo:1795193200003"
+      ],
+      "unidad8": [
+        "articulo:1795655894627",
+        "articulo:1796143019536",
+        "articulo:1796143038884",
+        "articulo:1796143145544"
       ]
     }
   },
