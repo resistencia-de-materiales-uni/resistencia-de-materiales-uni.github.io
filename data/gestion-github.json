@@ -74,6 +74,11 @@
       "estado": "aplicada",
       "seccion": "articulos",
       "accion": "batch"
+    },
+    "W3dTj1zwj7pZSyFUVpfk": {
+      "estado": "aplicada",
+      "seccion": "ejercicios",
+      "accion": "order"
     }
   },
   "orden": {
@@ -94,6 +99,14 @@
         "articulo:1796143019536",
         "articulo:1796143038884",
         "articulo:1796143145544"
+      ]
+    },
+    "ejercicios": {
+      "unidad8": [
+        "3e78073c-b562-4701-8f8b-fc919d58e766",
+        "57b51b5a-59dc-4308-92d5-b47a13301208",
+        "6e80bfc0-4fd2-4083-98fb-3d1754a94761",
+        "eee8430e-0a65-4b51-befc-f24f5e9db16e"
       ]
     }
   },
