@@ -22325,15 +22325,15 @@ Esta última relación introduce el esfuerzo cortante que actúa dentro del plan
 
 Integrando a lo largo de la sección:
 
-$$ M_x = \frac{E}{1-\nu^2}\left(\frac{\partial^2 w}{\partial x^2} + \nu\frac{\partial^2 w}{\partial y^2}\right)\int_{-h/2}^{h/2} z\,dz $$
+$$ M_x = \frac{E}{1-\nu^2}\left(\frac{\partial^2 w}{\partial x^2} + \nu\frac{\partial^2 w}{\partial y^2}\right)\int_{-\frac{h}{2}}^{\frac{h}{2}} z\,dz $$
 
 $$ M_x = \frac{Eh^3}{12(1-\nu^2)}\left(\frac{\partial^2 w}{\partial x^2} + \nu\frac{\partial^2 w}{\partial y^2}\right) = D\left(\frac{\partial^2 w}{\partial x^2} + \nu\frac{\partial^2 w}{\partial y^2}\right) $$
 
-$$ M_y = \int_{-h/2}^{h/2}\sigma_y z\,dz = \frac{E}{1-\nu^2}\left(\frac{\partial^2 w}{\partial y^2} + \nu\frac{\partial^2 w}{\partial x^2}\right)\int_{-h/2}^{h/2} z^2\,dz $$
+$$ M_y = \int_{-\frac{h}{2}}^{\frac{h}{2}}\sigma_y z\,dz = \frac{E}{1-\nu^2}\left(\frac{\partial^2 w}{\partial y^2} + \nu\frac{\partial^2 w}{\partial x^2}\right)\int_{-\frac{h}{2}}^{\frac{h}{2}} z^2\,dz $$
 
 $$ M_y = \frac{Eh^3}{12(1-\nu^2)}\left(\frac{\partial^2 w}{\partial y^2} + \nu\frac{\partial^2 w}{\partial x^2}\right) = D\left(\frac{\partial^2 w}{\partial y^2} + \nu\frac{\partial^2 w}{\partial x^2}\right) $$
 
-$$ M_{xy} = \int_{-h/2}^{h/2}\tau_{xy} z\,dz = \frac{E}{1+\nu}\frac{\partial^2 w}{\partial x\partial y}\int_{-h/2}^{h/2} z^2\,dz $$
+$$ M_{xy} = \int_{-\frac{h}{2}}^{\frac{h}{2}}\tau_{xy} z\,dz = \frac{E}{1+\nu}\frac{\partial^2 w}{\partial x\partial y}\int_{-\frac{h}{2}}^{\frac{h}{2}} z^2\,dz $$
 
 $$ M_{xy} = \frac{Eh^3}{12(1-\nu^2)}(1+\nu)\frac{\partial^2 w}{\partial x\partial y} = D(1+\nu)\frac{\partial^2 w}{\partial x\partial y} $$
 
@@ -23095,7 +23095,7 @@ Finalmente, debido a las hipótesis realizadas para el desarrollo de la teoría 
 
 $$ (\tau_{xz})_{\max} = \frac{3Q_x}{2h}, \qquad (\tau_{yz})_{\max} = \frac{3Q_y}{2h} $$
 
-El factor $3/2$ corresponde a la relación entre el valor máximo de una distribución parabólica y su valor medio a través del espesor. Aquí $h$ es el espesor de la placa. Por ello, una misma resultante cortante produce un mayor esfuerzo cuando actúa en una sección de menor espesor.
+El factor $\frac{3}{2}$ corresponde a la relación entre el valor máximo de una distribución parabólica y su valor medio a través del espesor. Aquí $h$ es el espesor de la placa. Por ello, una misma resultante cortante produce un mayor esfuerzo cuando actúa en una sección de menor espesor.
 
 ---
 
@@ -23313,7 +23313,7 @@ La misma carga y las mismas dimensiones pueden producir deflexiones distintas si
 
 Un apoyo empotrado corresponde a una condición física en la que la losa se encuentra rígidamente confinada dentro de un soporte de elevada rigidez, el cual restringe por completo todos sus grados de libertad tanto traslacionales como rotacionales. Es decir, la losa no puede desplazarse ni girar en dicho borde, tal como se muestra en la imagen siguiente.
 
-Bajo estas condiciones, si el borde empotrado está definido por la ecuación $x = a$, entonces la deflexión vertical $w(a,y)$ será necesariamente igual a cero, y el giro en dirección normal al borde, representado por $\partial w(a,y)/\partial x$, también será igual a cero:
+Bajo estas condiciones, si el borde empotrado está definido por la ecuación $x = a$, entonces la deflexión vertical $w(a,y)$ será necesariamente igual a cero, y el giro en dirección normal al borde, representado por $\frac{\partial w(a,y)}{\partial x}$, también será igual a cero:
 
 $$ \left.\omega\right|_{x=a} = 0 $$
 
@@ -23495,11 +23495,11 @@ $$ \int_0^b \sin\left(\frac{n\pi y}{b}\right)\sin\left(\frac{n'\pi y}{b}\right)d
 
 La ortogonalidad significa que, al multiplicar e integrar dos funciones seno de índices distintos, el resultado se anula. Esto permite separar un coeficiente concreto de todos los demás: al integrar, desaparecen los términos que no comparten su índice.
 
-Multiplicando la ecuación de interés por la función $\sin(n'\pi y / b)$ a ambos lados e integrando de $0$ a $b$, se tiene la siguiente expresión:
+Multiplicando la ecuación de interés por la función $\sin\left(\frac{n'\pi y}{b}\right)$ a ambos lados e integrando de $0$ a $b$, se tiene la siguiente expresión:
 
 $$ \int_0^b f(x,y)\sin\left(\frac{n'\pi y}{b}\right)dy = \sum_{m=1}^{\infty} a_{mn'}\frac{b}{2}\sin\left(\frac{m\pi x}{a}\right) $$
 
-Si esta expresión se multiplica ahora por la función $\sin(m'\pi y / b)$, se obtiene una expresión que brinda los coeficientes buscados en función de una integral doble:
+Si esta expresión se multiplica ahora por la función $\sin\left(\frac{m'\pi y}{b}\right)$, se obtiene una expresión que brinda los coeficientes buscados en función de una integral doble:
 
 $$ \int_0^a\int_0^b f(x,y)\sin\left(\frac{m'\pi x}{a}\right)\sin\left(\frac{n'\pi y}{b}\right)dx\,dy = \frac{ab}{4}a_{m'n'} $$
 
@@ -23565,7 +23565,7 @@ $$ x = \frac{a}{2}, \qquad y = \frac{b}{2} $$
 
 $$ \omega = \frac{16q_0}{\pi^6 D}\sum_{m=1}^{\infty}\sum_{n=1}^{\infty}\frac{1}{mn\left(\dfrac{m^2}{a^2}+\dfrac{n^2}{b^2}\right)^2}\sin\left(\frac{m\pi}{2}\right)\sin\left(\frac{n\pi}{2}\right) $$
 
-Las dos últimas expresiones corresponden a evaluar la serie en el centro geométrico de la placa. En ese punto se reemplazan $x$ por $a/2$ e $y$ por $b/2$; por eso los argumentos de los senos pasan a ser múltiplos de $\pi/2$.
+Las dos últimas expresiones corresponden a evaluar la serie en el centro geométrico de la placa. En ese punto se reemplazan $x$ por $\frac{a}{2}$ e $y$ por $\frac{b}{2}$; por eso los argumentos de los senos pasan a ser múltiplos de $\frac{\pi}{2}$.
 
 #### Cálculo de los momentos flectores en dirección X
 
@@ -23694,17 +23694,17 @@ w = \frac{4qa^4}{\pi^5 D}\sum_{m=1,3,5,\ldots}^{\infty}\frac{1}{m^5}\Biggl[
 \Biggr]\sin\!\left(\dfrac{m\pi x}{a}\right)
 \end{aligned} $$
 
-La deflexión máxima se da en el centro de la placa, es decir cuando $x = a/2$ y $y = 0$:
+La deflexión máxima se da en el centro de la placa, es decir cuando $x = \frac{a}{2}$ y $y = 0$:
 
-$$ w_{\max} = \frac{4qa^4}{\pi^5 D}\sum_{m=1,3,5,\ldots}^{\infty}\frac{(-1)^{(m-1)/2}}{m^5}\left(1 - \frac{\alpha_m\tanh\alpha_m + 2}{2\cosh\alpha_m}\right) $$
+$$ w_{\max} = \frac{4qa^4}{\pi^5 D}\sum_{m=1,3,5,\ldots}^{\infty}\frac{(-1)^{\frac{m-1}{2}}}{m^5}\left(1 - \frac{\alpha_m\tanh\alpha_m + 2}{2\cosh\alpha_m}\right) $$
 
-Para evaluar la serie en el centro se sustituye $x = a/2$ e $y = 0$. En particular, la función seno de la dirección $x$ alterna de signo cuando se consideran índices impares sucesivos. La deflexión máxima se obtiene sumando las contribuciones de esos términos.
+Para evaluar la serie en el centro se sustituye $x = \frac{a}{2}$ e $y = 0$. En particular, la función seno de la dirección $x$ alterna de signo cuando se consideran índices impares sucesivos. La deflexión máxima se obtiene sumando las contribuciones de esos términos.
 
 Separando el segundo término de la expresión obtenemos una serie que nos da la deflexión máxima en el centro de la placa:
 
-$$ w_{\max} = \frac{5}{384}\frac{qa^4}{D} - \frac{4qa^4}{\pi^5 D}\sum_{m=1,3,5,\ldots}^{\infty}\frac{(-1)^{(m-1)/2}}{m^5}\cdot\frac{\alpha_m\tanh\alpha_m + 2}{2\cosh\alpha_m} $$
+$$ w_{\max} = \frac{5}{384}\frac{qa^4}{D} - \frac{4qa^4}{\pi^5 D}\sum_{m=1,3,5,\ldots}^{\infty}\frac{(-1)^{\frac{m-1}{2}}}{m^5}\cdot\frac{\alpha_m\tanh\alpha_m + 2}{2\cosh\alpha_m} $$
 
-La primera parte de esta expresión depende de $qa^4/D$. La segunda contiene una serie que modifica esa contribución de acuerdo con las dimensiones de la placa y la forma en que se satisfacen sus condiciones de borde.
+La primera parte de esta expresión depende de $\frac{qa^4}{D}$. La segunda contiene una serie que modifica esa contribución de acuerdo con las dimensiones de la placa y la forma en que se satisfacen sus condiciones de borde.
 
 Para el caso de una placa cuadrada y tomando los siguientes términos, se tiene que:
 
@@ -23712,4 +23712,4 @@ $$ \alpha_1 = \frac{\pi}{2}, \qquad \alpha_3 = \frac{3\pi}{2} $$
 
 $$ w_{\max} = \frac{5}{384}\frac{qa^4}{D} - \frac{4qa^4}{\pi^5 D}(0.68562 - 0.00025 + \cdots) = 0.00406\frac{qa^4}{D} $$
 
-El resultado está expresado mediante un coeficiente numérico multiplicado por $qa^4/D$. Para una placa con dimensiones, material, espesor y carga conocidos, basta evaluar esa relación con unidades coherentes.
+El resultado está expresado mediante un coeficiente numérico multiplicado por $\frac{qa^4}{D}$. Para una placa con dimensiones, material, espesor y carga conocidos, basta evaluar esa relación con unidades coherentes.

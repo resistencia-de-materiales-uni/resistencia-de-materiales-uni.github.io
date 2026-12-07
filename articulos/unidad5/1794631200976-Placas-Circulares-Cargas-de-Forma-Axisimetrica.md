@@ -79,7 +79,7 @@ En estas relaciones, $w$ representa la deflexión transversal, $r$ es la distanc
 
 La primera relación mide cómo cambia la pendiente de la superficie cuando nos desplazamos radialmente. Si dos puntos cercanos tienen pendientes distintas, la superficie presenta curvatura en esa dirección. Por eso aparece la segunda derivada de la deflexión. La segunda relación describe la curvatura en la dirección circunferencial: a una misma distancia del centro, el giro de la superficie también influye en cómo se curva la placa alrededor de la circunferencia.
 
-El signo negativo que aparece delante de las derivadas de $w$ responde a la convención de giro adoptada. En particular, el giro se relaciona con el cambio de deflexión mediante $\varphi = -dw/dr$. Así se pueden expresar las curvaturas directamente en función del giro, tal como indican las igualdades anteriores.
+El signo negativo que aparece delante de las derivadas de $w$ responde a la convención de giro adoptada. En particular, el giro se relaciona con el cambio de deflexión mediante $\varphi = -\frac{dw}{dr}$. Así se pueden expresar las curvaturas directamente en función del giro, tal como indican las igualdades anteriores.
 
 ---
 
@@ -262,7 +262,7 @@ Del equilibrio entre momentos y fuerzas cortantes nos brinda la ecuación difere
 
 $$ M_r + \frac{dM_r}{dr}\cdot r - M_t + Qr = 0 $$
 
-Esta expresión se obtiene al exigir que la suma de los momentos sobre el pequeño elemento sea nula. El término que contiene $dM_r/dr$ tiene en cuenta que el momento radial puede variar de un radio a otro. El momento circunferencial $M_t$ interviene porque el elemento pertenece a una superficie curva, y $Q$ representa la fuerza cortante transversal por unidad de longitud de circunferencia. La distancia $r$ aparece como parte de la geometría y de los brazos de las acciones consideradas.
+Esta expresión se obtiene al exigir que la suma de los momentos sobre el pequeño elemento sea nula. El término que contiene $\frac{dM_r}{dr}$ tiene en cuenta que el momento radial puede variar de un radio a otro. El momento circunferencial $M_t$ interviene porque el elemento pertenece a una superficie curva, y $Q$ representa la fuerza cortante transversal por unidad de longitud de circunferencia. La distancia $r$ aparece como parte de la geometría y de los brazos de las acciones consideradas.
 
 Sustituyendo los momentos flectores radiales y transversales en función del giro de las secciones se tiene:
 
@@ -340,7 +340,7 @@ Finalmente, integrando se obtiene la ecuación de las deflexiones radiales para 
 
 $$ w = \frac{qr^4}{64D} + \frac{C_1 r^2}{4} + C_2\log\frac{r}{a} + C_3 $$
 
-Esta es una solución general para el caso de carga uniforme antes de imponer las restricciones particulares. Las constantes $C_1$, $C_2$ y $C_3$ quedan por determinar. El término logarítmico aparece al integrar $1/r$ y se escribe con el cociente $r/a$, que no tiene unidades. El símbolo $a$ representa el radio exterior de la placa.
+Esta es una solución general para el caso de carga uniforme antes de imponer las restricciones particulares. Las constantes $C_1$, $C_2$ y $C_3$ quedan por determinar. El término logarítmico aparece al integrar $\frac{1}{r}$ y se escribe con el cociente $\frac{r}{a}$, que no tiene unidades. El símbolo $a$ representa el radio exterior de la placa.
 
 Ahora se estudiarán distintas condiciones de contorno. Se empezará con el caso de placa circular con bordes empotrados.
 
@@ -362,7 +362,7 @@ La primera ecuación no deja opción:
 
 $$ C_2 = 0 $$
 
-El término $C_2/r$ no puede mantenerse en el centro, porque crecería sin límite cuando $r$ se aproxima a cero, salvo que su coeficiente sea nulo. Al establecer $C_2 = 0$ desaparece también el término logarítmico de la deflexión.
+El término $\frac{C_2}{r}$ no puede mantenerse en el centro, porque crecería sin límite cuando $r$ se aproxima a cero, salvo que su coeficiente sea nulo. Al establecer $C_2 = 0$ desaparece también el término logarítmico de la deflexión.
 
 La segunda ecuación nos muestra que:
 
@@ -422,7 +422,7 @@ Los esfuerzos radiales máximos se pueden encontrar a partir de estas expresione
 
 $$ (\sigma_r)_{\max} = -\frac{6 M_r}{h^2} = \frac{3}{4}\frac{qa^2}{h^2} $$
 
-En esta relación, $h$ es el espesor de la placa. El esfuerzo de flexión se relaciona con el momento mediante el factor $6/h^2$, habitual cuando se considera la distribución lineal de esfuerzos normales a través de una sección rectangular de ancho unitario. El valor mostrado utiliza el momento radial correspondiente al borde empotrado. El resultado permite ver que, para las mismas cargas y dimensiones en planta, el esfuerzo aumenta cuando disminuye el espesor.
+En esta relación, $h$ es el espesor de la placa. El esfuerzo de flexión se relaciona con el momento mediante el factor $\frac{6}{h^2}$, habitual cuando se considera la distribución lineal de esfuerzos normales a través de una sección rectangular de ancho unitario. El valor mostrado utiliza el momento radial correspondiente al borde empotrado. El resultado permite ver que, para las mismas cargas y dimensiones en planta, el esfuerzo aumenta cuando disminuye el espesor.
 
 Finalmente, se muestra la variación del esfuerzo radial y tangencial:
 
@@ -490,7 +490,7 @@ Finalmente, se muestra la variación del esfuerzo radial y tangencial:
 
 Figura 5: Variación de los esfuerzos radial y tangencial a lo largo del radio de una placa circular empotrada.
 
-El eje horizontal del gráfico corresponde al cociente $r/a$: en $r/a = 0$ estamos en el centro y en $r/a = 1$ se encuentra el borde. Las curvas $\sigma_r$ y $\sigma_t$ representan los esfuerzos radial y tangencial. Ambas comienzan con el mismo valor en el centro, pero disminuyen a ritmos distintos a medida que aumenta el radio. Los valores señalados aproximadamente como $0.628$ y $0.827$ indican dónde cada curva cruza el eje horizontal para el caso representado. Al llegar al empotramiento, los esfuerzos asociados a la flexión son negativos según la convención del gráfico.
+El eje horizontal del gráfico corresponde al cociente $\frac{r}{a}$: en $\frac{r}{a} = 0$ estamos en el centro y en $\frac{r}{a} = 1$ se encuentra el borde. Las curvas $\sigma_r$ y $\sigma_t$ representan los esfuerzos radial y tangencial. Ambas comienzan con el mismo valor en el centro, pero disminuyen a ritmos distintos a medida que aumenta el radio. Los valores señalados aproximadamente como $0.628$ y $0.827$ indican dónde cada curva cruza el eje horizontal para el caso representado. Al llegar al empotramiento, los esfuerzos asociados a la flexión son negativos según la convención del gráfico.
 
 ---
 

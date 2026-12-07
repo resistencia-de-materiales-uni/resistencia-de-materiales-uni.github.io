@@ -48,13 +48,13 @@ $$</div>
 </div></section>
 <section role="tabpanel" id="pcc181-panel3" aria-labelledby="pcc181-tab3" aria-hidden="true" class="pcr-panel" data-case-panel="2"><div class="pcr-panel-heading">Caso 3. Compuesta continua isótropa</div>
 <div class="pcr-panel-body"><div class="pcr-math">$$
-D_r=D_\phi=D=\int_{-h/2}^{h/2}\frac{Ez^2}{1-\nu^2}\,dz
+D_r=D_\phi=D=\int_{-\frac{h}{2}}^{\frac{h}{2}}\frac{Ez^2}{1-\nu^2}\,dz
 $$</div>
 <div class="pcr-math">$$
-D_{r\phi}=\int_{-h/2}^{h/2}\frac{Ez^2}{2(1+\nu)}\,dz
+D_{r\phi}=\int_{-\frac{h}{2}}^{\frac{h}{2}}\frac{Ez^2}{2(1+\nu)}\,dz
 $$</div>
 <div class="pcr-math">$$
-K_r=K_\phi=K=\int_{-h/2}^{h/2}\frac{E}{1-\nu^2}\,dz
+K_r=K_\phi=K=\int_{-\frac{h}{2}}^{\frac{h}{2}}\frac{E}{1-\nu^2}\,dz
 $$</div>
 <div class="pcr-math">$$
 \alpha_r=\alpha_\phi=\alpha
@@ -62,13 +62,13 @@ $$</div>
 </div></section>
 <section role="tabpanel" id="pcc181-panel4" aria-labelledby="pcc181-tab4" aria-hidden="true" class="pcr-panel" data-case-panel="3"><div class="pcr-panel-heading">Caso 4. Compuesta continua ortótropa</div>
 <div class="pcr-panel-body"><div class="pcr-math">$$
-D_j=\frac{1}{1-\nu_r\nu_\phi}\int_{-h/2}^{h/2}\frac{E_jz^2}{1-\nu_r\nu_\phi}\,dz,\qquad j=r,\phi
+D_j=\frac{1}{1-\nu_r\nu_\phi}\int_{-\frac{h}{2}}^{\frac{h}{2}}\frac{E_jz^2}{1-\nu_r\nu_\phi}\,dz,\qquad j=r,\phi
 $$</div>
 <div class="pcr-math">$$
-K_j=\int_{-h/2}^{h/2}\frac{E_j}{1-\nu_r\nu_\phi}\,dz
+K_j=\int_{-\frac{h}{2}}^{\frac{h}{2}}\frac{E_j}{1-\nu_r\nu_\phi}\,dz
 $$</div>
 <div class="pcr-math">$$
-D_{r\phi}=\int_{-h/2}^{h/2}Gz^2\,dz
+D_{r\phi}=\int_{-\frac{h}{2}}^{\frac{h}{2}}Gz^2\,dz
 $$</div>
 </div></section>
 <section role="tabpanel" id="pcc181-panel5" aria-labelledby="pcc181-tab5" aria-hidden="true" class="pcr-panel" data-case-panel="4"><div class="pcr-panel-heading">Caso 5. Placa estratificada</div>
@@ -112,10 +112,10 @@ Expresiones de los esfuerzos normales y cortantes (página 1009).
 <div class="pcr-viewport">
 <section role="tabpanel" id="pcc182-panel1" aria-labelledby="pcc182-tab1" aria-hidden="false" class="pcr-panel is-active" data-case-panel="0"><div class="pcr-panel-heading">Caso 1. Material homogéneo isótropo</div>
 <div class="pcr-panel-body"><div class="pcr-math">$$
-\sigma_r=\frac{M_rz}{h^3/12},\qquad \sigma_\phi=\frac{M_\phi z}{h^3/12}
+\sigma_r=\frac{M_rz}{\frac{h^3}{12}},\qquad \sigma_\phi=\frac{M_\phi z}{\frac{h^3}{12}}
 $$</div>
 <div class="pcr-math">$$
-\tau_{r\phi}=-\frac{zM_{r\phi}(1-\nu^2)}{h^3/12}
+\tau_{r\phi}=-\frac{zM_{r\phi}(1-\nu^2)}{\frac{h^3}{12}}
 $$</div>
 </div></section>
 <section role="tabpanel" id="pcc182-panel2" aria-labelledby="pcc182-tab2" aria-hidden="true" class="pcr-panel" data-case-panel="1"><div class="pcr-panel-heading">Caso 2. Otros materiales (casos 2 y 3 de la Tabla 18-1)</div>
@@ -136,16 +136,16 @@ $$</div>
 \bar M_r=M_r+M_{Tr},\qquad \bar M_\phi=M_\phi+M_{T\phi}
 $$</div>
 <div class="pcr-math">$$
-P_T=\int_{-h/2}^{h/2}\frac{E_r(\alpha_r+\nu_\phi\alpha_\phi)}{1-\nu_r\nu_\phi}T\,dz
+P_T=\int_{-\frac{h}{2}}^{\frac{h}{2}}\frac{E_r(\alpha_r+\nu_\phi\alpha_\phi)}{1-\nu_r\nu_\phi}T\,dz
 $$</div>
 <div class="pcr-math">$$
-M_{Tr}=\int_{-h/2}^{h/2}\frac{E_r(\alpha_r+\nu_\phi\alpha_\phi)}{1-\nu_r\nu_\phi}Tz\,dz
+M_{Tr}=\int_{-\frac{h}{2}}^{\frac{h}{2}}\frac{E_r(\alpha_r+\nu_\phi\alpha_\phi)}{1-\nu_r\nu_\phi}Tz\,dz
 $$</div>
 <div class="pcr-math">$$
-P_{T\phi}=\int_{-h/2}^{h/2}\frac{E_\phi(\alpha_\phi+\nu_r\alpha_r)}{1-\nu_r\nu_\phi}T\,dz
+P_{T\phi}=\int_{-\frac{h}{2}}^{\frac{h}{2}}\frac{E_\phi(\alpha_\phi+\nu_r\alpha_r)}{1-\nu_r\nu_\phi}T\,dz
 $$</div>
 <div class="pcr-math">$$
-M_{T\phi}=\int_{-h/2}^{h/2}\frac{E_\phi(\alpha_\phi+\nu_r\alpha_r)}{1-\nu_r\nu_\phi}Tz\,dz
+M_{T\phi}=\int_{-\frac{h}{2}}^{\frac{h}{2}}\frac{E_\phi(\alpha_\phi+\nu_r\alpha_r)}{1-\nu_r\nu_\phi}Tz\,dz
 $$</div>
 <div class="pcr-math">$$
 \bar E_r=\frac{E_r}{1-\nu_r\nu_\phi},\qquad \bar E_\phi=\frac{E_\phi}{1-\nu_r\nu_\phi}

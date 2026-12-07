@@ -176,17 +176,17 @@ Figura 1: Geometría de la placa y convenciones de flexión y cortante utilizada
 <div class="pcr-math">$$
 w=\frac{16p_1L^4}{\pi^6 D}
 \sum_{m=1,3,5,\ldots}\sum_{n=1,3,5,\ldots}
-\frac{\sin(n\pi x/L)\sin(m\pi y/L_y)}{mn(n^2/L^2+m^2/L_y^2)^2}.
+\frac{\sin\left(\dfrac{n\pi x}{L}\right)\sin\left(\dfrac{m\pi y}{L_y}\right)}{mn\left(\dfrac{n^2}{L^2}+\dfrac{m^2}{L_y^2}\right)^2}.
 $$</div>
 <div class="pcr-math">$$
 M_x=\frac{16p_1L^2}{\pi^4}
 \sum_{m=1,3,5,\ldots}\sum_{n=1,3,5,\ldots}
-\gamma_1\frac{\sin(n\pi x/L)\sin(m\pi y/L_y)}{mn(n^2+m^2/\alpha^2)^2}.
+\gamma_1\frac{\sin\left(\dfrac{n\pi x}{L}\right)\sin\left(\dfrac{m\pi y}{L_y}\right)}{mn\left(n^2+\dfrac{m^2}{\alpha^2}\right)^2}.
 $$</div>
 <div class="pcr-math">$$
 M_y=\frac{16p_1L^2}{\pi^4}
 \sum_{m=1,3,5,\ldots}\sum_{n=1,3,5,\ldots}
-\gamma_2\frac{\sin(n\pi x/L)\sin(m\pi y/L_y)}{mn(n^2+m^2/\alpha^2)^2}.
+\gamma_2\frac{\sin\left(\dfrac{n\pi x}{L}\right)\sin\left(\dfrac{m\pi y}{L_y}\right)}{mn\left(n^2+\dfrac{m^2}{\alpha^2}\right)^2}.
 $$</div>
 <div class="pcr-math">$$
 \gamma_1=n^2+\nu\frac{m^2}{\alpha^2},\qquad
@@ -282,7 +282,7 @@ $$</div>
 </script><figcaption>Figura 3: Caso 2, carga $W_T$ aplicada en $(a,b)$.</figcaption></figure><div class="pcr-panel-body"><div class="pcr-math">$$
 w=\frac{4W_T}{D\pi^4LL_y}
 \sum_{m=1}^{\infty}\sum_{n=1}^{\infty}
-\frac{\sin(n\pi a/L)\sin(m\pi b/L_y)\sin(n\pi x/L)\sin(m\pi y/L_y)}{(n^2/L^2+m^2/L_y^2)^2}.
+\frac{\sin\left(\dfrac{n\pi a}{L}\right)\sin\left(\dfrac{m\pi b}{L_y}\right)\sin\left(\dfrac{n\pi x}{L}\right)\sin\left(\dfrac{m\pi y}{L_y}\right)}{\left(\dfrac{n^2}{L^2}+\dfrac{m^2}{L_y^2}\right)^2}.
 $$</div>
 <p>La tabla incluye también la siguiente expresión alternativa:</p>
 <div class="pcr-math">$$
@@ -291,8 +291,8 @@ w={}&\frac{W_TL^2}{D\pi^3}\sum_{n=1}^{\infty}
 \Bigg(1+\beta_n\coth\beta_n
 -\frac{\beta_n y_1}{L_y}\coth\frac{\beta_n y_1}{L_y}
 -\frac{\beta_n b_1}{L_y}\coth\frac{\beta_n b_1}{L_y}\Bigg)\\
-&\times\frac{\sinh(\beta_n b_1/L_y)\sinh(\beta_n y_1/L_y)
-\sin(n\pi a/L)\sin(n\pi x/L)}{n^3\sinh\beta_n},
+&\times\frac{\sinh\left(\dfrac{\beta_n b_1}{L_y}\right)\sinh\left(\dfrac{\beta_n y_1}{L_y}\right)
+\sin\left(\dfrac{n\pi a}{L}\right)\sin\left(\dfrac{n\pi x}{L}\right)}{n^3\sinh\beta_n},
 \qquad \beta_n=\frac{n\pi L_y}{L}.
 \end{aligned}
 $$</div>
@@ -438,21 +438,21 @@ $$</div>
 </script><figcaption>Figura 5: Caso 4, placa con un borde libre y tres simplemente apoyados.</figcaption></figure><div class="pcr-panel-body"><p>Para $\nu=0.15$:</p>
 <div class="pcr-math">$$
 \begin{aligned}
-(M_x)_{x=L/2,\;y=L_y/2}&=c_1p_1L_y^2,\\
-(M_y)_{x=L/2,\;y=L_y/2}&=c_2p_1L_y^2,\\
-(M_y)_{x=0,\;y=L_y/2}&=c_3p_1L_y^2.
+(M_x)_{x=\frac{L}{2},\;y=\frac{L_y}{2}}&=c_1p_1L_y^2,\\
+(M_y)_{x=\frac{L}{2},\;y=\frac{L_y}{2}}&=c_2p_1L_y^2,\\
+(M_y)_{x=0,\;y=\frac{L_y}{2}}&=c_3p_1L_y^2.
 \end{aligned}
 $$</div>
 <div class="pcr-math">$$
 c_1=\begin{cases}
--2.7975+16.537\beta^{1/2}-36.423\beta+35.523\beta^{3/2}-12.913\beta^2,&0.3\le\beta<0.8,\\
--0.2714+0.6371\beta^{1/2}-0.4533\beta+0.1021\beta^{3/2},&0.8\le\beta\le2.0.
+-2.7975+16.537\beta^{\frac{1}{2}}-36.423\beta+35.523\beta^{\frac{3}{2}}-12.913\beta^2,&0.3\le\beta<0.8,\\
+-0.2714+0.6371\beta^{\frac{1}{2}}-0.4533\beta+0.1021\beta^{\frac{3}{2}},&0.8\le\beta\le2.0.
 \end{cases}
 $$</div>
 <div class="pcr-math">$$
 \begin{aligned}
-c_2&=0.1448-0.7829\beta^{1/2}+1.415\beta-0.9113\beta^{3/2}+0.2039\beta^2,\\
-c_3&=0.2558-1.3186\beta^{1/2}+2.6532\beta-1.9313\beta^{3/2}+0.4817\beta^2.
+c_2&=0.1448-0.7829\beta^{\frac{1}{2}}+1.415\beta-0.9113\beta^{\frac{3}{2}}+0.2039\beta^2,\\
+c_3&=0.2558-1.3186\beta^{\frac{1}{2}}+2.6532\beta-1.9313\beta^{\frac{3}{2}}+0.4817\beta^2.
 \end{aligned}
 $$</div>
 <p>Los ajustes de $c_2$ y $c_3$ corresponden a $0.3\leq\beta\leq2.0$.</p>
@@ -517,11 +517,11 @@ $$</div>
 </script><figcaption>Figura 6: Caso 5, placa con tres bordes empotrados y uno libre.</figcaption></figure><div class="pcr-panel-body"><p>Con $\nu=0.15$:</p>
 <div class="pcr-math">$$
 \begin{aligned}
-(M_x)_{L/2,\;L_y/2}&=c_1p_1L_y^2,\\
-(M_y)_{L/2,\;L_y/2}&=c_2p_1L_y^2,\\
-(M_y)_{0,\;L_y/2}&=c_3p_1L_y^2,\\
-(M_x)_{L,\;L_y/2}&=c_4p_1L^2,\\
-(M_y)_{L/2,\;0,L_y}&=c_5p_1L_y^2,\\
+(M_x)_{\frac{L}{2},\;\frac{L_y}{2}}&=c_1p_1L_y^2,\\
+(M_y)_{\frac{L}{2},\;\frac{L_y}{2}}&=c_2p_1L_y^2,\\
+(M_y)_{0,\;\frac{L_y}{2}}&=c_3p_1L_y^2,\\
+(M_x)_{L,\;\frac{L_y}{2}}&=c_4p_1L^2,\\
+(M_y)_{\frac{L}{2},\;0,L_y}&=c_5p_1L_y^2,\\
 (M_y)_{0,\;0,L_y}&=c_6p_1L_y^2.
 \end{aligned}
 $$</div>
@@ -597,16 +597,16 @@ $$</div>
   \draw[carga] (180,233) -- (180,296);
   \node[font=\Large,anchor=north,inner sep=0pt] at (180,300) {$y$};
 \end{tikzpicture}
-</script><figcaption>Figura 7: Caso 6, carga triangular $p_1$.</figcaption></figure><div class="pcr-panel-body"><p>Si $L/L_y<1$:</p>
+</script><figcaption>Figura 7: Caso 6, carga triangular $p_1$.</figcaption></figure><div class="pcr-panel-body"><p>Si $\frac{L}{L_y}<1$:</p>
 <div class="pcr-math">$$
 \begin{aligned}
-(M_x)_{L/2,\;L_y/2}&=c_1p_1L^2,\\
+(M_x)_{\frac{L}{2},\;\frac{L_y}{2}}&=c_1p_1L^2,\\
 (M_x)_{\max}&=c_2p_1L^2,\\
-(M_y)_{L/2,\;L_y/2}&=c_3p_1L^2,\\
+(M_y)_{\frac{L}{2},\;\frac{L_y}{2}}&=c_3p_1L^2,\\
 (M_y)_{\max}&=c_4p_1L^2.
 \end{aligned}
 $$</div>
-<p>Si $L/L_y\geq1$, se reemplaza $p_1L^2$ por $p_1L_y^2$. El caso está tabulado con $\nu=0.15$.</p>
+<p>Si $\frac{L}{L_y}\geq1$, se reemplaza $p_1L^2$ por $p_1L_y^2$. El caso está tabulado con $\nu=0.15$.</p>
 <p>Para $0.5\leq\beta\leq1.0$:</p>
 <div class="pcr-math">$$
 \begin{aligned}
@@ -685,15 +685,15 @@ $$</div>
   \draw[carga] (180,233) -- (180,296);
   \node[font=\Large,anchor=north,inner sep=0pt] at (180,300) {$y$};
 \end{tikzpicture}
-</script><figcaption>Figura 8: Caso 7, combinación de apoyos simples y empotramientos.</figcaption></figure><div class="pcr-panel-body"><p>Si $\beta=L/L_y<1$:</p>
+</script><figcaption>Figura 8: Caso 7, combinación de apoyos simples y empotramientos.</figcaption></figure><div class="pcr-panel-body"><p>Si $\beta=\frac{L}{L_y}<1$:</p>
 <div class="pcr-math">$$
 \begin{aligned}
 -(M_y)_{\max}&=c_1p_1L^2,\\
-(M_x)_{L/2,\;0,L_y}&=c_2p_1L^2,\\
+(M_x)_{\frac{L}{2},\;0,L_y}&=c_2p_1L^2,\\
 (M_x)_{\max}&=c_3p_1L^2,\\
-(M_x)_{L/2,\;L_y/2}&=c_4p_1L^2,\\
+(M_x)_{\frac{L}{2},\;\frac{L_y}{2}}&=c_4p_1L^2,\\
 (M_y)_{\max}&=c_5p_1L^2,\\
-(M_y)_{L/2,\;L_y/2}&=c_6p_1L^2.
+(M_y)_{\frac{L}{2},\;\frac{L_y}{2}}&=c_6p_1L^2.
 \end{aligned}
 $$</div>
 <p>Si $\beta\geq1$, se sustituye $p_1L^2$ por $p_1L_y^2$. Se considera $\nu=0.15$.</p>
@@ -783,17 +783,17 @@ $$</div>
   \draw[carga] (184,239) -- (184,302);
   \node[font=\Large,anchor=north,inner sep=0pt] at (184,308) {$y$};
 \end{tikzpicture}
-</script><figcaption>Figura 9: Caso 8, carga linealmente variable con los cuatro bordes empotrados.</figcaption></figure><div class="pcr-panel-body"><p>Si $\beta=L/L_y<1$:</p>
+</script><figcaption>Figura 9: Caso 8, carga linealmente variable con los cuatro bordes empotrados.</figcaption></figure><div class="pcr-panel-body"><p>Si $\beta=\frac{L}{L_y}<1$:</p>
 <div class="pcr-math">$$
 \begin{aligned}
-(M_x)_{0,\;L_y/2}&=c_1p_1L^2,\\
-(M_x)_{L,\;L_y/2}&=c_2p_1L^2,\\
+(M_x)_{0,\;\frac{L_y}{2}}&=c_1p_1L^2,\\
+(M_x)_{L,\;\frac{L_y}{2}}&=c_2p_1L^2,\\
 -(M_y)_{\max}&=c_3p_1L^2,\\
-(M_y)_{L/2,\;0,L_y}&=c_4p_1L^2,\\
+(M_y)_{\frac{L}{2},\;0,L_y}&=c_4p_1L^2,\\
 (M_x)_{\max}&=c_5p_1L^2,\\
-(M_x)_{L/2,\;L_y/2}&=c_6p_1L^2,\\
+(M_x)_{\frac{L}{2},\;\frac{L_y}{2}}&=c_6p_1L^2,\\
 (M_y)_{\max}&=c_7p_1L^2,\\
-(M_y)_{L/2,\;L_y/2}&=c_8p_1L^2.
+(M_y)_{\frac{L}{2},\;\frac{L_y}{2}}&=c_8p_1L^2.
 \end{aligned}
 $$</div>
 <p>Si $\beta\geq1$, se sustituye $p_1L^2$ por $p_1L_y^2$. Se considera $\nu=0.15$.</p>
@@ -979,8 +979,8 @@ $$</div>
 w_{\max}=w_{\mathrm{centro}}&=c_1\frac{p_1L^4}{Eh^3},\\
 (M_x)_{x=0,\;y=0}&=c_2p_1L^2,\\
 (M_y)_{x=0,\;y=0}&=c_3p_1L^2,\\
-(M_x)_{x=L/2,\;y=0}&=-c_4p_1L^2,\\
-(M_y)_{x=0,\;y=L_y/2}&=-c_5p_1L^2.
+(M_x)_{x=\frac{L}{2},\;y=0}&=-c_4p_1L^2,\\
+(M_y)_{x=0,\;y=\frac{L_y}{2}}&=-c_5p_1L^2.
 \end{aligned}
 $$</div>
 <div class="pcr-math">$$
@@ -1039,11 +1039,11 @@ $$</div>
 </script><figcaption>Figura 12: Caso 11, dos bordes simplemente apoyados y dos libres.</figcaption></figure><div class="pcr-panel-body"><p>Con $\nu=0.3$ y $0\leq\beta\leq2.0$:</p>
 <div class="pcr-math">$$
 \begin{aligned}
-w_{L/2,\;L_y/2}&=c_1\frac{p_1L^4}{D},\\
-w_{L/2,\;0,L_y}&=c_2\frac{p_1L^4}{D},\\
-(M_x)_{L/2,\;L_y/2}&=c_3p_1L^2,\\
-(M_y)_{L/2,\;L_y/2}&=c_4p_1L^2,\\
-(M_x)_{L/2,\;0,L_y}&=c_5p_1L^2.
+w_{\frac{L}{2},\;\frac{L_y}{2}}&=c_1\frac{p_1L^4}{D},\\
+w_{\frac{L}{2},\;0,L_y}&=c_2\frac{p_1L^4}{D},\\
+(M_x)_{\frac{L}{2},\;\frac{L_y}{2}}&=c_3p_1L^2,\\
+(M_y)_{\frac{L}{2},\;\frac{L_y}{2}}&=c_4p_1L^2,\\
+(M_x)_{\frac{L}{2},\;0,L_y}&=c_5p_1L^2.
 \end{aligned}
 $$</div>
 <div class="pcr-math">$$
@@ -1076,7 +1076,7 @@ Esta tabla establece primero las ecuaciones de respuesta general de una placa re
 
 $$
 D=\frac{Eh^3}{12(1-\nu^2)},\qquad
-K_{mn}=\frac{a_{mn}}{D\pi^4\left[(n^2/L^2)+(m^2/L_y^2)\right]^2},
+K_{mn}=\frac{a_{mn}}{D\pi^4\left[(\frac{n^2}{L^2})+(\frac{m^2}{L_y^2})\right]^2},
 \qquad n,m=1,2,3,\ldots
 $$
 
@@ -1703,7 +1703,7 @@ $$</div>
 a_{mn}=\frac{4\pi C_T}{LL_y}
 \frac{\displaystyle \frac{c_2m}{L_y}\cos\frac{m\pi b}{L_y}\sin\frac{n\pi a}{L}
 +\frac{n}{L}\sin\frac{m\pi b}{L_y}\cos\frac{n\pi a}{L}}
-{(1+c_2^2)^{1/2}}.
+{(1+c_2^2)^{\frac{1}{2}}}.
 $$</div>
 </div></section>
 <section role="tabpanel" id="pcr17-panel13" aria-labelledby="pcr17-tab13" aria-hidden="true" class="pcr-panel" data-case-panel="12"><div class="pcr-panel-heading">Carga 13. Distribución arbitraria de carga transversal</div><figure class="pcr-figure"><script type="text/tikz">
