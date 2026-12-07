@@ -69,7 +69,7 @@
             font-size: clamp(1rem, 1.2vw, 1.085rem);
             line-height: 1.95;
             overflow-wrap: break-word;
-            word-wrap: break-word;
+            word-wrap: break-word; width: 100%; min-width: 0; box-sizing: border-box; overflow-x: hidden;
         }
         .latex-content p {
             margin: 0 0 1.35em;
@@ -145,10 +145,10 @@
             background: transparent;
             border: none;
             border-radius: 0;
-            scrollbar-width: none;
+            scrollbar-width: thin; max-width: 100%; box-sizing: border-box;
             -ms-overflow-style: none;
         }
-        .latex-content .math-equation::-webkit-scrollbar { display: none; }
+        .latex-content .math-equation::-webkit-scrollbar { height: 6px; } .latex-content .math-equation::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 4px; }
         .latex-content .formula-derivada-desplazable {
             width: 100%;
             min-width: 0;
