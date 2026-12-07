@@ -93,24 +93,56 @@ $$
 
 <script type="text/tikz">
 \begin{tikzpicture}[scale=1.1,>=stealth]
-    % Ejes
-    \draw[->] (-0.5,0)--(6.6,0) node[right] {$x$};
+
+    % Ejes de referencia
+    \draw[->] (-0.5,0)--(6.6,0)
+        node[right] {$x$};
+
     \draw[->] (0,-0.4)--(0,2.7)
         node[above] {$M$};
 
-    % Diagrama de momento flector
-    \draw[very thick,blue]
+    % Área del diagrama
+    \fill[red!15]
+        (0,0)--(3,2)--(6,0)--cycle;
+
+    % Contorno del momento flector
+    \draw[very thick,red!75!black]
         (0,0)--(3,2)--(6,0);
 
-    % Línea auxiliar
+    % Líneas auxiliares
     \draw[dashed] (3,0)--(3,2);
+    \draw[dashed] (0,2)--(3,2);
 
-    % Valores
-    \node[above] at (3,2) {$10\,\mathrm{kN}\cdot\mathrm{m}$};
+    % Momento máximo
+    \fill[red!75!black] (3,2) circle (2pt);
+
+    \node[above] at (3,2)
+        {$M_{\max}=10\,\mathrm{kN}\cdot\mathrm{m}$};
+
+    % Valores y puntos
+    \node[left] at (0,2) {$10$};
+    \node[left] at (0,0) {$0$};
+
     \node[below] at (0,0) {$A$};
     \node[below] at (3,0) {$C$};
     \node[below] at (6,0) {$B$};
+
+    % Signo del momento
+    \node at (3,0.65) {$+$};
+
+    % Dimensiones
+    \draw[thin] (0,-0.4)--(0,-1.15);
+    \draw[thin] (3,-0.4)--(3,-1.15);
+    \draw[thin] (6,-0.4)--(6,-1.15);
+
+    \draw[<->] (0,-0.9)--(3,-0.9)
+        node[midway,below] {$2\,\mathrm{m}$};
+
+    \draw[<->] (3,-0.9)--(6,-0.9)
+        node[midway,below] {$2\,\mathrm{m}$};
+
 \end{tikzpicture}
+
 </script>
 
 *Figura 2. Diagrama de momento flector.*
