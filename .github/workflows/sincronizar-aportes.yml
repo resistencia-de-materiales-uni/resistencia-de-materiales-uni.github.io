@@ -90,7 +90,8 @@ jobs:
           if [[ -f "$DEST" ]]; then
             if python3 -c 'import json,sys; sys.exit(0 if "opid" in json.load(open(sys.argv[1])) else 1)' "$DEST"; then
               echo 'editorial=true' >> "$GITHUB_OUTPUT"
-              if python3 -c 'import json,sys; sys.exit(0 if (lambda o: o.get("action") in ("order","delete") or (o.get("action")=="batch" and all(c.get("action")=="delete" for c in o.get("changes",[]))))(json.load(open(sys.argv[1]))) else 1)' "$DEST"; then
+              # Una edición de texto no necesita construir la imagen Docker.
+              if [[ "$(python3 scripts/editorial-github.py necesita-compilar --root . --entrada "$DEST")" == false ]]; then
                 echo 'solo_orden=true' >> "$GITHUB_OUTPUT"
               fi
               APORTE_ID=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["opid"])' "$DEST")

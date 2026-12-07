@@ -196,12 +196,32 @@ service cloud.firestore {
     // Operaciones autorizadas e inmutables: solo el administrador puede encolarlas.
     match /gestion_github/{id} {
       allow get, list: if admin();
+      function cabeceraExtensa(d) {
+        return d.keys().hasOnly(['payload','publico','creado','fragmentos','codec','bytes','bytesTransporte','sha256'])
+          && texto(d.payload,2,16000) && d.fragmentos is int && d.fragmentos >= 1 && d.fragmentos <= 6
+          && d.codec in ['raw','gzip'] && d['bytes'] is int && d['bytes'] > 400000 && d['bytes'] <= 6291456
+          && d.bytesTransporte is int && d.bytesTransporte >= 1 && d.bytesTransporte <= d['bytes']
+          && d.bytesTransporte <= d.fragmentos * 700000 && d.bytesTransporte > (d.fragmentos - 1) * 700000
+          && (d.codec != 'raw' || d.bytesTransporte == d['bytes'])
+          && d.sha256 is string && d.sha256.matches('[0-9a-f]{64}');
+      }
       allow create: if admin() && id.matches('[A-Za-z0-9_-]{1,100}')
-        && request.resource.data.keys().hasOnly(['payload','publico','creado'])
-        && texto(request.resource.data.payload, 2, 400000)
-        && request.resource.data.publico == true && request.resource.data.creado == request.time;
-      // Limpieza administrativa del historial. La interfaz exige un comprobante publicado en GitHub.
+        && request.resource.data.publico == true && request.resource.data.creado == request.time
+        && ((request.resource.data.keys().hasOnly(['payload','publico','creado']) && texto(request.resource.data.payload,2,400000))
+          || cabeceraExtensa(request.resource.data));
+      // La interfaz conserva la comprobación del recibo antes de la limpieza.
       allow delete: if admin();
+      match /fragmentos/{parte} {
+        function padre() { return /databases/$(database)/documents/gestion_github/$(id); }
+        allow get, list: if admin();
+        allow create: if verificado() && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.role == 'admin' && !exists(padre())
+          && request.resource.data.keys().hasOnly(['indice','base64'])
+          && request.resource.data.indice is int && request.resource.data.indice >= 0
+          && request.resource.data.indice < getAfter(padre()).data.fragmentos
+          && parte == string(request.resource.data.indice)
+          && texto(request.resource.data.base64,4,933336);
+        allow delete: if admin();
+      }
     }
     // Créditos institucionales públicos; únicamente administradores pueden editarlos.
     function creditosValidos(c) {

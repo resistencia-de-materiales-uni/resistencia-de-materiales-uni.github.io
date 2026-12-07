@@ -1,7 +1,8 @@
 // Operaciones editoriales autorizadas; no contiene credenciales GitHub.
 import {auth,db,obtenerRol} from './firebase-mc325.js?v=20261202-auth2';
-import {collection,addDoc,serverTimestamp,query,orderBy,limit,getDocsFromServer,writeBatch} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
-import {validarMarkdown,cargarGestion} from './publicaciones-firebase.js?v=20261206-6d2';
+import {collection,doc,addDoc,serverTimestamp,query,orderBy,limit,getDocsFromServer,writeBatch} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import {cargarGestion} from './publicaciones-firebase.js?v=20261206-6d2';
+import {validarMarkdownEditorial,empaquetar,reconstruir,validarCabecera} from './cola-editorial-extensa.js?v=b1-1';
 const origin='https://resistencia-de-materiales-uni.github.io';
 const sections=['articulos','ejercicios','examenes'];
 const okMode=()=>document.documentElement.dataset.mc325Role==='admin'&&document.documentElement.dataset.mc325Docente==='true';
@@ -28,7 +29,28 @@ export async function descargarRespaldo(op){
   const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'}),url=URL.createObjectURL(blob),a=node('a');a.href=url;a.download='MC325-respaldo-editorial-'+new Date().toISOString().replace(/[:.]/g,'-')+'.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 async function admin(){await auth.authStateReady();const u=auth.currentUser;if(!u||await obtenerRol(u)!=='admin'||auth.currentUser?.uid!==u.uid)throw new Error('Se requiere una cuenta administrativa.');return u;}
-async function encolar(op){if(!okMode()||location.origin!==origin)throw new Error('Realiza la operación en Modo Docente desde la página oficial publicada.');const u=await admin();if(!okMode()||auth.currentUser?.uid!==u.uid)throw new Error('Modo Docente desactivado.');const payload=JSON.stringify(op);if(new TextEncoder().encode(payload).length>400000)throw new Error('Operación demasiado extensa.');const ref=await addDoc(collection(db,'gestion_github'),{payload,publico:true,creado:serverTimestamp()});let msg='Operación guardada en cola. Consulta Revisar aportes.';try{if(window.MC325SolicitarPublicacionGitHub)msg=await window.MC325SolicitarPublicacionGitHub();}catch(_){}return {id:ref.id,msg};}
+async function encolar(op){
+  if(!okMode()||location.origin!==origin)throw new Error('Realiza la operación en Modo Docente desde la página oficial publicada.');
+  const u=await admin();const {cabecera,fragmentos}=await empaquetar(op);
+  if(!okMode()||auth.currentUser?.uid!==u.uid)throw new Error('Modo Docente desactivado.');
+  const datos={...cabecera,publico:true,creado:serverTimestamp()};let ref;
+  if(!fragmentos.length)ref=await addDoc(collection(db,'gestion_github'),datos);
+  else{
+    ref=doc(collection(db,'gestion_github'));const batch=writeBatch(db);
+    batch.set(ref,datos);for(const p of fragmentos)batch.set(doc(ref,'fragmentos',String(p.indice)),p);
+    // Una sola confirmación: la cola nunca recibe una operación a medio subir.
+    await batch.commit();
+  }
+  let msg='Operación guardada en cola. Consulta Revisar aportes.';
+  try{if(window.MC325SolicitarPublicacionGitHub)msg=await window.MC325SolicitarPublicacionGitHub();}catch(_){}
+  return {id:ref.id,msg};
+}
+async function leerOperacion(d){
+  const meta=d.data();if(!Object.hasOwn(meta,'fragmentos'))return JSON.parse(meta.payload);
+  validarCabecera(meta);const snap=await getDocsFromServer(collection(d.ref,'fragmentos'));
+  const partes=snap.docs.map(x=>{const p=x.data();if(x.id!==String(p.indice))throw new Error('Identificador de fragmento inválido.');return p;}).sort((a,b)=>a.indice-b.indice);
+  return reconstruir(meta,partes);
+}
 function node(tag,value){const n=document.createElement(tag);if(value!==undefined)n.textContent=value;return n;}
 function button(label,secondary=false){const b=node('button',label);b.type='button';b.className='mc325-context-action'+(secondary?' secondary':'');return b;}
 function field(label,input){const l=node('label',label);l.append(input);return l;}
@@ -48,14 +70,16 @@ export async function gestionar(section,item,borrar=false,staging=null){
       const save=button('Añadir retirada al lote');card.insertBefore(save,cancel);
       save.onclick=()=>{if(!okMode())return;try{if(!confirm('¿Retirar «'+d.title+'» del catálogo público?'))return;staging.add({section,id:String(item.id),catalog:c.version,source:'firebase:'+Math.floor(d.version),action:'delete'});modal.remove();}catch(err){status.textContent=err.message;}};return;
     }
-    const e=c.rows.find(x=>String(x.id)===String(item.id));if(!e)throw new Error('No existe en GitHub. No se modifican borradores ni copias exclusivas de Firebase mediante este editor.');if((staging?.previous?.title||e.titulo)!==item.titulo||e.ruta!==item.ruta)throw new Error('El catálogo cambió o hay un borrador local. Recarga antes de editar.');let source='',md='';if(typeof e.ruta==='string'&&e.ruta.endsWith('.md')){if(!/^(?:articulos\/unidad\d+|(?:ejercicios|examenes)\/articulos)\/[^/\\]+\.md$/.test(e.ruta))throw new Error('Ruta no admitida.');const b=await bytes(e.ruta);source=await hash(b);md=text(b);}if(!modal.isConnected||!okMode())return;
+    const e=c.rows.find(x=>String(x.id)===String(item.id));if(!e)throw new Error('No existe en GitHub. No se modifican borradores ni copias exclusivas de Firebase mediante este editor.');if((staging?.previous?.title||e.titulo)!==item.titulo||e.ruta!==item.ruta)throw new Error('El catálogo cambió o hay un borrador local. Recarga antes de editar.');let source='',md='';if(typeof e.ruta==='string'&&e.ruta.endsWith('.md')){if(!/^(?:articulos\/unidad\d+|(?:ejercicios|examenes)\/articulos)\/[^/\\]+\.md$/.test(e.ruta))throw new Error('Ruta no admitida.');const b=await bytes(e.ruta);source=await hash(b);md=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(b);}if(!modal.isConnected||!okMode())return;
     const base={section,id:String(e.id),catalog:c.version,source,scope:{item:e}};
     if(staging) {checkGroupRows(section,item.unidad,c.rows,staging.base);if(staging.previous&&staging.previous.source!==source)throw new Error('El archivo cambió. Conserva el borrador y recarga.');}
     if(!borrar&&!source)throw new Error('El editor automático de esta fase admite artículos y soluciones Markdown; los documentos binarios conservan su editor anterior.');
-    status.textContent=(staging?'Este cambio será provisional hasta guardar y publicar el lote de la unidad. ':'')+(borrar?'Se retirará del catálogo y se impedirá su republicación. Los archivos compartidos, documentos binarios, fuentes originales e historial de Git se conservan.':'Modifica el título o el Markdown. Se conservan unidad, autor, enlaces y clasificación. Las figuras se compilan en GitHub (máximo 24, 20 000 caracteres por figura; Markdown hasta 60 000).');
-    let title,body;if(!borrar){title=node('input');title.value=staging?.previous?.title||e.titulo;title.maxLength=250;body=node('textarea');body.rows=18;body.style.minHeight='300px';body.value=staging?.previous?.markdown??md;body.spellcheck=false;card.insertBefore(field('Título',title),cancel);card.insertBefore(field('Markdown / LaTeX / TikZ',body),cancel);const file=node('input');file.type='file';file.accept='.md,.txt';file.onchange=async()=>{try{const f=file.files[0];if(f){const t=await f.text();validarMarkdown(t);body.value=t;}}catch(err){status.textContent=err.message;}finally{file.value='';}};card.insertBefore(field('Reemplazar desde archivo (opcional)',file),cancel);}
-    const backup=button('Descargar ZIP de respaldo',true);card.insertBefore(backup,cancel);backup.onclick=async()=>{backup.disabled=true;try{await descargarRespaldo({...base,action:borrar?'delete':'edit',...(!borrar?{title:title.value,markdown:body.value}:{})});status.textContent='Respaldo ZIP descargado. No se ha publicado ningún cambio mediante la descarga.';}catch(err){status.textContent='No se pudo generar el ZIP: '+err.message;}finally{backup.disabled=false;}};
-    const save=button(staging?(borrar?'Añadir retirada al lote':'Guardar en el lote'):(borrar?'Retirar de GitHub':'Guardar y publicar cambios'));card.insertBefore(save,cancel);save.onclick=async()=>{if(!okMode())return;let op={...base,action:borrar?'delete':'edit'};try{if(!borrar){op.title=title.value.trim();if(op.title.length<3||/[<>&\x00-\x1f]/.test(op.title))throw new Error('Título inválido.');op.markdown=validarMarkdown(body.value);if(!staging&&!confirm('¿Autorizas la difusión pública de esta edición en GitHub?'))return;}else if(!confirm('¿Retirar «'+e.titulo+'» del catálogo público?'))return;if(staging){staging.add(op);modal.remove();return;}save.disabled=cancel.disabled=true;status.textContent='Guardando operación autorizada…';const r=await encolar(op);status.textContent=r.msg+' ID de operación: '+r.id;save.remove();cancel.disabled=false;card.querySelectorAll('input,textarea').forEach(x=>x.disabled=true);}catch(err){status.textContent='No se pudo guardar: '+err.message;save.disabled=cancel.disabled=false;}};
+    status.textContent=(staging?'Este cambio será provisional hasta guardar y publicar el lote de la unidad. ':'')+(borrar?'Se retirará del catálogo y se impedirá su republicación. Los archivos compartidos, documentos binarios, fuentes originales e historial de Git se conservan.':'Modifica el título o el Markdown. Se conservan unidad, autor, enlaces y clasificación. Hasta 5 MiB de Markdown por archivo y 6 MiB por lote. Las figuras sin cambios se reutilizan. Se mantienen el HTML y los estilos históricos. Los cambios en figuras históricas de gran tamaño y la gestión de HTML se habilitarán por separado.');
+    let title,body;if(!borrar){title=node('input');title.value=staging?.previous?.title||e.titulo;title.maxLength=250;body=node('textarea');body.rows=18;body.style.minHeight='300px';body.value=staging?.previous?.markdown??md;body.spellcheck=false;if(md.length>60000)body.wrap='off';card.insertBefore(field('Título',title),cancel);card.insertBefore(field('Markdown / LaTeX / TikZ',body),cancel);const file=node('input');file.type='file';file.accept='.md,.txt';file.onchange=async()=>{try{const f=file.files[0];if(f){const t=await f.text();validarMarkdownEditorial(t);body.value=t;}}catch(err){status.textContent=err.message;}finally{file.value='';}};card.insertBefore(field('Reemplazar desde archivo (opcional)',file),cancel);}
+    // El textarea normaliza CRLF. Si no se cambió el texto, conserva los bytes originales.
+    const valorMarkdown=()=>body.value===md.replace(/\r\n?/g,'\n')?md:(md.includes('\r\n')&&!/(^|[^\r])\n/.test(md)?body.value.replace(/\n/g,'\r\n'):body.value);
+    const backup=button('Descargar ZIP de respaldo',true);card.insertBefore(backup,cancel);backup.onclick=async()=>{backup.disabled=true;try{await descargarRespaldo({...base,action:borrar?'delete':'edit',...(!borrar?{title:title.value,markdown:valorMarkdown()}:{})});status.textContent='Respaldo ZIP descargado. No se ha publicado ningún cambio mediante la descarga.';}catch(err){status.textContent='No se pudo generar el ZIP: '+err.message;}finally{backup.disabled=false;}};
+    const save=button(staging?(borrar?'Añadir retirada al lote':'Guardar en el lote'):(borrar?'Retirar de GitHub':'Guardar y publicar cambios'));card.insertBefore(save,cancel);save.onclick=async()=>{if(!okMode())return;let op={...base,action:borrar?'delete':'edit'};try{if(!borrar){op.title=title.value.trim();if(op.title.length<3||/[<>&\x00-\x1f]/.test(op.title))throw new Error('Título inválido.');op.markdown=validarMarkdownEditorial(valorMarkdown());if(!staging&&!confirm('¿Autorizas la difusión pública de esta edición en GitHub?'))return;}else if(!confirm('¿Retirar «'+e.titulo+'» del catálogo público?'))return;if(staging){staging.add(op);modal.remove();return;}save.disabled=cancel.disabled=true;status.textContent='Guardando operación autorizada…';const r=await encolar(op);status.textContent=r.msg+' ID de operación: '+r.id;save.remove();cancel.disabled=false;card.querySelectorAll('input,textarea').forEach(x=>x.disabled=true);}catch(err){status.textContent='No se pudo guardar: '+err.message;save.disabled=cancel.disabled=false;}};
   }catch(err){status.textContent=err.message;}
 }
 // Una sola operación para la permutación completa de un grupo.
@@ -101,7 +125,8 @@ export async function mount(host){
     try{
       await admin();const reg=await estado();
       if(ids.some(d=>!terminal(reg.operaciones[d.id])))throw new Error('Hay operaciones sin confirmación. Actualiza la lista antes de limpiar.');
-      const batch=writeBatch(db);for(const d of ids)batch.delete(d.ref);await batch.commit();
+      // Eliminar cada operación y todos sus fragmentos en una escritura atómica.
+      for(const d of ids){const batch=writeBatch(db);const meta=d.data();if(Object.hasOwn(meta,'fragmentos')){const n=validarCabecera(meta);for(let i=0;i<n;i++)batch.delete(doc(d.ref,'fragmentos',String(i)));}batch.delete(d.ref);await batch.commit();}
       notice.textContent='Registros eliminados. Los cambios publicados y el registro permanente de retiradas se conservan.';
     }catch(e){notice.textContent='No se pudieron eliminar los registros: '+e.message;}
     finally{busy=false;await update();}
@@ -114,7 +139,7 @@ export async function mount(host){
       for(const d of snap.docs){
         const data=JSON.parse(d.data().payload),r=reg.operaciones[d.id],row=node('div');row.className='mc325-review-item';
         row.append(node('strong',({edit:'Edición',delete:'Retirada',order:'Ordenamiento',batch:'Lote editorial'}[data.action]||'Operación')+' · '+data.section),node('p',data.action==='batch'?`${data.group} · ${data.changes.filter(c=>c.action==='edit').length} ediciones · ${data.changes.filter(c=>c.action==='delete').length} retiradas · orden final`:data.title||data.id||data.group||''),node('p',r?(r.estado==='aplicada'?(location.origin===origin?'Cambio confirmado en el sitio publicado.':'Cambio presente en el catálogo local.'):'Operación rechazada: '+r.motivo):'Pendiente de confirmación en el sitio. Consulta sus etapas.'));
-        const backup=button('Descargar ZIP de respaldo',true);backup.onclick=async()=>{backup.disabled=true;try{await descargarRespaldo(data);}catch(e){notice.textContent='No se pudo generar el ZIP: '+e.message;}finally{backup.disabled=false;}};row.append(backup);
+        const backup=button('Descargar ZIP de respaldo',true);backup.onclick=async()=>{backup.disabled=true;try{await descargarRespaldo(await leerOperacion(d));}catch(e){notice.textContent='No se pudo generar el ZIP: '+e.message;}finally{backup.disabled=false;}};row.append(backup);
         if(terminal(r)&&location.origin===origin){confirmed.push(d);const del=button('Eliminar registro',true);del.onclick=()=>limpiar([d]);row.append(del);}
         else if(!r){const tracking=node('div');row.append(tracking);window.MC325Seguimiento?.aporte(tracking,{id:d.id,githubQueue:true});}
         out.append(row);

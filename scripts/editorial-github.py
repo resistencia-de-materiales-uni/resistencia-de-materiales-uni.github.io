@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
 """6D.3.2: cola editorial inmutable, revisión optimista y compilación aislada."""
-import argparse, datetime, hashlib, json, os, re, sys, importlib.util
+import argparse, datetime, hashlib, json, os, re, sys, importlib.util, html, urllib.parse
+from collections import Counter
+from html.parser import HTMLParser
 from pathlib import Path
 spec=importlib.util.spec_from_file_location('motor',Path(__file__).with_name('gestionar-contenido.py'))
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 pub,tikz=m.pub,m.tikz
+spec_ext=importlib.util.spec_from_file_location('cola_extensa',Path(__file__).with_name('cola-editorial-extensa.py'))
+ext=importlib.util.module_from_spec(spec_ext);spec_ext.loader.exec_module(ext)
+spec_opt=importlib.util.spec_from_file_location('optimizar_tikz',Path(__file__).with_name('optimizar-tikz.py'))
+opt=importlib.util.module_from_spec(spec_opt);spec_opt.loader.exec_module(opt)
 RECEIPTS='data/gestion-github.json'; RETIROS=m.RETIROS
 ID=re.compile(r'[A-Za-z0-9_-]{1,100}\Z'); SHA=re.compile(r'[0-9a-f]{64}\Z')
 def check(ok,msg): m.require(ok,msg)
@@ -12,6 +18,24 @@ def read(root,rel): return m.read(root,rel)
 def sha(b):return hashlib.sha256(b).hexdigest()
 def state(root):
     s=pub.load_json(m.path(root,RECEIPTS));check(isinstance(s.get('operaciones'),dict) and isinstance(s.get('orden'),dict),'Registro editorial inválido');return s
+def leer_operacion(doc,ident):
+    meta={'payload':pub.field(doc,'payload','stringValue')}
+    if 'fragmentos' not in doc.get('fields',{}):return ext.reconstruir(meta,[])
+    for k in ('fragmentos','bytes','bytesTransporte'):
+        meta[k]=int(pub.field(doc,k,'integerValue'))
+    for k in ('codec','sha256'):meta[k]=pub.field(doc,k,'stringValue')
+    n=meta['fragmentos'];check(1<=n<=ext.MAX_FRAGMENTOS,'Número de fragmentos inválido')
+    # Una consulta limitada a la subcolección del registro autorizado.
+    q={'structuredQuery':{'from':[{'collectionId':'fragmentos'}],'limit':ext.MAX_FRAGMENTOS+1}}
+    docs=[r['document'] for r in pub.api('/gestion_github/'+ident+':runQuery',q) if 'document' in r]
+    check(len(docs)==n,'Operación incompleta o fragmentos inesperados')
+    partes={}
+    for d in docs:
+        idx=int(pub.field(d,'indice','integerValue'));check(0<=idx<n and idx not in partes and d.get('name')==f'projects/mc325-web/databases/(default)/documents/gestion_github/{ident}/fragmentos/{idx}','Identidad del fragmento inválida')
+        check(set(d.get('fields',{}))=={'indice','base64'},'Campos de fragmento inválidos')
+        partes[idx]={'indice':idx,'base64':pub.field(d,'base64','stringValue')}
+    return ext.reconstruir(meta,[partes[i] for i in range(n)])
+
 def choose(root,out):
     done=state(root)['operaciones']; pending=[]
     # Proyectar solo ID; leer contenido de una operación autorizada por vez.
@@ -25,7 +49,7 @@ def choose(root,out):
     ident=pending[int(os.getenv('GITHUB_RUN_NUMBER','0'))%len(pending)]
     doc=pub.api('/gestion_github/'+ident);check(doc.get('name','').endswith('/gestion_github/'+ident),'Documento inesperado')
     check(pub.field(doc,'publico','booleanValue') is True,'Falta autorización pública')
-    data=json.loads(pub.field(doc,'payload','stringValue'));check(isinstance(data,dict),'Operación inválida');data['opid']=ident
+    data=leer_operacion(doc,ident);check(isinstance(data,dict),'Operación inválida');data['opid']=ident
     # Solo el trabajo de lectura autenticado puede aportar evidencia del estado
     # de una publicación antigua. No se aceptan pruebas provistas por el cliente.
     data.pop('legacy',None)
@@ -77,6 +101,62 @@ def check_scope_group(root,op,rows,reg):
         check(sha(read(root,f"data/{op['section']}.json"))==op['catalog'],'Conflicto: cambió el catálogo. Recarga y solicita otra operación.')
         if op['section']=='articulos':check(sha(read(root,'data/documentos.json'))==op['docs'],'Conflicto: cambiaron los documentos')
 
+# Los artículos históricos tienen estilos HTML de autor. No se cambia el lector
+# a modo editorial (que los eliminaría). Para esta fase se permiten cambios de
+# texto/LaTeX y TikZ ordinario, pero no incorporar HTML/estilos nuevos al lector
+# histórico. La gestión de imágenes y HTML personalizado es una fase separada.
+class MarcasHTML(HTMLParser):
+    def __init__(self,md):
+        super().__init__(convert_charrefs=False);self.marcas=[];self.feed(md);self.close()
+    def handle_starttag(self,tag,attrs): self.marcas.append(self.get_starttag_text())
+    def handle_startendtag(self,tag,attrs): self.marcas.append(self.get_starttag_text())
+    def handle_endtag(self,tag): self.marcas.append('</'+tag+'>')
+    def handle_decl(self,decl): self.marcas.append('<!'+decl+'>')
+    def unknown_decl(self,decl): self.marcas.append('<!['+decl+']>')
+    def handle_pi(self,data): self.marcas.append('<?'+data+'>')
+
+def proteccion_historica(anterior,nuevo):
+    # Conservar íntegros los bloques de estilo; no introducir nuevas etiquetas
+    # ni atributos en el lector histórico. Los comentarios quedan editables.
+    a=opt.PATRON.sub('',anterior);b=opt.PATRON.sub('',nuevo)
+    if a==b:return
+    estilos=lambda x:Counter(re.findall(r'<style\b[^>]*>[\s\S]*?</style\s*>',x,re.I))
+    check(estilos(a)==estilos(b),'Los estilos HTML históricos deben conservarse en esta fase.')
+    sin_matematicas=lambda x:re.sub(r'\$((?:\\.|[^$\n])+?)\$', '', re.sub(r'\$\$[\s\S]+?\$\$', '', x))
+    check(not (Counter(MarcasHTML(sin_matematicas(b)).marcas)-Counter(MarcasHTML(sin_matematicas(a)).marcas)),'La gestión de HTML o imágenes nuevas se habilitará por separado.')
+    def protocolos(x):
+        for _ in range(2):x=html.unescape(urllib.parse.unquote(x))
+        x=re.sub(r'[\x00-\x20\x7f]+','',x).lower()
+        return Counter(re.findall(r'javascript:|vbscript:|data:text/html|data:application/xhtml\+xml|data:image/svg\+xml',x))
+    check(not (protocolos(b)-protocolos(a)),'Protocolo de enlace no admitido.')
+
+def figuras_editorial(md,anterior,item,seccion):
+    check(isinstance(md,str) and bool(md.strip()) and len(md.encode())<=ext.MAX_MARKDOWN and '\x00' not in md,'Markdown inválido (máximo 5 MiB).')
+    matches=list(opt.PATRON.finditer(md));check(len(matches)<=160,'Máximo 160 bloques TikZ por artículo.')
+    check(not re.search(r'<\s*/?\s*script\b',opt.PATRON.sub('',md),re.I),'Script no permitido.')
+    editorial=item.get('tikzEditorial') is True or item['id'].startswith('firebase-')
+    if not editorial:proteccion_historica(anterior,md)
+    def modo(attrs,code):
+        if editorial or (seccion!='examenes' and opt.MARCADO.search(attrs)):return 'v2',code
+        if seccion=='articulos' and len(code.encode())>opt.original.LIMITE:return 'v1',code
+        return 'v3',opt.original.normalizar(opt.limpiar(code,seccion=='articulos'))
+    def clave_match(x):
+        code=opt.original.normalizar(x[2]);return modo(x[1],code)
+    prev={clave_match(x) for x in opt.PATRON.finditer(anterior)}
+    nuevos={}
+    for match in matches:
+        code=opt.original.normalizar(match[2]);check(bool(code) and len(code.encode())<=1572864,'Figura vacía o superior a 1,5 MiB.')
+        # Mantener también las figuras cuyo código no cambió al corregir texto.
+        version,compilar=modo(match[1],code)
+        if (version,compilar) in prev:continue
+        # El compilador v1 de grandes figuras históricas tiene un proceso distinto.
+        # No modificarlo a través del editor hasta completar la fase de gráficos.
+        check(version!='v1','La edición de una figura histórica de gran tamaño se habilitará en la siguiente fase; el texto del artículo sí puede editarse.')
+        check(bool(compilar),'Figura sin código compilable.')
+        nuevos[sha(compilar.encode())+'.svg']=compilar
+    check(len(nuevos)<=24,'Máximo 24 figuras nuevas o modificadas en una operación. Las existentes no cuentan.')
+    return nuevos
+
 def plan_single(root,op):
     check(isinstance(op,dict) and ID.fullmatch(str(op.get('opid',''))),'ID inválido')
     s=op.get('section');act=op.get('action');check(s in m.SECTIONS and act in ('edit','delete','order'),'Operación inválida')
@@ -107,7 +187,7 @@ def plan_single(root,op):
         check(not any(rel and rel in [x.get(k) for k in ('ruta','enunciadoRuta','enunciadoPdfRuta','solucionPdfRuta')] for sec in m.SECTIONS for x in m.catalog(root,sec) if not (sec==s and x['id']==ident)), 'Fuente compartida: edición cancelada.')
         check(rel is not None,'Solo se edita Markdown en esta fase');t=op['title'];check(isinstance(t,str) and 3<=len(t.strip())<=250 and not any(c in '<>&' or ord(c)<32 for c in t),'Título inválido')
         # No cambiar ruta, unidad, clasificación, autor ni enlaces del registro original.
-        return rows,e,rel,m.figures(op['markdown'])
+        return rows,e,rel,figuras_editorial(op['markdown'],read(root,rel).decode('utf-8'),e,s)
     # Retirar catálogo; no romper enlaces a ejercicios desde artículos.
     for sec in m.SECTIONS:
         for x in m.catalog(root,sec):
@@ -120,7 +200,7 @@ def plan_batch(root,op):
     check(s in m.SECTIONS and isinstance(group,str) and len(group)<=50,'Grupo inválido')
     changes=op['changes']; ids=op['ids']
     check(isinstance(changes,list) and 1<=len(changes)<=12,'Máximo 12 ediciones o retiradas por lote')
-    check(len(json.dumps(op,ensure_ascii=False).encode())<=410000,'Lote demasiado extenso')
+    check(len(json.dumps(op,ensure_ascii=False,separators=(',',':')).encode())<=ext.MAX_OPERACION+32768,'Lote demasiado extenso')
     check(isinstance(ids,list) and len(ids)<=1000 and all(isinstance(i,str) for i in ids) and len(ids)==len(set(ids)),'Orden final inválido')
     pref='articulo:' if s=='articulos' else ''; key='tipo' if s=='examenes' else 'unidad'
     check(ID.fullmatch(str(ident)) and SHA.fullmatch(str(op['catalog'])),'Versión o ID inválido')
@@ -148,7 +228,7 @@ def plan_batch(root,op):
             for n,code in figs.items():check(n not in codes or codes[n]==code,'Colisión de figura');codes[n]=code
         plans.append((c,e if item in used_legacy else next(x for x in rows if x['id']==item),rel))
     check(set(legacy)==used_legacy,'Evidencia de publicaciones antiguas inesperada')
-    check(len(codes)<=48,'Máximo 48 figuras diferentes por lote')
+    check(len(codes)<=24,'Máximo 24 figuras nuevas o modificadas por lote')
     check(not set(removed).intersection(ids),'Un elemento retirado aparece en el orden final')
     # Valida la permutación sobre el catálogo ANTERIOR a cualquier modificación.
     order=dict(opid=ident,section=s,action='order',catalog=op['catalog'],group=group,docs=op['docs'],ids=ids+removed)
@@ -167,7 +247,10 @@ def compile_op(root,op,out):
     for n,c in codes.items():
         existing=m.path(root,m.mod.CARPETA+'/'+n)
         try:
-            raw=tikz.validar_svg(existing.read_bytes()) if existing.is_file() else tikz.compilar(c,'mc325-tikz-piloto:local')
+            cache=m.path(root,'assets/tikz-precompilado/v3/'+n)
+            if existing.is_file():raw=tikz.validar_svg(existing.read_bytes())
+            elif cache.is_file():raw=tikz.validar_svg(cache.read_bytes())
+            else:raw=tikz.compilar(c,'mc325-tikz-piloto:local')
             (out/n).write_bytes(raw)
         except Exception:
             for f in out.iterdir():f.unlink()
@@ -195,10 +278,17 @@ def integrate(root,op,out):
     def apply_item(c,item,source):
         nonlocal rows
         if c['action']=='edit':
-            item['titulo']=c['title'].strip();item['revision']=sha(c['markdown'].encode())[:16];item['tikzEditorial']=True
-            reg.setdefault('rutas',{})[source]=True
-            if item.get('modoLectura')=='capitulos':item.pop('numeroCapitulos',None)
-            m.path(root,source).write_bytes(c['markdown'].encode())
+            raw=c['markdown'].encode();previous=read(root,source)
+            item['titulo']=c['title'].strip()
+            if raw!=previous:
+                item['revision']=sha(raw)[:16]
+                # No transformar artículos históricos al modo sanitizado de aportes.
+                # Mantener las rutas/editorial y el número de capítulos preexistentes
+                # si únicamente se corrigen fórmulas, texto o títulos.
+                if item.get('modoLectura')=='capitulos':
+                    encabezados=lambda t:len(re.findall(r'^#{1,2}\s+.+$',t,re.M))
+                    if encabezados(previous.decode('utf-8'))!=encabezados(c['markdown']):item.pop('numeroCapitulos',None)
+                m.path(root,source).write_bytes(raw)
         else:
             rows=[x for x in rows if x['id']!=item['id']]; retired=pub.load_json(m.path(root,RETIROS));retired[item['id']]={'seccion':s,'revision_anterior':c['source']};m.path(root,RETIROS).write_bytes(m.encode(retired))
             if source and item['id'].startswith('firebase-') and Path(source).stem==item['id']:
@@ -225,11 +315,15 @@ def integrate(root,op,out):
     reg['operaciones'][ident]={'estado':'aplicada','seccion':s,'accion':act}
     m.path(root,RECEIPTS).write_bytes(m.encode(reg));print('Operación editorial integrada; pendiente despliegue.')
 def main():
-    p=argparse.ArgumentParser();p.add_argument('modo',choices=['elegir','compilar','integrar']);p.add_argument('--root',type=Path,required=True);p.add_argument('--entrada',type=Path,required=True);p.add_argument('--salida',type=Path);a=p.parse_args();r=a.root.resolve()
+    p=argparse.ArgumentParser();p.add_argument('modo',choices=['elegir','compilar','integrar','necesita-compilar']);p.add_argument('--root',type=Path,required=True);p.add_argument('--entrada',type=Path,required=True);p.add_argument('--salida',type=Path);a=p.parse_args();r=a.root.resolve()
     if a.modo=='elegir':choose(r,a.entrada)
     else:
         op=pub.load_json(a.entrada)
-        (compile_op if a.modo=='compilar' else integrate)(r,op,a.salida)
+        if a.modo=='necesita-compilar':
+            try: _,_,_,codes=plan(r,op)
+            except (ValueError,pub.Invalid,KeyError,TypeError):codes={}
+            print('true' if codes else 'false')
+        else:(compile_op if a.modo=='compilar' else integrate)(r,op,a.salida)
 if __name__=='__main__':
     try:main()
     except Exception as e:print('ERROR editorial: '+str(e),file=sys.stderr);sys.exit(1)
