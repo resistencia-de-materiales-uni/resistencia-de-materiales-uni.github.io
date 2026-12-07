@@ -44,6 +44,11 @@
       "estado": "aplicada",
       "seccion": "ejercicios",
       "accion": "edit"
+    },
+    "UVkvQ9nBtFuFAK4nIC1l": {
+      "estado": "aplicada",
+      "seccion": "articulos",
+      "accion": "batch"
     }
   },
   "orden": {
