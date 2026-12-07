@@ -154,3 +154,5 @@ $$
 | Reacción en A | 5 kN |
 | Reacción en B | 5 kN |
 | Momento flector máximo | 10 kN·m |
+
+
