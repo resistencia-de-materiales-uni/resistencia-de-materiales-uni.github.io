@@ -3,3 +3,7 @@
 
 # Conservar literalmente los bytes de los fuentes TikZ externalizados.
 assets/tikz-fuentes/*.tikz -text
+
+# Archivos de trabajo: conservar en Git, excluir del sitio publicado.
+/respaldo export-ignore
+/firebase-prueba.html export-ignore
