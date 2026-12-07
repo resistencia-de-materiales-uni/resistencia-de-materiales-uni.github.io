@@ -88,7 +88,7 @@
             .mc325-recorrido-curso--pdf .mc325-continuar {margin-left:0;}
         }
     </style>
-    <script>window.MathJax={loader:{load:["ui/safe"]},output:{font:"mathjax-tex"},options:{enableExplorerHelp:false},tex:{inlineMath:[["$","$"],["\\(","\\)"]],displayMath:[["$$","$$"],["\\[","\\]"]]},svg:{fontCache:"global",displayAlign:"center",displayIndent:"0"}};</script>
+    <script>window.MathJax={loader:{load:["ui/safe"]},output:{font:"mathjax-tex"},startup:{ready(){const nodos=MathJax._?.core?.MmlTree?.MmlNodes; const clases=[nodos?.math?.MmlMath,nodos?.mstyle?.MmlMstyle]; if(clases.every(c=>c?.defaults && typeof c.defaults.scriptsizemultiplier==="number")){for(const c of clases)c.defaults.scriptsizemultiplier=0.77;}else{console.warn("MC325: ajuste de subindices no disponible; se conserva el original.");} MathJax.startup.defaultReady();}},options:{enableExplorerHelp:false},tex:{inlineMath:[["$","$"],["\\(","\\)"]],displayMath:[["$$","$$"],["\\[","\\]"]]},svg:{fontCache:"global",displayAlign:"center",displayIndent:"0"}};</script>
     <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
     <script src="js/matematicas-mc325.js?v=mc325-rendimiento-3"></script>
