@@ -945,7 +945,7 @@ Determinar el diagrama de momentos, el esfuerzo normal máximo en el arco, la de
 <figure class="ejemplo-castigliano-figura">
 
 <script type="text/tikz" data-precompilado="true">
-\begin{tikzpicture}[scale=1.15,>=stealth,every node/.style={font=\LARGE}]
+\begin{tikzpicture}[scale=0.95,>=stealth,every node/.style={font=\LARGE}]
 \draw[magenta!65!black,line width=3pt] (0,-2.6)--(0,0) arc (180:45:2.6);
 \draw[gray,dashed] (0,0)--(2.6,0)--(4.438,1.838) (2.6,0)--(2.6,2.6);
 \draw[gray] (-.38,-2.6)--(.38,-2.6);
@@ -974,7 +974,7 @@ Por equilibrio, $A_x=0$, $A_y=P$ y el momento de reacción antihorario es $M_A=M
 <figure class="ejemplo-castigliano-figura">
 
 <script type="text/tikz" data-precompilado="true">
-\begin{tikzpicture}[scale=1.15,>=stealth,every node/.style={font=\LARGE}]
+\begin{tikzpicture}[scale=0.95,>=stealth,every node/.style={font=\LARGE}]
 \draw[magenta!65!black,line width=3pt] (0,-2.6)--(0,0) arc (180:45:2.6);
 \draw[gray,dashed] (0,0)--(2.6,0)--(4.438,1.838) (2.6,0)--(2.6,2.6);
 \draw[gray] (-.38,-2.6)--(.38,-2.6);
@@ -1005,7 +1005,7 @@ $$M_1=PRf(\theta).$$
 <figure class="ejemplo-castigliano-figura">
 
 <script type="text/tikz" data-precompilado="true">
-\begin{tikzpicture}[scale=1.15,>=stealth,every node/.style={font=\LARGE}]
+\begin{tikzpicture}[scale=0.95,>=stealth,every node/.style={font=\LARGE}]
 \draw[magenta!65!black,line width=3pt] (0,-2.6)--(0,0) arc (180:45:2.6);
 \draw[gray,dashed] (0,0)--(2.6,0)--(4.438,1.838) (2.6,0)--(2.6,2.6);
 \draw[gray] (-.38,-2.6)--(.38,-2.6);
@@ -1038,7 +1038,7 @@ En ambos tramos, tomando tracción positiva, $N=P\cos(\theta+\pi/4)$; el cortant
 <figure class="ejemplo-castigliano-figura">
 
 <script type="text/tikz" data-precompilado="true">
-\begin{tikzpicture}[scale=1.15,>=stealth,every node/.style={font=\LARGE}]
+\begin{tikzpicture}[scale=0.95,>=stealth,every node/.style={font=\LARGE}]
 \draw[magenta!65!black,line width=3pt] (0,-2.6)--(0,0) arc (180:45:2.6);
 \draw[gray,dashed] (0,0)--(2.6,0)--(4.438,1.838) (2.6,0)--(2.6,2.6);
 \draw[gray] (-.38,-2.6)--(.38,-2.6);
@@ -1070,7 +1070,7 @@ El momento es constante en toda la columna. Al sustituir $M_0=2PR$, resulta $M_{
 <figure class="ejemplo-castigliano-figura">
 
 <script type="text/tikz" data-precompilado="true">
-\begin{tikzpicture}[scale=1.15,x=1.15625cm,y=1cm,>=stealth,every node/.style={font=\LARGE}]
+\begin{tikzpicture}[scale=0.95,x=1.15625cm,y=1cm,>=stealth,every node/.style={font=\LARGE}]
 \draw[->] (0,0)--(7.4,0) node[right] {Recorrido};
 \draw[->] (0,0)--(0,4.5) node[above] {$\displaystyle\frac{M}{PR}$};
 \draw[magenta!70!black,very thick,domain=0:45,samples=40] plot ({\x/30},{.70710678-cos(\x+45)});
@@ -1121,7 +1121,7 @@ $$\boxed{\delta_D=\frac{PR^3}{EI}\left[7.327636+(2+k)k\frac{H}{R}\right]+\frac{P
 <figure class="ejemplo-castigliano-figura">
 
 <script type="text/tikz" data-precompilado="true">
-\begin{tikzpicture}[scale=1.15,>=stealth,every node/.style={font=\LARGE}]
+\begin{tikzpicture}[scale=0.95,>=stealth,every node/.style={font=\LARGE}]
 \draw[magenta!65!black,line width=3pt] (0,-2.6)--(0,0) arc (180:45:2.6);
 \draw[gray,dashed] (0,0)--(2.6,0)--(4.438,1.838) (2.6,0)--(2.6,2.6);
 \draw[gray] (-.38,-2.6)--(.38,-2.6);
@@ -1158,7 +1158,7 @@ Un arco de radio $R$ soporta una carga vertical uniforme $w$ por unidad de longi
 <figure class="ejemplo-castigliano-figura ejemplo-castigliano-b">
 
 <script type="text/tikz" data-precompilado="true">
-\begin{tikzpicture}[scale=1.15,>=stealth,every node/.style={font=\LARGE}]
+\begin{tikzpicture}[scale=0.95,>=stealth,every node/.style={font=\LARGE}]
 \coordinate (O) at (0,0); \coordinate (A) at (-3.464,2); \coordinate (B) at (0,4); \coordinate (C) at (3.464,2);
 \draw[magenta!65!black,line width=5pt] (C) arc (30:150:4);
 \draw[magenta!25,line width=3pt] (C) arc (30:150:4);
@@ -1189,7 +1189,7 @@ $$A_x=0,\qquad A_y=C_y=\frac{\sqrt{3}}{2}wR.$$
 <figure class="ejemplo-castigliano-figura ejemplo-castigliano-b">
 
 <script type="text/tikz" data-precompilado="true">
-\begin{tikzpicture}[scale=1.15,>=stealth,every node/.style={font=\LARGE}]
+\begin{tikzpicture}[scale=0.95,>=stealth,every node/.style={font=\LARGE}]
 \coordinate (O) at (0,0); \coordinate (A) at (-3.464,2); \coordinate (B) at (0,4); \coordinate (C) at (3.464,2);
 \draw[magenta!65!black,line width=5pt] (C) arc (30:150:4);
 \draw[magenta!25,line width=3pt] (C) arc (30:150:4);
@@ -1242,7 +1242,7 @@ Se aplica una fuerza auxiliar $Q$ vertical hacia abajo en B. Las reacciones adic
 <figure class="ejemplo-castigliano-figura ejemplo-castigliano-b">
 
 <script type="text/tikz" data-precompilado="true">
-\begin{tikzpicture}[scale=1.15,>=stealth,every node/.style={font=\LARGE}]
+\begin{tikzpicture}[scale=0.95,>=stealth,every node/.style={font=\LARGE}]
 \coordinate (O) at (0,0); \coordinate (A) at (-3.464,2); \coordinate (B) at (0,4); \coordinate (C) at (3.464,2);
 \draw[magenta!65!black,line width=5pt] (C) arc (30:150:4);
 \draw[magenta!25,line width=3pt] (C) arc (30:150:4);
@@ -1293,7 +1293,7 @@ Se aplica una fuerza auxiliar $Q$ hacia la derecha en C. Como ambos apoyos está
 <figure class="ejemplo-castigliano-figura ejemplo-castigliano-b">
 
 <script type="text/tikz" data-precompilado="true">
-\begin{tikzpicture}[scale=1.15,>=stealth,every node/.style={font=\LARGE}]
+\begin{tikzpicture}[scale=0.95,>=stealth,every node/.style={font=\LARGE}]
 \coordinate (O) at (0,0); \coordinate (A) at (-3.464,2); \coordinate (B) at (0,4); \coordinate (C) at (3.464,2);
 \draw[magenta!65!black,line width=5pt] (C) arc (30:150:4);
 \draw[magenta!25,line width=3pt] (C) arc (30:150:4);
@@ -1352,7 +1352,7 @@ Determine la carga máxima $P$ que puede soportar el gancho de sección circular
 <figure class="ejemplo-castigliano-figura ejemplo-castigliano-c">
 
 <script type="text/tikz" data-precompilado="true">
-\begin{tikzpicture}[scale=1.15,>=stealth,every node/.style={font=\LARGE}]
+\begin{tikzpicture}[scale=0.95,>=stealth,every node/.style={font=\LARGE}]
 \coordinate (O) at (0,0); \coordinate (D) at (0,-2.6); \coordinate (C) at (135:2.6); \coordinate (E) at (45:2.6);
 \coordinate (B) at (0,3.677); \coordinate (A) at (0,4.977);
 \draw[violet!65!black,line width=12pt,line cap=round] (A)--(B)--(C) arc (135:405:2.6);
@@ -1396,7 +1396,7 @@ El extremo ED está libre de cargas, por lo que sus solicitaciones son nulas. En
 <figure class="ejemplo-castigliano-figura ejemplo-castigliano-c">
 
 <script type="text/tikz" data-precompilado="true">
-\begin{tikzpicture}[scale=1.15,>=stealth,every node/.style={font=\LARGE}]
+\begin{tikzpicture}[scale=0.95,>=stealth,every node/.style={font=\LARGE}]
 \coordinate (O) at (0,0); \coordinate (D) at (0,-2.6); \coordinate (C) at (135:2.6); \coordinate (E) at (45:2.6);
 \coordinate (B) at (0,3.677); \coordinate (A) at (0,4.977);
 \draw[violet!65!black,line width=12pt,line cap=round] (A)--(B)--(C) arc (135:405:2.6);
@@ -1434,7 +1434,7 @@ En CB, $x$ se mide desde C hacia B. El brazo horizontal de P disminuye linealmen
 <figure class="ejemplo-castigliano-figura ejemplo-castigliano-c">
 
 <script type="text/tikz" data-precompilado="true">
-\begin{tikzpicture}[scale=1.15,>=stealth,every node/.style={font=\LARGE}]
+\begin{tikzpicture}[scale=0.95,>=stealth,every node/.style={font=\LARGE}]
 \coordinate (O) at (0,0); \coordinate (D) at (0,-2.6); \coordinate (C) at (135:2.6); \coordinate (E) at (45:2.6);
 \coordinate (B) at (0,3.677); \coordinate (A) at (0,4.977);
 \draw[violet!65!black,line width=12pt,line cap=round] (A)--(B)--(C) arc (135:405:2.6);
@@ -1470,7 +1470,7 @@ En BA la carga es colineal con el eje:
 <figure class="ejemplo-castigliano-figura ejemplo-castigliano-c">
 
 <script type="text/tikz" data-precompilado="true">
-\begin{tikzpicture}[scale=1.15,>=stealth,every node/.style={font=\LARGE}]
+\begin{tikzpicture}[scale=0.95,>=stealth,every node/.style={font=\LARGE}]
 \coordinate (O) at (0,0); \coordinate (D) at (0,-2.6); \coordinate (C) at (135:2.6); \coordinate (E) at (45:2.6);
 \coordinate (B) at (0,3.677); \coordinate (A) at (0,4.977);
 \draw[violet!65!black,line width=12pt,line cap=round] (A)--(B)--(C) arc (135:405:2.6);
