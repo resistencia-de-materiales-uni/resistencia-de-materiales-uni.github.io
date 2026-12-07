@@ -225,40 +225,89 @@ export async function guardarLote(section,group,ids,base,changes){
   const operations=changes.map(({section,catalog,scope,...c})=>c);
   return encolar({...o,action:'batch',ids:[...ids],changes:operations});
 }
+// La confirmación procede exclusivamente del recibo servido por GitHub Pages.
+// Un rechazo conserva el borrador y sus fragmentos hasta la limpieza manual.
+function recibo(reg,id){return Object.hasOwn(reg.operaciones,id)?reg.operaciones[id]:null;}
+function terminal(r){return r?.estado==='aplicada'||r?.estado==='rechazada';}
+async function borrarRegistro(d){
+  const meta=d.data();const n=Object.hasOwn(meta,'fragmentos')?validarCabecera(meta):0;
+  const batch=writeBatch(db);
+  for(let i=0;i<n;i++)batch.delete(doc(d.ref,'fragmentos',String(i)));
+  batch.delete(d.ref);await batch.commit();
+}
 export async function mount(host){
   if(!host||host.dataset.editorial)return;host.dataset.editorial='1';
-  const title=node('h3','Operaciones editoriales en GitHub'),refresh=button('Actualizar operaciones',true),clear=button('Eliminar registros resueltos',true),out=node('div'),notice=node('p');
-  host.append(title,refresh,clear,notice,out);out.setAttribute('aria-live','polite');notice.setAttribute('role','status');clear.disabled=true;
-  let busy=false,confirmed=[];
-  const terminal=r=>r?.estado==='aplicada'||r?.estado==='rechazada';
+  const title=node('h3','Operaciones editoriales en GitHub'),refresh=button('Actualizar operaciones',true),clear=button('Eliminar registros resueltos',true),out=node('div'),notice=node('p'),info=node('p','La limpieza de operaciones publicadas se realiza automáticamente al consultar esta sección desde la web oficial. Los rechazos se conservan para recuperar el borrador.'),uso=node('p');
+  host.append(title,info,refresh,clear,notice,uso,out);out.setAttribute('aria-live','polite');notice.setAttribute('role','status');clear.disabled=true;
+  let busy=false,confirmed=[],docs=[],reg=null,total=0;
+  const oficial=()=>location.origin===origin;
+  function mostrar(){
+    confirmed=[];out.replaceChildren();
+    // Estimación de los datos transportados, sin leer las subcolecciones ni los índices.
+    let usados=0,incompleto=false;
+    for(const d of docs){const m=d.data();try{
+      usados+=codificador.encode(m.payload).length;
+      if(Object.hasOwn(m,'fragmentos')){const n=validarCabecera(m);for(let i=0;i<n;i++)usados+=4*Math.ceil(Math.min(700000,m.bytesTransporte-i*700000)/3);}
+    }catch(_){incompleto=true;}}
+    uso.textContent=`Cola consultada: ${docs.length} operación(es) · ${incompleto?'al menos ':''}${(usados/1024).toLocaleString('es-PE',{maximumFractionDigits:1})} KiB de datos aproximados (sin metadatos ni índices; máximo 100 registros por consulta).`;
+    if(!docs.length)out.textContent='No hay operaciones editoriales temporales registradas.';
+    for(const d of docs){
+      const data=JSON.parse(d.data().payload),r=recibo(reg,d.id),row=node('div');row.className='mc325-review-item';
+      row.append(node('strong',({edit:'Edición',delete:'Retirada',order:'Ordenamiento',batch:'Lote editorial',figure:'Edición de figura TikZ',image:'Gestión de imagen'}[data.action]||'Operación')+' · '+data.section),node('p',data.action==='batch'?`${data.group} · ${data.changes.filter(c=>c.action==='edit').length} ediciones · ${data.changes.filter(c=>c.action==='delete').length} retiradas · orden final`:data.title||data.id||data.group||''),node('p',r?(r.estado==='aplicada'?(oficial()?'Cambio confirmado en el sitio publicado.':'Cambio presente en el catálogo local.'):'Operación rechazada: '+r.motivo):'Pendiente de confirmación en el sitio. Consulta sus etapas.'));
+      const backup=button('Descargar ZIP de respaldo',true);backup.onclick=async()=>{backup.disabled=true;try{await descargarRespaldo(await leerOperacion(d));}catch(e){notice.textContent='No se pudo generar el ZIP: '+e.message;}finally{backup.disabled=false;}};row.append(backup);
+      if(terminal(r)&&oficial()){confirmed.push(d);const del=button('Eliminar registro',true);del.onclick=()=>limpiar([d]);row.append(del);}
+      else if(!r){const tracking=node('div');row.append(tracking);window.MC325Seguimiento?.aporte(tracking,{id:d.id,githubQueue:true});}
+      out.append(row);
+    }
+    clear.disabled=!confirmed.length;
+  }
+  function validarRecibos(r){if(!r||!r.operaciones||typeof r.operaciones!=='object'||Array.isArray(r.operaciones))throw new Error('Registro publicado inválido.');return r;}
+  async function limpiarPublicadas(){
+    if(!oficial())return;
+    const candidatas=docs.filter(d=>recibo(reg,d.id)?.estado==='aplicada');
+    if(!candidatas.length)return;
+    const u=await admin();let fallos=0;
+    for(const d of candidatas){
+      if(auth.currentUser?.uid!==u.uid||!host.isConnected)break;
+      try{await borrarRegistro(d);docs=docs.filter(x=>x.id!==d.id);total++;}
+      catch(e){fallos++;console.warn('MC325: registro confirmado conservado por error de limpieza',e);}
+    }
+    notice.textContent=`Limpieza automática: ${total} operación(es) confirmada(s) eliminada(s) de Firebase en esta consulta. El material y sus recibos en GitHub se conservan.`+(fallos?' '+fallos+' registro(s) no pudieron eliminarse; se conservan para reintentar.':'');
+  }
   async function limpiar(ids){
-    if(busy||!ids.length||location.origin!==origin)return;
-    if(!confirm('¿Eliminar '+ids.length+' registro(s) resuelto(s) del historial de Firebase? No se desharán las modificaciones publicadas.'))return;
+    if(busy||!ids.length||!oficial())return;
+    if(!confirm('¿Eliminar '+ids.length+' registro(s) resuelto(s) del historial de Firebase? Se perderán los borradores rechazados seleccionados; no se desharán las modificaciones publicadas.'))return;
     busy=true;refresh.disabled=clear.disabled=true;out.querySelectorAll('button').forEach(b=>b.disabled=true);
     try{
-      await admin();const reg=await estado();
-      if(ids.some(d=>!terminal(reg.operaciones[d.id])))throw new Error('Hay operaciones sin confirmación. Actualiza la lista antes de limpiar.');
-      // Eliminar cada operación y todos sus fragmentos en una escritura atómica.
-      for(const d of ids){const batch=writeBatch(db);const meta=d.data();if(Object.hasOwn(meta,'fragmentos')){const n=validarCabecera(meta);for(let i=0;i<n;i++)batch.delete(doc(d.ref,'fragmentos',String(i)));}batch.delete(d.ref);await batch.commit();}
+      await admin();reg=validarRecibos(await estado());
+      if(ids.some(d=>!terminal(recibo(reg,d.id))))throw new Error('Hay operaciones sin confirmación. Actualiza la lista antes de limpiar.');
+      for(const d of ids){await borrarRegistro(d);docs=docs.filter(x=>x.id!==d.id);}
       notice.textContent='Registros eliminados. Los cambios publicados y el registro permanente de retiradas se conservan.';
-    }catch(e){notice.textContent='No se pudieron eliminar los registros: '+e.message;}
-    finally{busy=false;await update();}
+    }catch(e){notice.textContent='No se pudieron eliminar todos los registros: '+e.message;}
+    finally{busy=false;refresh.disabled=false;mostrar();}
   }
   async function update(){
     if(busy)return;busy=true;refresh.disabled=clear.disabled=true;confirmed=[];out.textContent='Consultando operaciones…';
     try{
-      await admin();const [snap,reg]=await Promise.all([getDocsFromServer(query(collection(db,'gestion_github'),orderBy('creado','desc'),limit(100))),estado()]);
-      out.replaceChildren();if(snap.empty)out.textContent='No hay operaciones editoriales registradas.';
-      for(const d of snap.docs){
-        const data=JSON.parse(d.data().payload),r=reg.operaciones[d.id],row=node('div');row.className='mc325-review-item';
-        row.append(node('strong',({edit:'Edición',delete:'Retirada',order:'Ordenamiento',batch:'Lote editorial',figure:'Edición de figura TikZ',image:'Gestión de imagen'}[data.action]||'Operación')+' · '+data.section),node('p',data.action==='batch'?`${data.group} · ${data.changes.filter(c=>c.action==='edit').length} ediciones · ${data.changes.filter(c=>c.action==='delete').length} retiradas · orden final`:data.title||data.id||data.group||''),node('p',r?(r.estado==='aplicada'?(location.origin===origin?'Cambio confirmado en el sitio publicado.':'Cambio presente en el catálogo local.'):'Operación rechazada: '+r.motivo):'Pendiente de confirmación en el sitio. Consulta sus etapas.'));
-        const backup=button('Descargar ZIP de respaldo',true);backup.onclick=async()=>{backup.disabled=true;try{await descargarRespaldo(await leerOperacion(d));}catch(e){notice.textContent='No se pudo generar el ZIP: '+e.message;}finally{backup.disabled=false;}};row.append(backup);
-        if(terminal(r)&&location.origin===origin){confirmed.push(d);const del=button('Eliminar registro',true);del.onclick=()=>limpiar([d]);row.append(del);}
-        else if(!r){const tracking=node('div');row.append(tracking);window.MC325Seguimiento?.aporte(tracking,{id:d.id,githubQueue:true});}
-        out.append(row);
-      }
-    }catch(e){confirmed=[];out.textContent='Estado no verificable: '+e.message;}
+      await admin();const [snap,r]=await Promise.all([getDocsFromServer(query(collection(db,'gestion_github'),orderBy('creado','desc'),limit(100))),estado()]);
+      reg=validarRecibos(r);docs=[...snap.docs];await limpiarPublicadas();mostrar();
+    }catch(e){confirmed=[];docs=[];uso.textContent='';out.textContent='Estado no verificable: '+e.message;}
+    finally{busy=false;refresh.disabled=false;clear.disabled=!confirmed.length;}
+  }
+  // Mientras la revisión esté abierta, solo consultar el recibo estático de GitHub.
+  // No se vuelven a leer documentos Firestore para comprobar el despliegue.
+  async function comprobarDespliegue(){
+    if(busy||!oficial()||document.hidden||!auth.currentUser||!reg||!docs.some(d=>!terminal(recibo(reg,d.id))))return;
+    busy=true;refresh.disabled=true;
+    try{
+      const nuevo=validarRecibos(await estado());
+      if(!docs.some(d=>JSON.stringify(recibo(nuevo,d.id))!==JSON.stringify(recibo(reg,d.id))))return;
+      reg=nuevo;await limpiarPublicadas();mostrar();
+    }catch(e){notice.textContent='No se pudo verificar el despliegue. Los registros pendientes se conservan.';}
     finally{busy=false;refresh.disabled=false;clear.disabled=!confirmed.length;}
   }
   refresh.onclick=update;clear.onclick=()=>limpiar([...confirmed]);await update();
+  if(oficial()){
+    const timer=setInterval(()=>{if(!host.isConnected||!auth.currentUser){clearInterval(timer);return;}comprobarDespliegue();},60000);
+  }
 }
