@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """6D.3.2: cola editorial inmutable, revisión optimista y compilación aislada."""
-import argparse, datetime, hashlib, json, os, re, sys, importlib.util, html, urllib.parse
+import argparse, datetime, hashlib, json, os, re, sys, importlib.util, html, urllib.parse, base64, binascii, io
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
@@ -195,10 +195,73 @@ def destino_figura(root,op,item,rel):
     _,version,nombre,_,_=cambio_figura(root,op,item,rel)
     return m.path(root,'assets/tikz-precompilado/'+version+'/'+nombre)
 
+def cambio_enunciado(root,op,item):
+    """Editar solo un enunciado independiente, sin tocar la solución ni sus archivos."""
+    s=op['section'];fmt=op['format'];data=op['data'];old=item.get('enunciadoMarkdown')
+    check(s in ('ejercicios','examenes') and op['title']==item.get('titulo'),'Material o título cambiado.')
+    check(isinstance(data,str) and isinstance(fmt,str) and isinstance(op['statementSource'],str),'Datos de enunciado inválidos.')
+    if fmt=='markdown':
+        check(s=='ejercicios' and item.get('formato')=='web' and isinstance(old,str) and old.strip(),'No existe un enunciado Markdown independiente.')
+        check(sha(old.encode())==op['statementSource'],'El enunciado cambió. Recarga.')
+        check(data!=old and 0<len(data.encode())<=100000,'Sin cambios o enunciado mayor a 100 KB.')
+        # No añadir etiquetas HTML arbitrarias; el lector ya sanea el Markdown.
+        proteccion_historica(old,data)
+        figs=figuras_editorial(data,old,item,s)
+        return 'enunciadoMarkdown',data,None,figs
+    pdf=fmt=='pdf';key='enunciadoPdfRuta' if pdf else 'enunciadoRuta'
+    check((pdf and s=='examenes') or (fmt in ('png','jpg','webp') and item.get('formato')=='web' and not old and not item.get('enunciadoPdfRuta')),'Formato de enunciado no admitido.')
+    route=item.get(key);pattern=s+r'/'+(r'pdfs/[A-Za-z0-9_.-]+\.pdf' if pdf else r'enunciados/[A-Za-z0-9_.-]+\.(?:png|jpe?g|webp)')
+    check(isinstance(route,str) and re.fullmatch(pattern,route,re.I) and m.path(root,route).is_file(),'No existe un archivo de enunciado independiente.')
+    original=read(root,route);check(sha(original)==op['statementSource'],'El archivo del enunciado cambió. Recarga.')
+    check(0<len(data)<=4*((2097152+2)//3),'Archivo superior a 2 MiB.')
+    try:raw=base64.b64decode(data,validate=True)
+    except (ValueError,binascii.Error):raise pub.Invalid('Archivo Base64 inválido.') from None
+    check(0<len(raw)<=2097152 and raw!=original,'Archivo vacío, idéntico o superior a 2 MiB.')
+    if pdf:
+        # Validar estructura sin alterar el PDF ni extraer su contenido.
+        check(raw.startswith(b'%PDF-') and raw.rstrip().endswith(b'%%EOF'),'PDF inválido.')
+        from pypdf import PdfReader
+        try:
+            reader=PdfReader(io.BytesIO(raw),strict=True)
+            check(not reader.is_encrypted and 1<=len(reader.pages)<=300,'PDF cifrado, vacío o demasiado extenso.')
+            # Los enunciados deben ser documentos estáticos, no formularios o adjuntos.
+            catalog=reader.trailer['/Root'];check(not any(k in catalog for k in ('/OpenAction','/AA','/AcroForm')),'PDF con acciones o formularios no admitido.')
+            names=catalog.get('/Names');check(not names or not any(k in names.get_object() for k in ('/JavaScript','/EmbeddedFiles')),'PDF con scripts o adjuntos no admitido.')
+            for page in reader.pages:
+                check('/AA' not in page and '/Annots' not in page,'PDF con anotaciones o acciones no admitido.')
+        except Exception as exc:raise pub.Invalid('PDF inválido o no estático.') from exc
+    else:
+        from PIL import Image
+        try:
+            with Image.open(io.BytesIO(raw),formats=[{'png':'PNG','jpg':'JPEG','webp':'WEBP'}[fmt]]) as im:
+                check(im.width<=8192 and im.height<=8192 and im.width*im.height<=20000000 and getattr(im,'n_frames',1)==1,'Imagen demasiado grande o animada.');im.verify()
+            with Image.open(io.BytesIO(raw)) as im:im.load()
+        except (OSError,ValueError,Image.DecompressionBombError,EOFError):raise pub.Invalid('Imagen inválida.') from None
+    dest=s+'/'+('pdfs/' if pdf else 'enunciados/')+item['id']+'-enunciado-'+sha(raw)+'.'+fmt
+    f=m.path(root,dest);check(not f.exists() or f.read_bytes()==raw,'Colisión de archivo.')
+    return key,dest,raw,{}
+
+def destinos_enunciado(root,op,item,nombre):
+    # Reutilizar la caché exacta que consultará el lector, también tras desplegar.
+    editorial=item.get('tikzEditorial') is True or item['id'].startswith('firebase-')
+    versiones=set()
+    for match in opt.PATRON.finditer(op['data']):
+        if referencia(match[1],match[2]):continue
+        raw=opt.original.normalizar(match[2]);v='v2' if editorial or opt.MARCADO.search(match[1]) else 'v3'
+        code=raw if v=='v2' else opt.original.normalizar(opt.limpiar(raw,False))
+        if sha(code.encode())+'.svg'==nombre:versiones.add(v)
+    check(bool(versiones),'Figura de enunciado no identificada.')
+    return [m.path(root,'assets/tikz-precompilado/'+v+'/'+nombre) for v in sorted(versiones)]
+
+def destino_operacion(root,op,item,rel,n):
+    if op.get('action')=='figure':return destino_figura(root,op,item,rel)
+    if op.get('action')=='statement':return destinos_enunciado(root,op,item,n)[0]
+    return m.path(root,m.mod.CARPETA+'/'+n)
+
 def plan_single(root,op):
     check(isinstance(op,dict) and ID.fullmatch(str(op.get('opid',''))),'ID inválido')
-    s=op.get('section');act=op.get('action');check(s in m.SECTIONS and act in ('edit','delete','order','figure','image'),'Operación inválida')
-    fields={'opid','section','action','catalog'}|({'group','ids','docs'} if act=='order' else {'id','source'}|({'title','markdown'} if act=='edit' else {'title','figure','figureSource','code'} if act=='figure' else {'title','imageMode','image','imageSource','alt','format','data'} if act=='image' else set()))
+    s=op.get('section');act=op.get('action');check(s in m.SECTIONS and act in ('edit','delete','order','figure','image','statement'),'Operación inválida')
+    fields={'opid','section','action','catalog'}|({'group','ids','docs'} if act=='order' else {'id','source'}|({'title','markdown'} if act=='edit' else {'title','figure','figureSource','code'} if act=='figure' else {'title','imageMode','image','imageSource','alt','format','data'} if act=='image' else {'title','format','data','statementSource'} if act=='statement' else set()))
     check(set(op)==fields|({'scope'} if 'scope' in op else set())|(({ 'line','caption'} & set(op)) if act=='image' else set()),'Campos inesperados');check(SHA.fullmatch(str(op['catalog'])),'Versión inválida')
     reg=state(root);check(op['opid'] not in reg['operaciones'],'Operación ya registrada')
     if 'scope' not in op:check(sha(read(root,f'data/{s}.json'))==op['catalog'],'Conflicto: cambió el catálogo. Recarga y solicita otra operación.')
@@ -221,6 +284,9 @@ def plan_single(root,op):
     if 'scope' in op:check(op['scope']=={'item':e},'Conflicto: cambió el registro seleccionado. Recarga y revisa.')
     rel=ruta(root,s,e) if e.get('ruta') and str(e['ruta']).endswith('.md') else None
     check((sha(read(root,rel)) if rel else '')==op['source'],'Conflicto: cambió el archivo fuente.')
+    if act=='statement':
+        _,_,_,figs=cambio_enunciado(root,op,e)
+        return rows,e,rel,figs
     if act=='image':
         check(rel is not None and op['title']==e.get('titulo'),'Material o título cambiado.')
         check(not any(rel in [x.get(k) for k in ('ruta','enunciadoRuta','enunciadoPdfRuta','solucionPdfRuta')] for sec in m.SECTIONS for x in m.catalog(root,sec) if not (sec==s and x['id']==ident)), 'Fuente compartida: edición cancelada.')
@@ -293,7 +359,7 @@ def compile_op(root,op,out):
     except (ValueError,pub.Invalid,KeyError,TypeError):codes={};error=True
     out.mkdir(parents=True,exist_ok=False)
     for n,c in codes.items():
-        existing=destino_figura(root,op,item,rel) if op.get('action')=='figure' else m.path(root,m.mod.CARPETA+'/'+n)
+        existing=destino_operacion(root,op,item,rel,n)
         try:
             cache=m.path(root,'assets/tikz-precompilado/v3/'+n)
             if existing.is_file():raw=tikz.validar_svg(existing.read_bytes())
@@ -321,8 +387,25 @@ def integrate(root,op,out):
     check(info=={'op_sha':sha(m.encode(op)),'figuras':sorted(codes),'rechazada':False} and {p.name for p in out.iterdir()}==set(codes)|{'informe.json'},'Artefacto inválido')
     svg={}
     for n in codes:
-        p=out/n;check(p.is_file() and not p.is_symlink() and p.stat().st_size<=tikz.MAX_SVG,'SVG inválido');raw=tikz.validar_svg(p.read_bytes());dst=destino_figura(root,op,e,rel) if op.get('action')=='figure' else m.path(root,m.mod.CARPETA+'/'+n);check(not dst.exists() or dst.read_bytes()==raw,'Colisión SVG');svg[n]=raw
+        p=out/n;check(p.is_file() and not p.is_symlink() and p.stat().st_size<=tikz.MAX_SVG,'SVG inválido');raw=tikz.validar_svg(p.read_bytes());dst=destino_operacion(root,op,e,rel,n);check(not dst.exists() or dst.read_bytes()==raw,'Colisión SVG');svg[n]=raw
     s,act=op['section'],op['action'];cat=m.path(root,f'data/{s}.json')
+    if act=='statement':
+        key,value,raw,_=cambio_enunciado(root,op,e)
+        if raw is not None:
+            f=m.path(root,value);f.parent.mkdir(parents=True,exist_ok=True)
+            if not f.exists():f.write_bytes(raw)
+        for n,svg_raw in svg.items():
+            for dst in destinos_enunciado(root,op,e,n):
+                dst.parent.mkdir(parents=True,exist_ok=True)
+                if not dst.exists():dst.write_bytes(svg_raw)
+                if dst.parent.name=='v3':
+                    manifest=dst.parent/'manifest.json';index=pub.load_json(manifest) if manifest.exists() else {}
+                    index[n[:-4]]=opt.dimensiones(dst.read_bytes())
+                    manifest.write_text(json.dumps(index,sort_keys=True,separators=(',',':'))+'\n',encoding='utf-8')
+        e[key]=value
+        cat.write_bytes(m.encode(rows))
+        reg['operaciones'][ident]={'estado':'aplicada','seccion':s,'accion':act}
+        m.path(root,RECEIPTS).write_bytes(m.encode(reg));print('Enunciado independiente integrado; pendiente despliegue.');return
     if act=='image':
         nuevo,dest,raw=img.cambio(root,op,e,rel,pub,check,read,m.path)
         if dest:

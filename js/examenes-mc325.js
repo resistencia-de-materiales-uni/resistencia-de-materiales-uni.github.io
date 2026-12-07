@@ -70,7 +70,7 @@
       <div class="ex-card-actions em-row-actions">
         <button type="button" class="ex-btn ex-btn-mini ex-btn-preview" data-accion="enunciado" data-id="${esc(e.id)}" ${tieneEnunciado?'':'disabled title="Sin enunciado disponible"'}><i class="fa-regular ${tienePdfEnunciado?'fa-file-pdf':'fa-image'}" aria-hidden="true"></i> Enunciado</button>
         <button type="button" class="ex-btn ex-btn-mini" data-accion="solucion" data-id="${esc(e.id)}" ${esWeb||tieneDocumentoPdf?'':'disabled title="Sin documento PDF disponible"'}>${esWeb?'Leer solución':'Ver PDF'}</button>
-        ${S.docente&&MC325Publicaciones.modoDocente()?`<div class="em-admin-row"><button type="button" class="ex-btn ex-btn-subtle ex-btn-mini" title="Subir posición" aria-label="Subir ${titulo}" data-accion="arriba" data-id="${esc(e.id)}" ${index===0||!MC325Publicaciones.ordenListo('examenes')?'disabled':''}><i class="fa-solid fa-arrow-up"></i></button><button type="button" class="ex-btn ex-btn-subtle ex-btn-mini" title="Bajar posición" aria-label="Bajar ${titulo}" data-accion="abajo" data-id="${esc(e.id)}" ${index===total-1||!MC325Publicaciones.ordenListo('examenes')?'disabled':''}><i class="fa-solid fa-arrow-down"></i></button><button type="button" class="ex-btn ex-btn-subtle ex-btn-mini" data-accion="editar" data-id="${esc(e.id)}"><i class="fa-solid fa-pen"></i> Editar</button><button type="button" class="ex-btn ex-btn-danger ex-btn-mini" data-accion="eliminar" data-id="${esc(e.id)}" aria-label="Eliminar ${titulo}"><i class="fa-solid fa-trash"></i></button></div>`:''}
+        ${S.docente&&MC325Publicaciones.modoDocente()?`<div class="em-admin-row"><button type="button" class="ex-btn ex-btn-subtle ex-btn-mini" title="Subir posición" aria-label="Subir ${titulo}" data-accion="arriba" data-id="${esc(e.id)}" ${index===0||!MC325Publicaciones.ordenListo('examenes')?'disabled':''}><i class="fa-solid fa-arrow-up"></i></button><button type="button" class="ex-btn ex-btn-subtle ex-btn-mini" title="Bajar posición" aria-label="Bajar ${titulo}" data-accion="abajo" data-id="${esc(e.id)}" ${index===total-1||!MC325Publicaciones.ordenListo('examenes')?'disabled':''}><i class="fa-solid fa-arrow-down"></i></button><button type="button" class="ex-btn ex-btn-subtle ex-btn-mini" data-accion="editar" data-id="${esc(e.id)}"><i class="fa-solid fa-pen"></i> Editar</button>${!esWeb&&tienePdfEnunciado&&!e.publicacionId?`<button type="button" class="ex-btn ex-btn-subtle ex-btn-mini" data-accion="editar-enunciado" data-id="${esc(e.id)}">Editar enunciado</button>`:''}<button type="button" class="ex-btn ex-btn-danger ex-btn-mini" data-accion="eliminar" data-id="${esc(e.id)}" aria-label="Eliminar ${titulo}"><i class="fa-solid fa-trash"></i></button></div>`:''}
       </div>`;
     return div;
   }
@@ -512,6 +512,7 @@
       if(a==='enunciado')abrirDocumento(e,'enunciado');
       if(a==='solucion')e.formato==='web'?abrirSolucionWeb(e):abrirDocumento(e,'solucion');
       if(a==='editar')abrirEditor('docente',e);
+      if(a==='editar-enunciado'&&S.docente&&MC325Publicaciones.modoDocente())MC325Publicaciones.gestionarGit('examenes',e);
       if(a==='eliminar')borrar(e.id);
       if(a==='arriba'||a==='abajo')mover(e.id,a==='arriba'?-1:1);
     });

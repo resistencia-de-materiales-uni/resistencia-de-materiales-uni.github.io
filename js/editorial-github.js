@@ -135,6 +135,7 @@ export async function descargarRespaldo(op){
   const changes=Array.isArray(op.changes)?op.changes:[op];
   changes.forEach((c,i)=>{if(c.action==='edit'&&typeof c.markdown==='string')zip.file('markdown/'+String(i+1).padStart(2,'0')+'-'+String(c.id||'borrador').replace(/[^A-Za-z0-9_-]/g,'_').slice(0,100)+'.md',c.markdown);});
   if(op.action==='image'&&op.data&&['png','jpg','webp','svg'].includes(op.format))zip.file('imagen.'+op.format,op.data,{base64:true});
+  if(op.action==='statement'&&typeof op.data==='string'){if(op.format==='markdown')zip.file('enunciado.md',op.data);else if(['pdf','png','jpg','webp'].includes(op.format))zip.file('enunciado.'+op.format,op.data,{base64:true});}
   const fuentes=new Set(changes.flatMap(c=>referenciasTikz(c.markdown||'').map(r=>r[1])));
   for(const id of fuentes)zip.file('assets/tikz-fuentes/'+id+'.tikz',await fuenteTikz(id));
   zip.file('LEEME.txt','MC325 - Respaldo de cambios editoriales\n\nEste ZIP no publica ni modifica el repositorio. Contiene los cambios y, cuando corresponda, el Markdown editado. Conserva las versiones originales en el JSON. Si existe un conflicto, vuelve a abrir el material vigente, compara y recupera manualmente tus cambios antes de enviar. No extraigas este ZIP sobre el repositorio. Incluye las fuentes TikZ externas referenciadas; no incluye las demás imágenes ni archivos existentes no editados.\n');
@@ -166,6 +167,47 @@ async function leerOperacion(d){
 function node(tag,value){const n=document.createElement(tag);if(value!==undefined)n.textContent=value;return n;}
 function button(label,secondary=false){const b=node('button',label);b.type='button';b.className='mc325-context-action'+(secondary?' secondary':'');return b;}
 function field(label,input){const l=node('label',label);l.append(input);return l;}
+function panelEnunciado(card,cancel,status,base,item,md,body,title){
+  const section=base.section;
+  if(!['ejercicios','examenes'].includes(section))return false;
+  const original=section==='ejercicios'&&typeof item.enunciadoMarkdown==='string'&&item.enunciadoMarkdown.trim()?item.enunciadoMarkdown:null;
+  const pdf=section==='examenes'&&item.enunciadoPdfRuta;
+  const route=original===null?(pdf||item.enunciadoRuta):null;
+  const details=node('details');details.append(node('summary','Editar enunciado independiente'));
+  card.insertBefore(details,cancel);
+  if(original===null&&!route){details.append(node('p','Este material no tiene un enunciado separado. Si el enunciado está integrado en la solución, edítalo en el Markdown principal; no se generará un duplicado.'));return false;}
+  details.append(node('p','Publica solamente el enunciado. La solución, el título, el orden y las demás figuras se conservan. Guarda o descarta antes otros cambios.'));
+  let editor,file,sourcePromise=null;
+  const libre=()=>okMode()&&(!title||title.value===item.titulo)&&(!body||body.value===md.replace(/\r\n?/g,'\n'));
+  if(original!==null){
+    editor=node('textarea');editor.rows=12;editor.spellcheck=false;editor.value=original;details.append(field('Enunciado Markdown / LaTeX / TikZ',editor));
+    file=node('input');file.type='file';file.accept='.md,.txt';details.append(field('Importar enunciado (opcional)',file));
+    file.onchange=async()=>{try{const f=file.files[0];if(f){if(f.size>100000)throw new Error('Máximo 100 KB de Markdown.');editor.value=validarMarkdownEditorial(await f.text());}}catch(e){status.textContent=e.message;}finally{file.value='';}};
+  }else{
+    const pattern=pdf?/^examenes\/pdfs\/[A-Za-z0-9_.-]+\.pdf$/i:new RegExp('^'+section+'/enunciados/[A-Za-z0-9_.-]+\\.(png|jpe?g|webp)$','i');
+    if(!pattern.test(route)){details.append(node('p','Ruta del enunciado no admitida.'));return false;}
+    const link=node('a','Ver enunciado actual');link.href=route;link.target='_blank';link.rel='noopener noreferrer';details.append(link);
+    file=node('input');file.type='file';file.accept=pdf?'.pdf':'.png,.jpg,.jpeg,.webp';details.append(field(pdf?'Nuevo PDF del enunciado':'Nueva imagen del enunciado',file),node('p','Máximo 2 MiB. Solo documentos públicos, estáticos y sin datos privados.'));
+  }
+  const save=button('Publicar únicamente el enunciado');details.append(save);
+  function prepararFuente(){if(!sourcePromise){sourcePromise=(original!==null?hash(codificador.encode(original)):bytes(route).then(hash)).catch(e=>{sourcePromise=null;throw e;});}return sourcePromise;}
+  details.addEventListener('toggle',()=>{if(details.open)prepararFuente().catch(e=>{status.textContent='No se pudo verificar el enunciado: '+e.message;});});
+  save.onclick=async()=>{
+    if(!libre()){status.textContent='Guarda o descarta antes los cambios de la solución.';return;}
+    let controles=[];
+    try{
+      let format,data;
+      if(original!==null){format='markdown';data=editor.value===original.replace(/\r\n?/g,'\n')?original:editor.value;if(data===original)throw new Error('El enunciado no cambió.');validarMarkdownEditorial(data);if(codificador.encode(data).length>100000)throw new Error('Máximo 100 KB de Markdown.');}
+      else{const f=file.files[0];if(!f)throw new Error('Selecciona un archivo.');format=f.name.split('.').pop().toLowerCase().replace(/^jpeg$/,'jpg');if(!(pdf?format==='pdf':['png','jpg','webp'].includes(format))||f.size<1||f.size>2097152)throw new Error('Formato inválido o archivo mayor a 2 MiB.');const raw=new Uint8Array(await f.arrayBuffer());let str='';for(let i=0;i<raw.length;i+=8192)str+=String.fromCharCode(...raw.subarray(i,i+8192));data=btoa(str);}
+      const statementSource=await prepararFuente();if(!libre())throw new Error('El editor cambió.');
+      if(!confirm('¿Publicar únicamente el nuevo enunciado en GitHub público? Comprueba que sigue correspondiendo a la solución.'))return;
+      controles=[...card.querySelectorAll('button,input,textarea,select')];const anteriores=controles.map(x=>x.disabled);controles.forEach(x=>x.disabled=true);status.textContent='Enviando únicamente el enunciado…';
+      try{const res=await encolar({...base,action:'statement',title:item.titulo,format,data,statementSource});status.textContent=res.msg+' ID de operación: '+res.id;cancel.disabled=false;}
+      catch(e){controles.forEach((x,i)=>x.disabled=anteriores[i]);throw e;}
+    }catch(e){status.textContent='No se pudo guardar: '+e.message;}
+  };
+  return true;
+}
 export async function gestionar(section,item,borrar=false,staging=null){
   if(!okMode())return;if(location.origin!==origin){alert('La gestión automática se realiza desde la página oficial, no Live Server.');return;}
   document.getElementById('mc325-publicacion-modal')?.remove();const modal=node('div');modal.id='mc325-publicacion-modal';modal.className='mc325-contrib-modal';const card=node('div');card.className='mc325-contrib-card';card.style.maxWidth='850px';card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');const h=node('h2',borrar?'Eliminar material':'Editar material'),status=node('p','Consultando la versión publicada…'),cancel=button('Cerrar',true);status.setAttribute('role','status');card.append(h,status,cancel);modal.append(card);document.body.append(modal);cancel.onclick=()=>modal.remove();
@@ -184,11 +226,12 @@ export async function gestionar(section,item,borrar=false,staging=null){
     }
     const e=c.rows.find(x=>String(x.id)===String(item.id));if(!e)throw new Error('No existe en GitHub. No se modifican borradores ni copias exclusivas de Firebase mediante este editor.');if((staging?.previous?.title||e.titulo)!==item.titulo||e.ruta!==item.ruta)throw new Error('El catálogo cambió o hay un borrador local. Recarga antes de editar.');let source='',md='';if(typeof e.ruta==='string'&&e.ruta.endsWith('.md')){if(!/^(?:articulos\/unidad\d+|(?:ejercicios|examenes)\/articulos)\/[^/\\]+\.md$/.test(e.ruta))throw new Error('Ruta no admitida.');const b=await bytes(e.ruta);source=await hash(b);md=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(b);}if(!modal.isConnected||!okMode())return;
     const base={section,id:String(e.id),catalog:c.version,source,scope:{item:e}};
+    if(!borrar&&section!=='articulos'&&['enunciadoMarkdown','enunciadoRuta','enunciadoPdfRuta'].some(k=>(e[k]??null)!==(item[k]??null)))throw new Error('El enunciado local difiere del publicado. Descarta o conserva tu borrador y recarga.');
     if(staging) {checkGroupRows(section,item.unidad,c.rows,staging.base);if(staging.previous&&staging.previous.source!==source)throw new Error('El archivo cambió. Conserva el borrador y recarga.');}
-    if(!borrar&&!source)throw new Error('El editor automático de esta fase admite artículos y soluciones Markdown; los documentos binarios conservan su editor anterior.');
+    if(!borrar&&!source){if(section==='examenes'&&e.enunciadoPdfRuta){h.textContent='Editar enunciado';status.textContent='El PDF de la solución se conserva. Selecciona el nuevo PDF del enunciado.';panelEnunciado(card,cancel,status,base,e,md,null,null);return;}throw new Error('El editor automático admite artículos y soluciones Markdown; los demás documentos conservan su editor anterior.');}
     status.textContent=(staging?'Este cambio será provisional hasta guardar y publicar el lote de la unidad. ':'')+(borrar?'Se retirará del catálogo y se impedirá su republicación. Los archivos compartidos, documentos binarios, fuentes originales e historial de Git se conservan.':'Modifica el título o el Markdown. Se conservan unidad, autor, enlaces y clasificación. Hasta 5 MiB de Markdown por archivo y 6 MiB por lote. Las figuras sin cambios se reutilizan. Se mantienen el HTML y los estilos históricos. Para cambiar una sola figura utiliza Gestionar figuras TikZ. Para imágenes utiliza Gestionar imágenes.');
     let title,body;if(!borrar){title=node('input');title.value=staging?.previous?.title||e.titulo;title.maxLength=250;body=node('textarea');body.rows=18;body.style.minHeight='300px';body.value=staging?.previous?.markdown??md;body.spellcheck=false;if(md.length>60000)body.wrap='off';card.insertBefore(field('Título',title),cancel);card.insertBefore(field('Markdown / LaTeX / TikZ',body),cancel);const file=node('input');file.type='file';file.accept='.md,.txt';file.onchange=async()=>{try{const f=file.files[0];if(f){const t=await f.text();validarMarkdownEditorial(t);body.value=t;}}catch(err){status.textContent=err.message;}finally{file.value='';}};card.insertBefore(field('Reemplazar desde archivo (opcional)',file),cancel);}
-    if(!borrar){panelFiguras(md,card,cancel,status,base,e,staging,body,title);panelImagenes(md,card,cancel,status,base,e,staging,body,title);}
+    if(!borrar){panelFiguras(md,card,cancel,status,base,e,staging,body,title);panelImagenes(md,card,cancel,status,base,e,staging,body,title);if(!staging)panelEnunciado(card,cancel,status,base,e,md,body,title);}
     // El textarea normaliza CRLF. Si no se cambió el texto, conserva los bytes originales.
     const valorMarkdown=()=>body.value===md.replace(/\r\n?/g,'\n')?md:(md.includes('\r\n')&&!/(^|[^\r])\n/.test(md)?body.value.replace(/\n/g,'\r\n'):body.value);
     const backup=button('Descargar ZIP de respaldo',true);card.insertBefore(backup,cancel);backup.onclick=async()=>{backup.disabled=true;try{await descargarRespaldo({...base,action:borrar?'delete':'edit',...(!borrar?{title:title.value,markdown:valorMarkdown()}:{})});status.textContent='Respaldo ZIP descargado. No se ha publicado ningún cambio mediante la descarga.';}catch(err){status.textContent='No se pudo generar el ZIP: '+err.message;}finally{backup.disabled=false;}};
@@ -253,7 +296,7 @@ export async function mount(host){
     if(!docs.length)out.textContent='No hay operaciones editoriales temporales registradas.';
     for(const d of docs){
       const data=JSON.parse(d.data().payload),r=recibo(reg,d.id),row=node('div');row.className='mc325-review-item';
-      row.append(node('strong',({edit:'Edición',delete:'Retirada',order:'Ordenamiento',batch:'Lote editorial',figure:'Edición de figura TikZ',image:'Gestión de imagen'}[data.action]||'Operación')+' · '+data.section),node('p',data.action==='batch'?`${data.group} · ${data.changes.filter(c=>c.action==='edit').length} ediciones · ${data.changes.filter(c=>c.action==='delete').length} retiradas · orden final`:data.title||data.id||data.group||''),node('p',r?(r.estado==='aplicada'?(oficial()?'Cambio confirmado en el sitio publicado.':'Cambio presente en el catálogo local.'):'Operación rechazada: '+r.motivo):'Pendiente de confirmación en el sitio. Consulta sus etapas.'));
+      row.append(node('strong',({edit:'Edición',delete:'Retirada',order:'Ordenamiento',batch:'Lote editorial',figure:'Edición de figura TikZ',image:'Gestión de imagen',statement:'Edición de enunciado'}[data.action]||'Operación')+' · '+data.section),node('p',data.action==='batch'?`${data.group} · ${data.changes.filter(c=>c.action==='edit').length} ediciones · ${data.changes.filter(c=>c.action==='delete').length} retiradas · orden final`:data.title||data.id||data.group||''),node('p',r?(r.estado==='aplicada'?(oficial()?'Cambio confirmado en el sitio publicado.':'Cambio presente en el catálogo local.'):'Operación rechazada: '+r.motivo):'Pendiente de confirmación en el sitio. Consulta sus etapas.'));
       const backup=button('Descargar ZIP de respaldo',true);backup.onclick=async()=>{backup.disabled=true;try{await descargarRespaldo(await leerOperacion(d));}catch(e){notice.textContent='No se pudo generar el ZIP: '+e.message;}finally{backup.disabled=false;}};row.append(backup);
       if(terminal(r)&&oficial()){confirmed.push(d);const del=button('Eliminar registro',true);del.onclick=()=>limpiar([d]);row.append(del);}
       else if(!r){const tracking=node('div');row.append(tracking);window.MC325Seguimiento?.aporte(tracking,{id:d.id,githubQueue:true});}
