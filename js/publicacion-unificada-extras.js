@@ -51,7 +51,7 @@
     if (cantidades.contacto && contacto.conflict) errores.push('Contacto');
     const borradoresCrudos={
       recursos:localStorage.getItem('mc325_recursos_borrador_v1'),
-      contacto:localStorage.getItem('mc325_contacto_borrador_v1')
+      contacto:null
     };
     return {ejPublicados, exPublicados, ejLocales, exLocales, recursos, contacto, cantidades, errores,borradoresCrudos, revisionEjercicios};
   }
@@ -178,11 +178,6 @@
     if (actual.cantidades.recursos) {
       const json = await R.verifyLatest();
       zip.file('data/recursos.json',serial(json));
-    }
-    if (actual.cantidades.contacto) {
-      // getExportData elimina correo/celular marcados como privados.
-      const datos = C.getExportData();
-      zip.file('data/contacto.json',serial(datos));
     }
     return actual.cantidades;
   }

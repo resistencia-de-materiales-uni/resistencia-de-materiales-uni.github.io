@@ -1,11 +1,8 @@
-/* MC325 — Contacto editable. No requiere Firebase hasta la etapa de publicación real.
-   Los borradores son locales. Los datos compartidos vienen de data/contacto.json.
-   Los contactos ocultos se excluyen del archivo publicado para preservar su privacidad. */
+/* MC325 — Contacto UNI: lectura compartida y edición directa en Firestore. */
 (function () {
   'use strict';
 
   const DATA_URL = 'data/contacto.json';
-  const STORAGE_KEY = 'mc325_contacto_borrador_v1';
   const FALLBACK = {
     version: 1,
     docente: { nombre: 'Ing. Capcha Molina, Eden', correo: '', celular: '', mostrarCorreo: false, mostrarCelular: false },
@@ -46,77 +43,72 @@
     });
     return d;
   }
-  function signature(data) { return JSON.stringify(publicData(data)); }
-  function readLocal() {
-    try {
-      const entry = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      return entry && typeof entry === 'object' && entry.data ? entry : null;
-    } catch (error) { console.warn('Borrador de contacto ilegible:', error); return null; }
+  function validate(data) {
+    for (const role of ['docente','delegado']) {
+      const v=data[role];
+      if (v.mostrarCorreo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.correo)) throw new Error('Correo inválido en '+role+'.');
+      if (v.mostrarCelular && (getPhoneDigits(v.celular).length < 10 || getPhoneDigits(v.celular).length > 15)) throw new Error('Celular inválido en '+role+'.');
+    }
+    if (!data.curso.nombre || !data.curso.ciclo || !data.curso.horario) throw new Error('Completa la información del curso.');
   }
   function copy(data) { return normalize(JSON.parse(JSON.stringify(data))); }
-  const state = { published: normalize(FALLBACK), current: normalize(FALLBACK), local: null, error: '', conflict: false };
-
+  const state = { published: publicData(FALLBACK), current: publicData(FALLBACK), revision: 0, error: '', admin: false, busy: false, initialized: false };
+  const isPage = document.body?.hasAttribute('data-contacto-mc325');
+  // Compatibilidad con el antiguo exportador unificado: Contacto ya no genera ZIP.
+  if (!isPage) {
+    window.MC325Contacto = { ready: Promise.resolve(), getState: () => ({...state}), isPending: () => false,
+      getExportData: () => { throw new Error('Contacto se administra directamente desde Firebase.'); } };
+    return;
+  }
+  let api, uid;
   async function load() {
     try {
-      const response = await fetch(DATA_URL, { cache: 'no-store' });
-      if (!response.ok) throw new Error('HTTP ' + response.status + ': ' + DATA_URL);
-      const json = await response.json();
-      state.published = normalize(json);
-    } catch (error) {
-      state.error = 'No se pudo leer data/contacto.json. Usa Live Server y comprueba que el archivo esté en data/. Detalle: ' + error.message;
-      state.published = copy(FALLBACK);
-    }
-    state.local = readLocal();
-    state.conflict = false;
-    if (state.local) {
-      state.local.data = normalize(state.local.data);
-      if (signature(state.local.data) === signature(state.published)) {
-        localStorage.removeItem(STORAGE_KEY);
-        state.local = null;
-      } else if (state.local.base !== signature(state.published)) {
-        state.conflict = true;
+      const f = await import('./firebase-mc325.js?v=20261202-auth2');
+      await f.auth.authStateReady();
+      const user = f.auth.currentUser;
+      if (!user?.emailVerified) throw new Error('Inicia sesión con tu cuenta UNI.');
+      uid = user.uid;
+      const role = await f.obtenerRol(user);
+      if (role !== 'admin' && role !== 'student') throw new Error('Acceso reservado a la comunidad UNI.');
+      state.admin = role === 'admin';
+      api = await import('./contacto-firebase.js?v=c3-1');
+      const actual = await api.leerContacto();
+      if (f.auth.currentUser?.uid !== uid) throw new Error('Cambió la sesión. Recarga la página.');
+      if (actual) {
+        state.published = publicData(actual.datos); state.revision = actual.revision; state.initialized = true;
+      } else {
+        const response = await fetch(DATA_URL, {cache: 'no-store'});
+        if (!response.ok) throw new Error('No se pudo leer la información inicial.');
+        // Nunca mostrar correos/teléfonos de la copia estática antigua.
+        const initial = normalize(await response.json());
+        for (const role of ['docente','delegado']) {
+          initial[role].correo = ''; initial[role].celular = '';
+          initial[role].mostrarCorreo = false; initial[role].mostrarCelular = false;
+        }
+        state.published = initial;
       }
-    }
-    state.current = state.local ? copy(state.local.data) : copy(state.published);
+      state.current = copy(state.published);
+      f.observarSesion(next => { if (next?.uid !== uid) { state.admin = false; state.current = publicData(FALLBACK); render(); admin.hidden = true; populateAll(); } });
+    } catch (error) { state.error = 'No se pudo cargar Contacto: ' + (error.message || error.code); state.admin = false; }
     return state;
   }
-  const ready = load();
-  function isPending() { return signature(state.current) !== signature(state.published); }
-  function save(section, value) {
-    if (state.error) throw new Error('No puedes guardar hasta que data/contacto.json cargue correctamente.');
-    if (state.conflict) throw new Error('Hay cambios en el repositorio desde que comenzaste el borrador. Actualiza y revisa antes de guardar.');
-    if (!['docente', 'delegado', 'curso'].includes(section)) throw new Error('Sección desconocida.');
-    const updated = copy(state.current);
-    updated[section] = value;
-    state.current = publicData(updated);
-    if (isPending()) {
-      state.local = { base: signature(state.published), data: copy(state.current) };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.local));
-    } else {
-      state.local = null;
-      localStorage.removeItem(STORAGE_KEY);
-    }
-    return copy(state.current);
+  async function saveData(data) {
+    if (!state.admin || state.error || !api || state.busy) throw new Error('No se puede guardar. Comprueba tu sesión y recarga.');
+    state.busy = true;
+    try {
+      const updated = publicData(data);
+      validate(updated);
+      const rev = await api.guardarContacto(updated, state.revision, uid);
+      if (!state.admin) throw new Error('Cambió la sesión. Recarga la página.');
+      state.revision = rev; state.initialized = true;
+      state.published = copy(updated); state.current = copy(updated);
+    } finally { state.busy = false; }
   }
-  function discard() {
-    localStorage.removeItem(STORAGE_KEY);
-    state.local = null;
-    state.conflict = false;
-    state.current = copy(state.published);
-    return copy(state.current);
+  async function save(section,value) {
+    if (!state.initialized) throw new Error('Primero importa el respaldo inicial de Contacto.');
+    const updated = copy(state.published); updated[section] = value;
+    await saveData(updated);
   }
-  window.MC325Contacto = {
-    ready, getState: () => ({ ...state, published: copy(state.published), current: copy(state.current) }),
-    getExportData: () => {
-      if (state.error) throw new Error(state.error);
-      if (state.conflict) throw new Error('Los datos públicos cambiaron. Vuelve a cargar los datos y reconcilia los borradores antes de exportar.');
-      if (!isPending()) throw new Error('No hay modificaciones pendientes de publicar.');
-      return publicData(state.current);
-    },
-    isPending, save, discard, normalize, publicData
-  };
-
-  if (!document.body || !document.body.hasAttribute('data-contacto-mc325')) return;
   const byId = id => document.getElementById(id);
   const text = (id, value) => { const node = byId(id); if (node) node.textContent = value; };
   const setHidden = (id, hidden) => { const node = byId(id); if (node) node.hidden = hidden; };
@@ -149,6 +141,8 @@
     setHidden(role + '-celular-publico', !phoneShown);
     setHidden(role + '-separador-correo', !emailShown);
     setHidden(role + '-separador-celular', !phoneShown);
+    if (!emailShown) { text(role + '-texto-correo', ''); setHref(role + '-btn-correo', '#'); }
+    if (!phoneShown) { text(role + '-texto-celular', ''); setHref(role + '-btn-llamar', '#'); setHref(role + '-btn-whatsapp', '#'); }
     if (emailShown) {
       text(role + '-texto-correo', p.correo);
       setHref(role + '-btn-correo', 'mailto:' + encodeURIComponent(p.correo).replace(/%40/g, '@'));
@@ -170,9 +164,10 @@
     text('contacto-sidebar-ciclo', state.current.curso.ciclo);
     text('delegado-descripcion-publica', 'Delegado del curso · Ciclo ' + state.current.curso.ciclo);
     if (state.error) showMessage(state.error, true);
-    else if (state.conflict) showMessage('Tu borrador se creó antes de una actualización de GitHub. No se puede publicar ni sobrescribir: respalda tus datos y descarta el borrador si deseas empezar con la versión nueva.', true);
-    else if (isPending()) showMessage('Cambios guardados en este navegador (borrador). Para que todos los vean, usa «Preparar publicación para GitHub».', false);
+    else if (!state.initialized) showMessage(state.admin ? 'Importa el respaldo inicial desde Modo Docente para habilitar la edición.' : 'Los datos de contacto aún no han sido inicializados.', false);
     else hideMessage();
+    byId('contacto-importacion').hidden = !state.admin || state.initialized;
+    for (const section of ['docente','delegado','curso']) byId('contacto-form-'+section).querySelector('[type=submit]').disabled = !state.admin || !state.initialized;
   }
   function populate(formId, section) {
     const form = byId(formId);
@@ -198,7 +193,7 @@
     result.nombre = str(form.elements.namedItem('nombre').value, 130);
     result.mostrarCorreo = form.elements.namedItem('mostrarCorreo').checked;
     result.mostrarCelular = form.elements.namedItem('mostrarCelular').checked;
-    // El archivo JSON se publica en GitHub: NO conservar datos ocultos en datos públicos.
+    // No almacenar datos cuya visibilidad esté desactivada.
     result.correo = result.mostrarCorreo ? str(form.elements.namedItem('correo').value, 160) : '';
     result.celular = result.mostrarCelular ? str(form.elements.namedItem('celular').value, 40) : '';
     if (!result.nombre) throw new Error('Indica el nombre de ' + (section === 'docente' ? 'docente' : 'delegado') + '.');
@@ -209,19 +204,20 @@
 
   const admin = byId('contacto-admin-panel');
   byId('contacto-toggle-admin').addEventListener('click', () => {
+    if (!state.admin || state.error) return;
     admin.hidden = !admin.hidden;
     byId('contacto-toggle-admin').setAttribute('aria-expanded', String(!admin.hidden));
     if (!admin.hidden) populateAll();
   });
   ['docente', 'delegado', 'curso'].forEach(section => {
     const form = byId('contacto-form-' + section);
-    form.addEventListener('submit', event => {
+    form.addEventListener('submit', async event => {
       event.preventDefault();
       try {
-        save(section, formData(form, section));
+        await save(section, formData(form, section));
         render();
         populateAll();
-        showMessage('Cambios de ' + (section === 'curso' ? 'Información del Curso' : section) + ' guardados como borrador. Aún falta exportarlos para GitHub.', false);
+        showMessage('Cambios de ' + (section === 'curso' ? 'Información del Curso' : section) + ' publicados correctamente en Firebase.', false);
       } catch (error) { showMessage(error.message, true); }
     });
     byId('contacto-cancelar-' + section).addEventListener('click', () => {
@@ -229,10 +225,16 @@
       showMessage('Formulario restaurado al último estado guardado; no se han realizado cambios.', false);
     });
   });
-  byId('contacto-descartar-borrador').addEventListener('click', () => {
-    if (!isPending() && !state.conflict) return;
-    if (!confirm('¿Descartar TODAS las modificaciones locales de Contacto? Esta acción no se puede deshacer.')) return;
-    discard(); render(); populateAll();
+  byId('contacto-importar').addEventListener('click', async () => {
+    try {
+      if (state.initialized) throw new Error('Contacto ya fue inicializado.');
+      const file = byId('contacto-respaldo').files[0];
+      if (!file || file.size > 20000) throw new Error('Selecciona el respaldo JSON de Contacto (máximo 20 KB).');
+      const raw = JSON.parse(await file.text());
+      if (raw.version !== 1 || !raw.docente || !raw.delegado || !raw.curso) throw new Error('El archivo no es un respaldo válido de Contacto.');
+      await saveData(raw); render(); populateAll();
+      showMessage('Contacto inicializado correctamente. Los datos ya están disponibles para la comunidad UNI.', false);
+    } catch (error) { showMessage(error.message, true); }
   });
-  ready.then(() => { render(); populateAll(); });
+  load().then(() => { render(); populateAll(); });
 })();

@@ -13,7 +13,7 @@
       .contacto-cabecera > div { min-width: 0; }
       .contact-layout > .contact-card { align-self: start; }
       .contacto-admin-toggle { flex-shrink: 0; }
-      #contacto-admin-panel[hidden], #contacto-mensaje[hidden],
+      #contacto-admin-panel[hidden], #contacto-mensaje[hidden], #contacto-importacion[hidden],
       .contact-card [hidden] { display: none !important; }
       #contacto-mensaje { padding: 12px 15px; border: 1px solid #cfdbeb; border-radius: 6px; color: #315779; background: #f6f9fd; margin: -2px 0 18px; font-size: .85rem; line-height: 1.55; }
       #contacto-mensaje.contacto-error { background: #fff5f4; color: #9b2c27; border-color: #e9c1bd; }
@@ -87,10 +87,10 @@
 
             <p id="contacto-mensaje" role="status" aria-live="polite" hidden></p>
 
-            <!-- Edición provisional. Al implementar Firebase se limitará a usuarios autorizados. -->
+            <!-- Edición administrativa autenticada. -->
             <section id="contacto-admin-panel" class="contacto-admin" hidden>
                 <h3><i class="fa-solid fa-pen-to-square"></i> Administrar página de contacto</h3>
-                <p class="contacto-admin-help">Abre solamente el apartado que deseas modificar. Los cambios se guardan como borradores locales hasta publicarlos desde GitHub.</p>
+                <p class="contacto-admin-help">Abre solamente el apartado que deseas modificar. Los cambios se publican directamente en Firebase para la comunidad UNI.</p>
 
                 <details name="contacto-edicion" id="contacto-editar-docente">
                     <summary><i class="fa-solid fa-chalkboard-user"></i> Docente <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
@@ -111,8 +111,8 @@
                                 <label class="contacto-switch"><input type="checkbox" name="mostrarCelular"> Mostrar celular en la página</label>
                             </div>
                         </div>
-                        <p class="contacto-privacidad"><i class="fa-solid fa-shield-halved"></i> Los campos ocultos se excluyen del JSON que se publicará. Si ocultas un dato y guardas, tendrás que escribirlo de nuevo para volver a mostrarlo.</p>
-                        <div class="contacto-form-actions"><button type="button" class="contacto-minor-btn" id="contacto-cancelar-docente">Cancelar cambios</button><button type="submit" class="btn-solid"><i class="fa-solid fa-floppy-disk"></i> Guardar docente</button></div>
+                        <p class="contacto-privacidad"><i class="fa-solid fa-shield-halved"></i> Los campos ocultos no se almacenan en Firebase. Si ocultas un dato y guardas, tendrás que escribirlo de nuevo para volver a mostrarlo.</p>
+                        <div class="contacto-form-actions"><button type="button" class="contacto-minor-btn" id="contacto-cancelar-docente">Cancelar cambios</button><button type="submit" class="btn-solid"><i class="fa-solid fa-floppy-disk"></i> Guardar y publicar docente</button></div>
                     </form>
                 </details>
 
@@ -136,7 +136,7 @@
                             </div>
                         </div>
                         <p class="contacto-privacidad"><i class="fa-solid fa-shield-halved"></i> Los campos ocultos no se publicarán. Para reactivarlos, vuelve a introducir los datos y marca la casilla.</p>
-                        <div class="contacto-form-actions"><button type="button" class="contacto-minor-btn" id="contacto-cancelar-delegado">Cancelar cambios</button><button type="submit" class="btn-solid"><i class="fa-solid fa-floppy-disk"></i> Guardar delegado</button></div>
+                        <div class="contacto-form-actions"><button type="button" class="contacto-minor-btn" id="contacto-cancelar-delegado">Cancelar cambios</button><button type="submit" class="btn-solid"><i class="fa-solid fa-floppy-disk"></i> Guardar y publicar delegado</button></div>
                     </form>
                 </details>
 
@@ -148,12 +148,13 @@
                             <div class="contacto-form-field"><label for="contacto-input-ciclo">Ciclo académico</label><input type="text" name="ciclo" id="contacto-input-ciclo" maxlength="65" required placeholder="2026 - 2"></div>
                             <div class="contacto-form-field"><label for="contacto-input-horario">Horario</label><input type="text" name="horario" id="contacto-input-horario" maxlength="240" required placeholder="Lun · Mié · Vie, 09:00 – 11:00"></div>
                         </div>
-                        <div class="contacto-form-actions"><button type="button" class="contacto-minor-btn" id="contacto-cancelar-curso">Cancelar cambios</button><button type="submit" class="btn-solid"><i class="fa-solid fa-floppy-disk"></i> Guardar información</button></div>
+                        <div class="contacto-form-actions"><button type="button" class="contacto-minor-btn" id="contacto-cancelar-curso">Cancelar cambios</button><button type="submit" class="btn-solid"><i class="fa-solid fa-floppy-disk"></i> Guardar y publicar información</button></div>
                     </form>
                 </details>
-                <div class="contacto-admin-footer">
-                    <div><p class="contacto-warning">Modo Docente de prueba, sin autenticación. Estos cambios aún no se compartirán entre visitantes.</p><button class="contacto-minor-btn" type="button" id="contacto-descartar-borrador" style="margin-top:8px;"><i class="fa-solid fa-rotate-left"></i> Descartar borrador local</button></div>
-                    <a class="btn-solid" href="publicar-contacto.html"><i class="fa-solid fa-file-export"></i> Preparar publicación para GitHub</a>
+                <div class="contacto-admin-footer" id="contacto-importacion" hidden>
+                    <div><p class="contacto-warning">Inicialización única: importa el respaldo JSON generado por la migración de Contacto.</p>
+                    <input type="file" id="contacto-respaldo" accept=".json,application/json"></div>
+                    <button type="button" class="btn-solid" id="contacto-importar">Importar y publicar contacto</button>
                 </div>
             </section>
 
@@ -271,6 +272,6 @@
 
         </main>
     </div>
-    <script src="js/contacto-mc325.js?v=20261112-contacto-01"></script>
+    <script src="js/contacto-mc325.js?v=20261207-c3-1"></script>
 </body>
 </html>

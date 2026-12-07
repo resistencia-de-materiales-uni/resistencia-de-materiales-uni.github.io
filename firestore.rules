@@ -251,6 +251,29 @@ service cloud.firestore {
       allow get: if miembro();
       allow create, update: if admin() && bibliografiaValida(request.resource.data);
     }
+    // Contacto del curso: solo usuarios UNI verificados y administradores.
+    function perfilContacto(p) {
+      return p is map && p.keys().hasAll(['nombre','correo','celular','mostrarCorreo','mostrarCelular'])
+        && p.keys().hasOnly(['nombre','correo','celular','mostrarCorreo','mostrarCelular'])
+        && texto(p.nombre,0,130) && texto(p.correo,0,160) && texto(p.celular,0,40)
+        && p.mostrarCorreo is bool && p.mostrarCelular is bool
+        && (p.mostrarCorreo ? p.correo.size() > 0 : p.correo == '')
+        && (p.mostrarCelular ? p.celular.size() > 0 : p.celular == '');
+    }
+    function contactoValido(d) {
+      let v = d.datos;
+      return d.keys().hasAll(['datos','revision','actualizado']) && d.keys().hasOnly(['datos','revision','actualizado'])
+        && d.revision is int && d.revision > 0 && d.actualizado == request.time
+        && v is map && v.keys().hasAll(['version','docente','delegado','curso']) && v.keys().hasOnly(['version','docente','delegado','curso'])
+        && v.version == 1 && perfilContacto(v.docente) && perfilContacto(v.delegado)
+        && v.curso is map && v.curso.keys().hasAll(['nombre','ciclo','horario']) && v.curso.keys().hasOnly(['nombre','ciclo','horario'])
+        && texto(v.curso.nombre,1,150) && texto(v.curso.ciclo,1,65) && texto(v.curso.horario,1,240);
+    }
+    match /contacto/curso {
+      allow get: if miembro();
+      allow create: if admin() && contactoValido(request.resource.data) && request.resource.data.revision == 1;
+      allow update: if admin() && contactoValido(request.resource.data) && request.resource.data.revision == resource.data.revision + 1;
+    }
     match /{document=**} {
       allow read, write: if false;
     }

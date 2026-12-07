@@ -80,8 +80,8 @@
   <script src="js/ejercicios-datos.js?v=enunciado-md-v1"></script>
   <script src="js/examenes-datos.js?v=20261122-unificado"></script>
   <script src="js/recursos-mc325.js?v=20261122-unificado"></script>
-  <script src="js/contacto-mc325.js?v=20261122-unificado"></script>
-  <script src="js/publicacion-unificada-extras.js?v=enunciado-md-v1"></script>
+  <script src="js/contacto-mc325.js?v=20261207-c3-1"></script>
+  <script src="js/publicacion-unificada-extras.js?v=20261207-c3-1"></script>
   <script>
     let datosExportar = null;
     let extrasEstado = null;
@@ -157,11 +157,13 @@
           document.getElementById('cuenta-'+tipo).textContent=numero;
           marcar(tipo,numero?'Por publicar':'Sin cambios',numero>0);
         }
-        for(const tipo of ['recursos','contacto']) {
+        for(const tipo of ['recursos']) {
           const hay=extras.cantidades[tipo]>0;
           document.getElementById('cuenta-'+tipo).textContent=hay?'Sí':'No';
           marcar(tipo,hay?'Borrador pendiente':'Sin cambios',hay);
         }
+        document.getElementById('cuenta-contacto').textContent='Firebase';
+        marcar('contacto','Publicación directa',false);
         if(extras.errores.length) {
           for (const tipo of ['ejercicios','examenes','recursos','contacto']) {
             if(extras.errores.some(e=>e.toLowerCase().includes(tipo==='examenes'?'exámenes':tipo==='ejercicios'?'ejercicios':tipo)))
