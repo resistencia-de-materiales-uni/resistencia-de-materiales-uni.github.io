@@ -307,17 +307,9 @@
       if(!dibujos[i])return;
       if(precompiladoGit){window.MC325Tikz.mostrar(figure,dibujos[i],"v2");return;}
       if(nube){MC325Publicaciones.tikz(figure,dibujos[i]);return;}
-      const script=document.createElement('script');
-      script.type='text/tikz';
-      script.textContent=dibujos[i];
-      figure.appendChild(script);
+      window.MC325Tikz.mostrarOptimizado(figure,dibujos[i]);
     });
     if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([contenedor]).catch(console.warn);
-    // Mismo disparador usado en materiales.html para TikZJax v1.
-    // Sus fuentes se insertaron después del onload inicial de la página.
-    if(!nube && !precompiladoGit && dibujos.length && typeof window.onload==='function'){
-      setTimeout(()=>{if(contenedor.isConnected)window.onload();},60);
-    }
   }
   function cambiarVista(vista){
     $('em-vista-lista').hidden=vista!=='lista';

@@ -87,7 +87,7 @@
             if (!vigente()) return;
             const url = new URL('assets/tikz-precompilado/' + (version === 'v2' ? 'v2' : 'v1') + '/' + id + '.svg', document.baseURI);
             if (url.origin !== location.origin) throw new Error('Origen no permitido');
-            const respuesta = await fetch(url, {cache:'no-cache', mode:'same-origin', redirect:'error'});
+            const respuesta = await fetch(url, {cache:'default', mode:'same-origin', redirect:'error'});
             if (!respuesta.ok) throw new Error('HTTP ' + respuesta.status);
             const texto = await respuesta.text();
             if (!vigente()) return;
@@ -113,5 +113,101 @@
             noDisponible(error);
         }
     }
-    window.MC325Tikz = {esPesado, clave, mostrar};
+    // La caché v3 contiene solamente SVG verificados del material tradicional.
+    // No cambia el modo de lectura, los bloques originales ni las clases de sus figuras.
+    const baseV3 = new URL('assets/tikz-precompilado/v3/', document.baseURI);
+    let manifiesto;
+    const cajaValida = caja => Array.isArray(caja) && caja.length===4 && caja.every(Number.isFinite) && caja[2]>0 && caja[3]>0;
+    function reservar(caja,contenedor) {
+        const espacio=document.createElementNS(SVG,'svg');
+        espacio.setAttribute('viewBox',caja.join(' ')); espacio.setAttribute('width',caja[2]+'pt'); espacio.setAttribute('height',caja[3]+'pt');
+        espacio.setAttribute('aria-hidden','true'); espacio.setAttribute('data-mc325-pendiente','');
+        if(contenedor.closest('#em-lector-contenido')) espacio.classList.add('em-tikz-ajustado');
+        return espacio;
+    }
+    function leerManifiesto() {
+        if (!manifiesto) manifiesto = fetch(new URL('manifest.json', baseV3), {cache:'no-cache', mode:'same-origin', redirect:'error'})
+            .then(r => { if (!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+            .catch(() => ({}));
+        return manifiesto;
+    }
+    const pendientes = new Map();
+    const descargas = new Map();
+    function descargarSvg(id) {
+        if (!descargas.has(id)) {
+            const descarga=fetch(new URL(id+'.svg',baseV3),{cache:'default',mode:'same-origin',redirect:'error'})
+                .then(r=>{if(!r.ok) throw new Error('HTTP '+r.status); return r.text();});
+            descargas.set(id,descarga);
+            // No conservar permanentemente SVG grandes en memoria; el navegador reutiliza su caché HTTP.
+            const liberar=()=>{if(descargas.get(id)===descarga)descargas.delete(id);};
+            descarga.then(liberar,liberar);
+        }
+        return descargas.get(id);
+    }
+    const observador = typeof IntersectionObserver === 'function' ? new IntersectionObserver(entradas => {
+        for (const e of entradas) if (e.isIntersecting) {
+            const tarea = pendientes.get(e.target);
+            pendientes.delete(e.target); observador.unobserve(e.target);
+            if (e.target.isConnected && tarea) tarea();
+        }
+    }, {rootMargin:'600px 0px'}) : null;
+    function diferir(nodo, tarea) {
+        for (const n of pendientes.keys()) if (!n.isConnected) { pendientes.delete(n); observador?.unobserve(n); }
+        if (!observador) { tarea(); return; }
+        pendientes.set(nodo, tarea); observador.observe(nodo);
+    }
+    // El motor histórico se conserva como respaldo. Solo se ejecuta si falta un SVG.
+    let turno;
+    function respaldo(contenedor, codigo) {
+        if (!contenedor.isConnected) return;
+        const script = document.createElement('script'); script.type='text/tikz'; script.textContent=codigo;
+        contenedor.replaceChildren(script);
+        clearTimeout(turno);
+        turno=setTimeout(()=>{
+            const ejecutar=()=>{if(typeof window.onload==='function') window.onload();};
+            if(document.readyState==='complete') ejecutar();
+            else window.addEventListener('load',ejecutar,{once:true});
+        },60);
+    }
+    // Comparación y recuperación: conserva el motor anterior para los TikZ tradicionales.
+    // No modifica la decisión de utilizar v1/v2 para las figuras ya precompiladas.
+    async function mostrarOptimizado(contenedor, codigo) {
+        // El código recibido es exactamente el que antes se entregaba a TikZJax.
+        const marca=document.createComment('mc325-tikz');
+        contenedor.replaceChildren(marca);
+        if (new URLSearchParams(location.search).get('tikzOriginal') === '1') { respaldo(contenedor,codigo); return; }
+        let id, caja;
+        try { id=await clave(codigo); caja=(await leerManifiesto())[id]; } catch (_) { /* Live Server o navegador sin crypto */ }
+        if (!contenedor.isConnected || marca.parentNode!==contenedor) return;
+        if (!cajaValida(caja)) {
+            respaldo(contenedor,codigo); return;
+        }
+        // Reserva el tamaño natural del SVG sin mover ni reordenar los nodos del lector.
+        const espacio=reservar(caja,contenedor);
+        contenedor.replaceChildren(espacio);
+        const vigente=()=>contenedor.isConnected && espacio.parentNode===contenedor;
+        diferir(contenedor,async()=>{
+            try {
+                const svg=integrar(await descargarSvg(id));
+                // Las reglas históricas de tamaño/tema de TikZJax siguen vigentes.
+                svg.classList.remove('tikz-precompilado'); svg.classList.add('tikz-cache');
+                if(vigente()) contenedor.replaceChildren(svg);
+            } catch(error) { if(vigente()) respaldo(contenedor,codigo); }
+        });
+    }
+    // Solo las fotografías conocidas, con copias WebP sin pérdida de píxeles.
+    // Mantener las rutas del Markdown y el comportamiento de recuperación original.
+    const fotos = new Set(['acueducto','cubierta_01','cubierta_02','cubierta_03','puente_arco','vigas_curvas','ganchos_grua']);
+    function optimizarImagen(img, original) {
+        let url;
+        try { url=new URL(original || img.getAttribute('src'),document.baseURI); } catch (_) {return false;}
+        if(new URLSearchParams(location.search).get('tikzOriginal')==='1')return false;
+        const m=/\/1795987813957-([a-z0-9_]+)\.png$/i.exec(url.pathname);
+        if(!m || !fotos.has(m[1]) || url.origin!==location.origin || url.pathname!==new URL('articulos/unidad4/1795987813957-'+m[1]+'.png',document.baseURI).pathname)return false;
+        const anterior=img.onerror;
+        img.onerror=function(){img.onerror=anterior;img.src=url.href;};
+        img.src=new URL('assets/imagenes-optimizadas/1795987813957-'+m[1]+'.webp',document.baseURI).href;
+        return true;
+    }
+    window.MC325Tikz = {esPesado, clave, mostrar, mostrarOptimizado, optimizarImagen};
 })();

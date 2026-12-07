@@ -404,14 +404,8 @@
       if(!codigo)return;
       if(precompiladoGit||usarSvgLocal){window.MC325Tikz.mostrar(el,codigo,"v2");return;}
       if(nube){MC325Publicaciones.tikz(el,codigo);return;}
-      const scriptTikz=document.createElement('script');
-      scriptTikz.type='text/tikz';
-      scriptTikz.textContent=codigo;
-      el.appendChild(scriptTikz);
+      window.MC325Tikz.mostrarOptimizado(el,codigo);
     });
-    if(!nube && !precompiladoGit && bloquesTikz.some(bloque=>!bloque.usarSvgLocal) && typeof window.onload==='function'){
-      setTimeout(()=>{ window.onload(); },60);
-    }
   }
   // Adaptador al mismo índice utilizado en Artículos y Exámenes.
   const indiceLectura = new MC325IndiceLectura({

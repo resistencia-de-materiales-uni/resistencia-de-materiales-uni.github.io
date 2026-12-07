@@ -64,8 +64,7 @@ def main():
             except Exception as exc:
                 errores.append(etiqueta); print(f'  ERROR: {exc}',flush=True)
     if errores: raise SystemExit('Se cancela publicación: '+', '.join(errores))
-    for existente in salida.glob('*.svg'):
-        if existente.name not in esperados: existente.unlink()
+    # Conservar SVG históricos; el hash del código impide utilizar una versión incorrecta.
     print(f'Figuras precompiladas disponibles: {len(esperados)}',flush=True)
 
 if __name__=='__main__': main()

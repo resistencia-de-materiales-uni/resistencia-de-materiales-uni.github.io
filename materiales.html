@@ -34,7 +34,7 @@
 <!-- MOTOR TIKZJAX (Agregado para leer los gráficos vectoriales) -->
     <link rel="stylesheet" type="text/css" href="https://tikzjax.com/v1/fonts.css">
     <script src="https://tikzjax.com/v1/tikzjax.js"></script>
-    <script src="js/tikz-precompilado.js?v=correccion-castigliano-5"></script>
+    <script src="js/tikz-precompilado.js?v=mc325-rendimiento-1"></script>
     <!-- ESTILOS DE LECTURA: afectan únicamente a los artículos, no al resto del sitio -->
     <style>
         @media (max-width: 1350px) {
@@ -2025,6 +2025,7 @@ capitulos.forEach((c,i) => {
             });
 
             lector.querySelectorAll('img').forEach(function (img) {
+                img.loading = 'lazy';
                 const src = img.getAttribute('src') || '';
                 if (articulo.ruta && src && !/^(?:[a-z]+:|\/|#)/i.test(src)) {
                     const alternativaRaiz = new URL(src, document.baseURI).href;
@@ -2032,9 +2033,9 @@ capitulos.forEach((c,i) => {
                         img.onerror = null;
                         if (img.src !== alternativaRaiz) img.src = alternativaRaiz;
                     };
-                    img.src = new URL(src, new URL(articulo.ruta, document.baseURI)).href;
-                }
-                img.loading = 'lazy';
+                    const urlOriginal = new URL(src, new URL(articulo.ruta, document.baseURI)).href;
+                    if (!window.MC325Tikz.optimizarImagen(img,urlOriginal)) img.src = urlOriginal;
+                } else if (src) { window.MC325Tikz.optimizarImagen(img,src); }
             });
 
             // Agrupar gráfico + leyenda explícita (a), gráfico + leyenda (b), ...
@@ -2111,15 +2112,8 @@ capitulos.forEach((c,i) => {
                     window.MC325Tikz.mostrar(contenedorTikz, bloque.codigo, precompiladoGit || bloque.svgLocal ? "v2" : "v1");
                     return; // Nunca recompilar un gráfico pesado con TikZJax.
                 }
-                const scriptTikz = document.createElement('script');
-                scriptTikz.type = 'text/tikz';
-                scriptTikz.textContent = bloque.codigo;
-                contenedorTikz.appendChild(scriptTikz);
+                window.MC325Tikz.mostrarOptimizado(contenedorTikz, bloque.codigo);
             });
-
-            if (!articulo.publicacionId && bloquesTikz.some(bloque => !bloque.pesado && bloque.codigo) && typeof window.onload === 'function') {
-                setTimeout(() => { if (versionActual === versionLectura) window.onload(); }, 60);
-            }
         }
 
         function cerrarVistaLectura(registrar = true) {

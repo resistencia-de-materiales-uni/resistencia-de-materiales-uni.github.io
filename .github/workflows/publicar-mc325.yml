@@ -16,7 +16,7 @@ jobs:
   compilar:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     permissions:
       contents: read
       pages: read
@@ -30,13 +30,40 @@ jobs:
       - name: Instalar compilador LaTeX y conversor vectorial
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends texlive-latex-extra texlive-pictures poppler-utils
+          sudo apt-get install -y --no-install-recommends texlive-latex-extra texlive-pictures poppler-utils python3-pil
       - name: Preparar sitio estático
         run: |
           mkdir -p "$RUNNER_TEMP/mc325-site"
           git archive HEAD | tar -x -C "$RUNNER_TEMP/mc325-site"
-      - name: Compilar gráficos complejos
-        run: python3 scripts/compilar-tikz.py --root "$RUNNER_TEMP/mc325-site" --force
+      - name: Recuperar caché de SVG tradicionales
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/mc325-tikz-cache
+          key: mc325-tikz-rendimiento1-${{ runner.os }}-${{ hashFiles('articulos/**/*.md', 'ejercicios/articulos/**/*.md', 'examenes/articulos/**/*.md', 'data/articulos.json', 'data/ejercicios.json', 'data/examenes.json', 'scripts/optimizar-tikz.py', 'scripts/compilar-tikz.py', 'scripts/compilar-tikz-piloto.py', 'scripts/tikz-piloto.Dockerfile') }}
+          restore-keys: mc325-tikz-rendimiento1-${{ runner.os }}-
+      - name: Compilar gráficos complejos existentes (v1)
+        run: |
+          carpeta="$RUNNER_TEMP/mc325-site/assets/tikz-precompilado/v1"
+          mkdir -p "$carpeta" "$RUNNER_TEMP/mc325-tikz-cache/v1"
+          cp -an "$RUNNER_TEMP/mc325-tikz-cache/v1/." "$carpeta/"
+          python3 scripts/compilar-tikz.py --root "$RUNNER_TEMP/mc325-site"
+          cp -a "$carpeta/." "$RUNNER_TEMP/mc325-tikz-cache/v1/"
+      - name: Detectar figuras nuevas o modificadas
+        id: figuras
+        run: |
+          carpeta="$RUNNER_TEMP/mc325-site/assets/tikz-precompilado/v3"
+          mkdir -p "$carpeta" "$RUNNER_TEMP/mc325-tikz-cache/v3"
+          cp -an "$RUNNER_TEMP/mc325-tikz-cache/v3/." "$carpeta/"
+          echo "faltantes=$(python3 scripts/optimizar-tikz.py --root "$RUNNER_TEMP/mc325-site" --faltantes)" >> "$GITHUB_OUTPUT"
+      - name: Preparar compilador aislado solo si hace falta
+        if: steps.figuras.outputs.faltantes != '0'
+        run: docker build -t mc325-tikz-piloto:local - < scripts/tikz-piloto.Dockerfile
+      - name: Precompilar y validar gráficos tradicionales (v3)
+        run: |
+          python3 scripts/optimizar-tikz.py --root "$RUNNER_TEMP/mc325-site" --imagen mc325-tikz-piloto:local --jobs 4
+          cp -a "$RUNNER_TEMP/mc325-site/assets/tikz-precompilado/v3/." "$RUNNER_TEMP/mc325-tikz-cache/v3/"
+      - name: Actualizar copias WebP sin cambiar las fotografías originales
+        run: /usr/bin/python3 scripts/optimizar-imagenes.py --root "$RUNNER_TEMP/mc325-site"
       - name: Empaquetar sitio
         uses: actions/upload-pages-artifact@v4
         with:
