@@ -94,6 +94,18 @@
             const svg = integrar(texto);
             // Los diagramas nuevos siguen el tema original, salvo data-real.
             if (version === "v2") svg.classList.add("tikz-precompilado-v2");
+            if (version === "v2" && contenedor.closest(".ex-figura-problema-propuesto, .ejemplo-castigliano-figura")) {
+                // Ancho mediano y cuartil superior de altura de los SVG resueltos de la Unidad 4.
+                const [, , ancho, alto] = svg.getAttribute("viewBox").trim().split(/[\s,]+/).map(Number);
+                if (Number.isFinite(ancho) && Number.isFinite(alto) && ancho > 0 && alto > 0) {
+                    const esEjemploCastigliano = Boolean(contenedor.closest(".ejemplo-castigliano-figura"));
+                // Mantener la referencia de los propuestos y reducir solo los ejemplos del artículo.
+                const factor = esEjemploCastigliano ? 1.15 / 2 : 1;
+                const escala = Math.min(521 * factor / ancho, 387 * factor / alto);
+                    svg.setAttribute("width", (ancho * escala).toFixed(2));
+                    svg.setAttribute("height", (alto * escala).toFixed(2));
+                }
+            }
             if (vigente()) contenedor.replaceChildren(svg);
         } catch (error) {
             console.warn('MC325: no se pudo insertar el gráfico precompilado.', error);

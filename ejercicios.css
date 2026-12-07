@@ -214,3 +214,13 @@ html[data-theme="dark"] .ex-markdown .ex-tabla-caso {
   margin: 12px 0 0;
   text-align: center;
 }
+
+.ex-markdown .ex-figura-problema-propuesto > .article-caption {
+  margin-top: 10px;
+}
+html[data-theme="dark"] .ex-markdown .ex-figura-problema-propuesto > .article-caption {
+  margin-top: 4px;
+}
+html[data-theme="dark"] .ex-markdown .ex-figura-problema-propuesto:has(.tikz-real) > .article-caption {
+  margin-top: 2px;
+}
