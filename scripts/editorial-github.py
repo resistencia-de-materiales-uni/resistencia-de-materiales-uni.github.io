@@ -199,7 +199,7 @@ def plan_single(root,op):
     check(isinstance(op,dict) and ID.fullmatch(str(op.get('opid',''))),'ID inválido')
     s=op.get('section');act=op.get('action');check(s in m.SECTIONS and act in ('edit','delete','order','figure','image'),'Operación inválida')
     fields={'opid','section','action','catalog'}|({'group','ids','docs'} if act=='order' else {'id','source'}|({'title','markdown'} if act=='edit' else {'title','figure','figureSource','code'} if act=='figure' else {'title','imageMode','image','imageSource','alt','format','data'} if act=='image' else set()))
-    check(set(op)==fields|({'scope'} if 'scope' in op else set()),'Campos inesperados');check(SHA.fullmatch(str(op['catalog'])),'Versión inválida')
+    check(set(op)==fields|({'scope'} if 'scope' in op else set())|(({ 'line','caption'} & set(op)) if act=='image' else set()),'Campos inesperados');check(SHA.fullmatch(str(op['catalog'])),'Versión inválida')
     reg=state(root);check(op['opid'] not in reg['operaciones'],'Operación ya registrada')
     if 'scope' not in op:check(sha(read(root,f'data/{s}.json'))==op['catalog'],'Conflicto: cambió el catálogo. Recarga y solicita otra operación.')
     rows=m.catalog(root,s)

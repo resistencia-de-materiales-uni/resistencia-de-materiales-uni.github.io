@@ -69,40 +69,53 @@ function referenciasImagen(md){
   const out=[];for(const m of md.matchAll(tokens)){
     let src;if(m[0].startsWith('![')&&m[1])src=m[1].replace(/^<|>$/g,'');
     else if(/^<img\b/i.test(m[0])&&!/\s(?:on\w+|srcset)\s*=/i.test(m[0]))src=/\s+src\s*=\s*(["'])(.*?)\1/is.exec(m[0])?.[2];
-    if(src&&/^(?!\/\/|[a-z][a-z0-9+.-]*:|#)[^\x00-\x20<>"'\\?#]+\.(?:png|jpe?g|webp|svg)$/i.test(src))out.push({token:m[0],src});
+    if(src&&/^(?!\/\/|[a-z][a-z0-9+.-]*:|#)[^\x00-\x20<>"'\\?#]+\.(?:png|jpe?g|webp|svg)$/i.test(src)){const end=m.index+m[0].length,pie=/^(?:\r?\n){2}\*([^*\r\n]+)\*<!-- mc325-pie-imagen -->/.exec(md.slice(end,end+300));const standalone=m[0].startsWith('![')&&!md.slice(md.lastIndexOf('\n',m.index-1)+1,m.index).trim()&&!md.slice(end,md.indexOf('\n',end)<0?md.length:md.indexOf('\n',end)).trim();out.push({token:m[0],src,caption:pie?.[1]||'',editable:!!pie||(standalone&&src.startsWith('/assets/imagenes-editoriales/'))});}
   }return out;
 }
 function panelImagenes(md,card,cancel,status,base,item,staging,body,title){
   const refs=referenciasImagen(md),details=node('details');details.append(node('summary','Gestionar imágenes ('+refs.length+')'));
-  details.append(node('p','Añade una imagen al final del material o sustituye/retira una referencia existente. No se cambian las figuras TikZ ni se borran los archivos originales. Guarda o descarta antes otros cambios.'));
-  const select=node('select'),add=node('option','Añadir imagen al final');add.value='-1';select.append(add);
-  refs.forEach((r,i)=>{const o=node('option','Imagen '+(i+1)+' · '+r.src.split('/').pop());o.value=String(i);select.append(o);});
+  details.append(node('p','Añade una imagen al final o en una línea vacía del Markdown; asigna un nombre visible o sustituye/retira una imagen. No se cambian las figuras TikZ ni se borran los archivos originales. Guarda o descarta antes otros cambios.'));
+  const select=node('select'),add=node('option','Añadir imagen');add.value='-1';select.append(add);
+  refs.forEach((r,i)=>{const o=node('option','Imagen '+(i+1)+' · '+(r.caption||r.src.split('/').pop()));o.value=String(i);select.append(o);});
   const preview=node('img');preview.style.cssText='max-width:100%;max-height:240px;width:auto;height:auto;display:none';preview.alt='Imagen publicada';
   const file=node('input');file.type='file';file.accept='.png,.jpg,.jpeg,.webp,.svg';
   const alt=node('input');alt.maxLength=180;alt.placeholder='Ej. Sección transversal de una viga';const altField=field('Descripción de la nueva imagen',alt);
+  const caption=node('input');caption.maxLength=180;caption.placeholder='Ej. Figura 3. Sección transversal';const captionField=field('Nombre visible de la figura (opcional)',caption);
+  const ubicar=button('Usar posición del cursor',true),final=button('Colocar al final',true),posInfo=node('p','Ubicación: al final del material.'),posPanel=node('div');posPanel.append(node('p','Para insertar en otro lugar, haz clic en una línea vacía del Markdown (fuera del código de las figuras o ecuaciones) y luego pulsa Usar posición del cursor.'),ubicar,final,posInfo);
+  let line=-1;
+  function dentroBloque(v,pos){
+    const blocks=/<!--[\s\S]*?(?:-->|(?![\s\S]))|<(script|style|picture|pre|textarea|div|figure|table|details|section|center|p)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|(?![\s\S]))|^[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^[ \t]*\2[ \t]*$|(?![\s\S]))|\$\$[\s\S]*?(?:\$\$|(?![\s\S]))|\\\[[\s\S]*?(?:\\\]|(?![\s\S]))/gim;
+    for(const m of v.matchAll(blocks))if(m.index<=pos&&pos<m.index+m[0].length)return true;
+    const stack=[];for(const m of v.slice(0,pos).matchAll(/<(\/?)(div|figure|table|details|section|center|p)\b[^>]*>/gi)){const tag=m[2].toLowerCase();if(m[1]){const j=stack.lastIndexOf(tag);if(j>=0)stack.length=j;}else if(!m[0].endsWith('/>'))stack.push(tag);}return stack.length>0;
+  }
+  ubicar.onclick=()=>{if(!libre()){posInfo.textContent='Guarda o descarta los cambios pendientes antes de seleccionar la ubicación.';return;}const v=body.value,i=body.selectionStart,l=v.slice(0,i).split('\n').length-1;if(v.split('\n')[l].trim()){posInfo.textContent='Selecciona una línea vacía entre bloques del Markdown.';return;}if(dentroBloque(v,i===0?0:v.lastIndexOf('\n',i-1)+1)){posInfo.textContent='Selecciona una línea fuera del código, HTML y las ecuaciones.';return;}line=l;posInfo.textContent='Ubicación: línea '+(l+1)+' del Markdown.';};
+  final.onclick=()=>{line=-1;posInfo.textContent='Ubicación: al final del material.';};
+  const rename=button('Guardar solo el nombre',true);
   const label=node('p','PNG, JPEG o WebP: máximo 2 MiB; SVG estático: máximo 300 KB. No subas archivos privados.');
-  const save=button('Publicar imagen'),remove=button('Retirar imagen',true);details.append(field('Imagen',select),preview,altField,field('Archivo de imagen',file),label,save,remove);card.insertBefore(details,cancel);
+  const save=button('Publicar imagen'),remove=button('Retirar imagen',true);details.append(field('Imagen',select),preview,posPanel,altField,captionField,field('Archivo de imagen',file),label,save,rename,remove);card.insertBefore(details,cancel);
   let urls=[],n=0;
-  function actualizar(){const idx=Number(select.value),r=refs[idx];n=0;urls=[];preview.style.display='none';preview.removeAttribute('src');file.value='';alt.value='';altField.style.display=r?'none':'';remove.style.display=r?'':'none';save.textContent=r?'Sustituir esta imagen':'Añadir y publicar imagen';
+  function actualizar(){const idx=Number(select.value),r=refs[idx];n=0;urls=[];preview.style.display='none';preview.removeAttribute('src');file.value='';alt.value='';caption.value=r?.caption||'';captionField.style.display=r&&!r.editable?'none':'';rename.style.display=r?.editable?'':'none';posPanel.style.display=r?'none':'';final.onclick();altField.style.display=r?'none':'';remove.style.display=r?'':'none';save.textContent=r?'Sustituir esta imagen':'Añadir y publicar imagen';
     if(r){try{const site=new URL('.',location.href),root=new URL(r.src,site),relative=new URL(r.src,new URL(item.ruta,site));urls=(base.section==='articulos'?[relative,root]:[root,relative]).filter(u=>u.origin===location.origin).map(u=>u.href);urls=[...new Set(urls)];if(urls.length){preview.src=urls[n++];preview.style.display='block';}}catch(_){}}
   }
   preview.onerror=()=>{if(n<urls.length)preview.src=urls[n++];else preview.style.display='none';};select.onchange=actualizar;actualizar();
   const libre=()=>okMode()&&(!staging||staging.canFigure?.())&&title.value===item.titulo&&body.value===md.replace(/\r\n?/g,'\n');
-  async function publicar(retirar){
+  async function publicar(retirar,soloNombre=false){
     if(!libre()){status.textContent='Guarda o descarta los cambios de texto y del lote antes de gestionar imágenes.';return;}
     try{
-      const idx=Number(select.value),r=refs[idx],mode=retirar?'remove':r?'replace':'add';if(retirar&&!r)throw new Error('Selecciona una imagen existente.');
-      let data='',format='',descripcion=r?'':alt.value.trim();
+      const idx=Number(select.value),r=refs[idx],mode=retirar?'remove':soloNombre?'rename':r?'replace':'add';if(retirar&&!r)throw new Error('Selecciona una imagen existente.');
+      let data='',format='',nombre=(!r||r.editable)&&!retirar?caption.value.trim():null,descripcion=r?'':alt.value.trim()||nombre||'',ubicacion=r?-1:line;
+      if(nombre!==null&&/[\[\]\\<>$*_`&\x00-\x1f]/.test(nombre))throw new Error('Escribe el nombre sin símbolos de Markdown.');
+      if(soloNombre&&(!r?.editable||nombre===r.caption))throw new Error('Cambia el nombre de una imagen editorial.');
       if(!r&&(!descripcion||/[\[\]\\<>$\x00-\x1f]/.test(descripcion)))throw new Error('Escribe una descripción sin símbolos de Markdown.');
-      if(!retirar){const f=file.files[0];if(!f)throw new Error('Selecciona un archivo.');format=f.name.split('.').pop().toLowerCase().replace(/^jpeg$/,'jpg');if(!['png','jpg','webp','svg'].includes(format)||f.size<1||f.size>(format==='svg'?300000:2097152))throw new Error('Formato o tamaño no admitido.');const raw=new Uint8Array(await f.arrayBuffer());let str='';for(let i=0;i<raw.length;i+=8192)str+=String.fromCharCode(...raw.subarray(i,i+8192));data=btoa(str);}
-      if(!libre()||idx!==Number(select.value))throw new Error('La selección cambió.');
-      if(!confirm(retirar?'¿Retirar esta imagen del material? El archivo original permanecerá en GitHub.':'¿Publicar esta imagen en el repositorio público de GitHub?'))return;
+      if(!retirar&&!soloNombre){const f=file.files[0];if(!f)throw new Error('Selecciona un archivo.');format=f.name.split('.').pop().toLowerCase().replace(/^jpeg$/,'jpg');if(!['png','jpg','webp','svg'].includes(format)||f.size<1||f.size>(format==='svg'?300000:2097152))throw new Error('Formato o tamaño no admitido.');const raw=new Uint8Array(await f.arrayBuffer());let str='';for(let i=0;i<raw.length;i+=8192)str+=String.fromCharCode(...raw.subarray(i,i+8192));data=btoa(str);}
+      if(!libre()||idx!==Number(select.value)||(!r&&ubicacion!==line))throw new Error('La selección cambió.');
+      if(!confirm(retirar?'¿Retirar esta imagen del material? El archivo original permanecerá en GitHub.':soloNombre?'¿Publicar el nuevo nombre de la figura?':'¿Publicar esta imagen en el repositorio público de GitHub?'))return;
       const controles=[...card.querySelectorAll('button,input,textarea,select')];controles.forEach(x=>x.disabled=true);status.textContent='Enviando únicamente la operación de imagen…';
-      try{const res=await encolar({...base,action:'image',title:item.titulo,imageMode:mode,image:idx,imageSource:r?await hash(codificador.encode(r.token)):'',alt:descripcion,format,data});status.textContent=res.msg+' ID de operación: '+res.id;cancel.disabled=false;}
+      try{const res=await encolar({...base,action:'image',title:item.titulo,imageMode:mode,image:idx,imageSource:r?await hash(codificador.encode(r.token)):'',alt:descripcion,format,data,line:ubicacion,caption:nombre});status.textContent=res.msg+' ID de operación: '+res.id;cancel.disabled=false;}
       catch(e){controles.forEach(x=>x.disabled=false);status.textContent='No se pudo guardar: '+e.message;}
     }catch(e){status.textContent=e.message;}
   }
-  save.onclick=()=>publicar(false);remove.onclick=()=>publicar(true);
+  save.onclick=()=>publicar(false);rename.onclick=()=>publicar(false,true);remove.onclick=()=>publicar(true);
 }
 
 async function catalog(section){if(!sections.includes(section))throw new Error('Sección inválida.');const b=await bytes('data/'+section+'.json');return {rows:JSON.parse(text(b)),version:await hash(b)};}
