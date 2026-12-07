@@ -287,8 +287,33 @@ def nuevo_examen_pdf(root,op):
     check(bool(files),'Adjunta al menos un PDF.')
     return rows,item,files
 
+def recursos_editoriales(root,op):
+    check(set(op)=={'opid','section','action','catalog','title','recursos'} and op['section']=='recursos' and op['title']=='Recursos Adicionales','Operación de recursos inválida.')
+    check(SHA.fullmatch(str(op['catalog'])) and sha(read(root,'data/recursos.json'))==op['catalog'],'Conflicto: cambió el catálogo de recursos.')
+    check(op['opid'] not in state(root)['operaciones'],'Operación ya registrada.')
+    old=pub.load_json(m.path(root,'data/recursos.json'))
+    check(isinstance(old,dict) and old.get('version')==1 and isinstance(old.get('recursos'),list),'Catálogo de recursos inválido.')
+    previous={r['id']:r for r in old['recursos']}
+    types={'bibliografia':{'Libro','Referencia','Artículo','Manual'},'enlaces':{'Web','Video','Herramienta'},'software':{'Software','Herramienta','Guía'}}
+    rows=op['recursos'];check(isinstance(rows,list) and len(rows)<=500,'Máximo 500 recursos.')
+    seen=set()
+    for r in rows:
+        check(isinstance(r,dict) and set(r)=={'id','categoria','tipo','titulo','descripcion','url'} and all(isinstance(v,str) for v in r.values()),'Campos de recurso inválidos.')
+        ident=r['id'];check(ID.fullmatch(ident) and ident not in seen,'ID de recurso inválido o repetido.');seen.add(ident)
+        check(r['categoria'] in types and r['tipo'] in types[r['categoria']],'Categoría o tipo inválido.')
+        check(1<=len(r['titulo'].strip())<=180 and len(r['descripcion'])<=350 and len(r['url'])<=2048 and not any(ord(c)<32 for v in r.values() for c in v),'Texto de recurso inválido.')
+        if r['categoria']=='bibliografia':
+            check(not r['url'] and ident in previous and r==previous[ident],'La bibliografía se administra exclusivamente en Firebase.')
+        if r['url']:
+            u=urllib.parse.urlsplit(r['url']);check(u.scheme in ('http','https') and bool(u.hostname) and not u.username and not u.password and not any(c.isspace() for c in r['url']),'URL inválida.')
+        else:check(ident in previous and not previous[ident].get('url'),'Se requiere un enlace válido.')
+    check([r for r in rows if r['categoria']=='bibliografia']==[r for r in old['recursos'] if r['categoria']=='bibliografia'],'No se permite modificar la bibliografía pública de respaldo.')
+    return dict(old,recursos=rows)
+
 def plan_single(root,op):
     check(isinstance(op,dict) and ID.fullmatch(str(op.get('opid',''))),'ID inválido')
+    if op.get('action')=='resources':
+        return recursos_editoriales(root,op),None,None,{}
     if op.get('action')=='create_pdf':
         rows,item,_=nuevo_examen_pdf(root,op)
         return rows,item,None,{}
@@ -421,6 +446,10 @@ def integrate(root,op,out):
     for n in codes:
         p=out/n;check(p.is_file() and not p.is_symlink() and p.stat().st_size<=tikz.MAX_SVG,'SVG inválido');raw=tikz.validar_svg(p.read_bytes());dst=destino_operacion(root,op,e,rel,n);check(not dst.exists() or dst.read_bytes()==raw,'Colisión SVG');svg[n]=raw
     s,act=op['section'],op['action'];cat=m.path(root,f'data/{s}.json')
+    if act=='resources':
+        cat.write_bytes(m.encode(rows))
+        reg['operaciones'][ident]={'estado':'aplicada','seccion':s,'accion':act}
+        m.path(root,RECEIPTS).write_bytes(m.encode(reg));print('Recursos integrados; pendiente despliegue.');return
     if act=='create_pdf':
         rows,item,files=nuevo_examen_pdf(root,op)
         item['fecha']=datetime.datetime.now(datetime.timezone.utc).isoformat().replace('+00:00','Z')

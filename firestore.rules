@@ -236,6 +236,21 @@ service cloud.firestore {
       allow update: if admin() && creditosValidos(request.resource.data)
         && request.resource.data.revision == resource.data.revision + 1;
     }
+    // Bibliografía UNI: metadatos públicos y enlaces privados en documentos separados.
+    function bibliografiaValida(d) {
+      return d.keys().hasOnly(['recursos','revision','actualizado'])
+        && d.keys().hasAll(['recursos','revision','actualizado'])
+        && d.recursos is list && d.recursos.size() <= 100
+        && d.revision is int && d.revision > 0 && d.actualizado == request.time;
+    }
+    match /bibliografia/publica {
+      allow get: if true;
+      allow create, update: if admin() && bibliografiaValida(request.resource.data);
+    }
+    match /bibliografia/privada {
+      allow get: if miembro();
+      allow create, update: if admin() && bibliografiaValida(request.resource.data);
+    }
     match /{document=**} {
       allow read, write: if false;
     }

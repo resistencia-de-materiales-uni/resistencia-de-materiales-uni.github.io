@@ -208,7 +208,7 @@ jobs:
           set -euo pipefail
           MAIN=$(git ls-remote origin refs/heads/main | cut -f1)
           test "$MAIN" = "$GITHUB_SHA" || { echo '::error::main cambio durante la compilacion. Reintenta desde main.'; exit 1; }
-          git add -- data/articulos.json data/ejercicios.json data/examenes.json data/documentos.json data/gestion-github.json data/retiros-github.json articulos ejercicios examenes
+          git add -- data/recursos.json data/articulos.json data/ejercicios.json data/examenes.json data/documentos.json data/gestion-github.json data/retiros-github.json articulos ejercicios examenes
           for carpeta in assets/tikz-precompilado/v1 assets/tikz-precompilado/v2 assets/tikz-precompilado/v3 assets/tikz-fuentes assets/imagenes-editoriales; do
             if [[ -d "$carpeta" ]]; then git add -- "$carpeta"; fi
           done

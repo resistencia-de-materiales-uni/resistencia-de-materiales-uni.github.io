@@ -99,7 +99,7 @@
     <!-- Modo oscuro persistente: se aplica antes de pintar la página. -->
     <script src="js/tema-mc325.js?v=20261115-02"></script>
     <link rel="stylesheet" href="modo-oscuro.css?v=20261115-05">
-<link rel="stylesheet" href="acceso-mc325.css?v=20261202-auth3"><script src="js/acceso-mc325.js?v=20261206-sin-apuntes1" defer></script></head>
+<link rel="stylesheet" href="acceso-mc325.css?v=20261202-auth3"><script src="js/acceso-mc325.js?v=c2" defer></script></head>
 <body data-mc325-page="recursos">
     <!-- BARRA SUPERIOR -->
     <header class="navbar mc325-topbar">
@@ -132,7 +132,7 @@
             <p id="recursos-estado" class="recursos-estado" hidden role="status" aria-live="polite"></p>
 
             <section id="recursos-admin" class="recursos-admin" hidden aria-label="Administrar recursos">
-              <p class="recursos-admin-tips">Administración de prueba: crea o edita referencias, enlaces y programas. Los cambios se guardan en este navegador hasta publicarlos en GitHub. Aún no existe autenticación real.</p>
+              <p class="recursos-admin-tips">Añade, edita, elimina u ordena referencias, enlaces y programas. Los enlaces bibliográficos se guardan en Firebase (solo UNI); los demás recursos se publican en GitHub.</p>
               <details id="recursos-editor" class="recursos-editor">
                 <summary><span><i class="fa-solid fa-square-pen"></i> <span id="recursos-form-title">Añadir recurso</span></span><i class="fa-solid fa-chevron-down"></i></summary>
                 <div class="recursos-editor-body">
@@ -162,7 +162,13 @@
               </details>
               <div id="recursos-publicacion" class="recursos-publicacion" hidden>
                 <button id="recursos-descartar" type="button" class="recursos-btn-secondary">Descartar borradores locales</button>
-                <a href="publicar-recursos.html" class="btn-download-dark"><i class="fa-solid fa-file-export"></i> Preparar publicación</a>
+                <button id="recursos-publicar" type="button" class="btn-download-dark" disabled><i class="fa-solid fa-cloud-arrow-up"></i> Publicar enlaces y software en GitHub</button>
+              </div>
+              <div id="bibliografia-publicacion" class="recursos-publicacion" hidden>
+                <span id="bibliografia-estado" role="status" aria-live="polite"></span>
+                <label id="bibliografia-importar-label" hidden>Importar bibliografía inicial (.json) <input type="file" id="bibliografia-importar" accept=".json,application/json"></label>
+                <button id="bibliografia-descartar" type="button" class="recursos-btn-secondary" disabled>Descartar cambios de bibliografía</button>
+                <button id="bibliografia-publicar" type="button" class="btn-download-dark" disabled>Guardar bibliografía UNI</button>
               </div>
             </section>
 
@@ -206,6 +212,6 @@
 
         </main>
     </div>
-<script src="js/recursos-mc325.js?v=20261114-recursos-plegable-01" defer></script>
+<script src="js/recursos-mc325.js?v=c2-bibliografia-uni1" defer></script>
 </body>
 </html>
