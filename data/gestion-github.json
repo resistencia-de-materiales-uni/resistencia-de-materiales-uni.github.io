@@ -69,6 +69,11 @@
       "estado": "aplicada",
       "seccion": "articulos",
       "accion": "image"
+    },
+    "rw9RFdoe2a12MaJEuw3N": {
+      "estado": "aplicada",
+      "seccion": "articulos",
+      "accion": "batch"
     }
   },
   "orden": {
