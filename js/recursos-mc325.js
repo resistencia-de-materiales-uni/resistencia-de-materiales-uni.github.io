@@ -152,6 +152,12 @@
         detail.appendChild(el('p','',a.descripcion));
         iconAndText.append(iconBox,detail); labelWrap.appendChild(iconAndText);
         const type = el('div','col-tipo'); type.appendChild(el('span','tag tag-resource',a.tipo));
+        // La bibliografía pública es una lista de referencias, sin acciones de consulta.
+        if (id === 'bibliografia' && !member()) {
+          row.classList.add('recursos-bibliografia-publica');
+          row.append(labelWrap,type); box.appendChild(row);
+          return;
+        }
         const actions = el('div','col-archivos recursos-acciones');
         if (admin&&esAdmin()) {
           const adminActions = el('div','recursos-gestion-fila');
@@ -163,9 +169,7 @@
           );
           actions.appendChild(adminActions);
         }
-        if(id==='bibliografia'&&!member()) {
-          const access=el('a','recursos-sin-enlace','Acceso UNI');access.href='acceso.html?volver=recursos.html';access.title='Inicia sesión con tu correo institucional para consultar';actions.appendChild(access);
-        } else if (a.url) {
+        if (a.url) {
           const link = el('a','btn-solid recursos-abrir',CATEGORIES[id].action);
           link.href=a.url; link.target='_blank'; link.rel='noopener noreferrer';
           link.title='Abrir recurso externo en otra pestaña';
