@@ -234,5 +234,16 @@
     "titulo": "Material de consulta",
     "revision": "ca4c408e",
     "ruta": "articulos/unidad3/1796143432758-Material-de-consulta.md"
+  },
+  {
+    "id": "firebase-dr9mxD03rYlCUGKdSX89",
+    "titulo": "Prueba",
+    "ruta": "articulos/unidad5/firebase-dr9mxD03rYlCUGKdSX89.md",
+    "autor": "JUMAR JOSUE CARBONEL SANTISTEBAN",
+    "origen": "estudiante",
+    "fecha": "2026-12-07T15:17:02.099Z",
+    "unidad": "unidad5",
+    "revision": "1f5a39dddf645aec",
+    "orden": 4
   }
 ]
