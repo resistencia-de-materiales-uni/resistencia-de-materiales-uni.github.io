@@ -155,4 +155,4 @@ $$
 | Reacción en B | 5 kN |
 | Momento flector máximo | 10 kN·m |
 
-![figura de prueba](/assets/imagenes-editoriales/03939ab09b2114c09c1522655de75dee55e63b8ed6b326e1ef36971a44ff195c.png)
+![figura de prueba](/assets/imagenes-editoriales/d60d24da75dd08bd2ecfb2da66236d3a5727099b69ad8b91eff42e87e16f207d.png)
