@@ -1704,7 +1704,7 @@
             const encabezados = Array.from(limpio.matchAll(/^ {0,3}(#{2,4})[ \t]+(.+?)\s*$/gm), m => ({
                 nivel:m[1].length, titulo:m[2].trim().replace(/[ \t]+#+$/, '').replace(/\*\*|`/g, ''), inicio:m.index
             }));
-            const principales = encabezados.some(h => h.nivel === 3 && /^Problema\s+\d+/i.test(h.titulo)) ? encabezados.filter((h, idx) => (h.nivel === 3 && /^Problema\s+\d+/i.test(h.titulo)) || (h.nivel === 2 && idx > 0)) : encabezados.filter(h => h.nivel === 2);
+            const principales = encabezados.some(h => /^Problema\s+\d+/i.test(h.titulo)) ? encabezados.filter((h, idx) => /^Problema\s+\d+/i.test(h.titulo) || (h.nivel === 3 && !/^Problema\s+\d+/i.test(h.titulo)) || (h.nivel === 2 && idx > 0)) : encabezados.filter(h => h.nivel === 2);
             return principales.map((h,i) => {
                 const fin = principales[i+1]?.inicio ?? markdown.length;
                 return {titulo:h.titulo, referencia:/^(?:\d+[.)]\s*)?(?:referencias|bibliograf[ií]a)$/i.test(h.titulo),
