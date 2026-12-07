@@ -1,327 +1,6 @@
 ## 5. Problemas resueltos
 
-### 5.1. Ejemplo: viga simplemente apoyada con carga triangular
-
-Calcular la deflexión máxima de la viga de sección variablemente continua mostrada en la Figura 4, que está sometida a la acción de una carga que varía linealmente desde $q_1$ hasta $q_2$. Considere los siguientes valores: $q_1 = 0$, $q_2 = 20\text{ kN/m}$, $h_1 = 0,20\text{ m}$, $h_2 = 0,5\text{ m}$, $L = 5\text{ m}$, $E = 200\text{ GPa}$.
-
-**Solución.** La viga se divide en $40$ tramos de $\Delta x = 0,125\text{ m}$ y se aplican las ecuaciones (13)–(16) y la corrección del giro inicial, con $q(x) = 4x\text{ kN/m}$, $h(x) = 0,20 + 0,06x\text{ m}$ e $I(x) = bh^3/12$. La tabla completa se muestra en la Tabla 8 del Apéndice A. Los diagramas de carga, cortante, momento flector, momento reducido, giro y deflexión se muestran en las Figuras 5, 6 y 7.
-
-**Resultados obtenidos.** De la tabla: $V_0 = 16,6719\text{ kN}$; momento máximo $M = 32,0742\text{ kN}\cdot\text{m}$ en $x = 2,875\text{ m}$ (donde $V$ cambia de signo); giro en el apoyo izquierdo $\theta(0) = -4,058\text{E}-07$; giro en el apoyo derecho $\theta(L) = +2,697\text{E}-07$; deflexión máxima $|w| = 5,045\text{E}-07$ en $x = 2,25\text{ m}$, donde el giro se anula (interpolando, $x \approx 2,21\text{ m}$).
-
-> **Nota. Sobre unidades.** $M/EI = 5,593\text{E}-08$ en $x = 0,125\text{ m}$ solo se obtiene con $M$ en $\text{kN}\cdot\text{m}$ y $EI$ en $\text{N}\cdot\text{m}^2$ ($E = 200\text{E}9\text{ Pa}$): las columnas $M/EI$, $\theta'$, $w'$, $\theta$ y $w$ de la tabla están en unidades mixtas y deben multiplicarse por $10^3$ para expresarse en $\text{rad}$ y $\text{m}$. Con unidades coherentes, la deflexión máxima es $5,045\text{E}-04\text{ m} = 0,505\text{ mm}$ (Tabla 3).
-
-<script type="text/tikz">
-\begin{tikzpicture}[>=latex, x=1cm, y=1cm]
-  % ===== (a) Viga con carga triangular =====
-  \begin{scope}
-    % Cuerpo de la viga de seccion variable (h1 : h2 = 0.56 : 1.40 = 1 : 2.5)
-    \fill[blue!25!white, fill opacity=0.38]
-      (0,0) -- (8.40,0) -- (8.40,-1.40) -- (0,-0.56) -- cycle;
-    \draw[line width=1.6pt]
-      (0,0) -- (8.40,0) -- (8.40,-1.40) -- (0,-0.56) -- cycle;
-
-    % Carga triangular distribuida q1 -> q2
-    \draw[line width=1.0pt, red!75!black!75] (0,0) -- (8.40,2.00);
-    \foreach \x/\y in {0.84/0.20, 1.68/0.40, 2.52/0.60, 3.36/0.80, 4.20/1.00, 5.04/1.20, 5.88/1.40, 6.72/1.60, 7.56/1.80, 8.40/2.00} {
-      \draw[->, line width=0.85pt, red!75!black!75] (\x,\y) -- (\x,0.03);
-    }
-    \node[red!75!black!80] at (-0.42,0.36) {$q_1$};
-    \node[red!75!black!80] at (8.78,2.24) {$q_2$};
-
-    % Apoyo articulado izquierdo y apoyo movil derecho
-    \fill[violet!55!black] (0,-0.56) -- (-0.25,-1.02) -- (0.25,-1.02) -- cycle;
-    \fill[violet!55!black] (8.40,-1.59) ellipse (0.23 and 0.19);
-
-    % Etiquetas de peraltes h1 y h2
-    \node[left=6pt] at (0,-0.28) {$h_1$};
-    \node[right=6pt] at (8.40,-0.70) {$h_2$};
-
-    % Cota de longitud total L
-    \draw[line width=0.75pt] (0,-2.22) -- (3.92,-2.22);
-    \draw[line width=0.75pt] (4.48,-2.22) -- (8.40,-2.22);
-    \node at (4.20,-2.22) {$L$};
-  \end{scope}
-
-  % ===== (b) Discretizacion en 10 tramos de longitud Delta x =====
-  \begin{scope}[yshift=-4.65cm]
-    % Divisiones verticales internas
-    \foreach \x/\yb in {0.84/-0.644, 1.68/-0.728, 2.52/-0.812, 3.36/-0.896, 4.20/-0.980, 5.04/-1.064, 5.88/-1.148, 6.72/-1.232, 7.56/-1.316} {
-      \draw[line width=0.75pt, gray!80] (\x,0) -- (\x,\yb);
-    }
-
-    % Contorno de la viga
-    \draw[line width=1.6pt]
-      (0,0) -- (8.40,0) -- (8.40,-1.40) -- (0,-0.56) -- cycle;
-
-    % Apoyos
-    \fill[violet!55!black] (0,-0.56) -- (-0.25,-1.02) -- (0.25,-1.02) -- cycle;
-    \fill[violet!55!black] (8.40,-1.59) ellipse (0.23 and 0.19);
-
-    % Etiquetas Delta x en los 10 intervalos
-    \foreach \x/\y in {0.48/-0.90, 1.26/-0.99, 2.10/-1.07, 2.94/-1.16, 3.78/-1.24, 4.62/-1.33, 5.46/-1.41, 6.30/-1.50, 7.14/-1.58, 7.90/-1.66} {
-      \node[font=\small] at (\x,\y) {$\Delta x$};
-    }
-
-    % Etiquetas de peraltes h1 y h2
-    \node[left=6pt] at (0,-0.28) {$h_1$};
-    \node[right=6pt] at (8.40,-0.70) {$h_2$};
-
-    % Cota de longitud total L
-    \draw[line width=0.75pt] (0,-2.35) -- (3.92,-2.35);
-    \draw[line width=0.75pt] (4.48,-2.35) -- (8.40,-2.35);
-    \node at (4.20,-2.35) {$L$};
-  \end{scope}
-\end{tikzpicture}
-</script>
-
-Figura 4: Viga del ejemplo: (a) viga con la carga triangular; (b) discretización en tramos de longitud $\Delta x$. El ancho $b = 0,25\text{ m}$ no figura en el enunciado; se dedujo de $I(0) = 1,667 \times 10^{-4}\text{ m}^4$ de la tabla.
-
-<script type="text/tikz">
-\begin{tikzpicture}[>=latex]
-  % ===== Panel izquierdo: Carga =====
-  \begin{scope}[yshift=0.17cm, x=1.0cm, y=0.17cm]
-    \node[font=\small] at (2.50,23.4) {Carga};
-
-    % Curva q(x) = 4x
-    \draw[line width=1.6pt, blue!55!black] (0,0) -- (5,20);
-
-    % Ejes izquierdo e inferior
-    \draw[line width=0.8pt] (-0.25,-1.0) -- (-0.25,21.0);
-    \draw[line width=0.8pt] (-0.25,-1.0) -- (5.25,-1.0);
-
-    % Marcas de escala
-    \foreach \x in {0,1,2,3,4,5} {
-      \draw[line width=0.7pt] (\x,-1.0) -- (\x,-1.8) node[below, font=\small] {$\x$};
-    }
-    \foreach \y in {0,5,10,15,20} {
-      \draw[line width=0.7pt] (-0.25,\y) -- (-0.39,\y) node[left, font=\small] {$\y$};
-    }
-
-    % Etiquetas de ejes
-    \node[font=\small] at (2.50,-5.6) {$x$ (m)};
-    \node[rotate=90, font=\small] at (-1.25,10.0) {Carga $q$ (kN/m)};
-  \end{scope}
-
-  % ===== Panel derecho: Cortante =====
-  \begin{scope}[xshift=7.60cm, yshift=2.448cm, x=1.0cm, y=0.068cm]
-    \node[font=\small] at (2.50,25.0) {Cortante};
-
-    % Linea de referencia V = 0
-    \draw[line width=0.7pt] (-0.25,0) -- (5.25,0);
-
-    % Curva V(x) (datos de la Tabla 8)
-    \draw[line width=1.6pt, blue!55!black] plot[smooth] coordinates {
-      (0.00,16.67) (0.50,16.17) (1.00,14.67) (1.50,12.17) (2.00,8.67)
-      (2.50,4.17) (2.875,0.14) (3.00,-1.33) (3.50,-7.83) (4.00,-15.33)
-      (4.50,-23.83) (5.00,-33.33)
-    };
-
-    % Ejes izquierdo e inferior
-    \draw[line width=0.8pt] (-0.25,-36.0) -- (-0.25,19.0);
-    \draw[line width=0.8pt] (-0.25,-36.0) -- (5.25,-36.0);
-
-    % Marcas de escala
-    \foreach \x in {0,1,2,3,4,5} {
-      \draw[line width=0.7pt] (\x,-36.0) -- (\x,-38.0) node[below, font=\small] {$\x$};
-    }
-    \foreach \y in {-30,-20,-10,0,10} {
-      \draw[line width=0.7pt] (-0.25,\y) -- (-0.39,\y) node[left, font=\small] {$\y$};
-    }
-
-    % Etiquetas de ejes
-    \node[font=\small] at (2.50,-47.5) {$x$ (m)};
-    \node[rotate=90, font=\small] at (-1.42,-8.5) {Cortante $V$ (kN)};
-  \end{scope}
-\end{tikzpicture}
-</script>
-
-Figura 5: Diagrama de cargas y diagrama de fuerzas cortantes.
-
-**Tabla 3:** Resultados del ejemplo.
-
-| Magnitud | Valor de la tabla | Con unidades coherentes | Unidad |
-| --- | ---: | ---: | --- |
-| $V_0$ | $16,6719$ | $16,6719$ | $\text{kN}$ |
-| $M_{\text{máx}}$ | $32,0742$ | $32,0742$ | $\text{kN}\cdot\text{m}$ |
-| $\theta(0)$ | $-4,058\text{E}-07$ | $-4,058\text{E}-04$ | $\text{rad}$ |
-| $\theta(L)$ | $+2,697\text{E}-07$ | $+2,697\text{E}-04$ | $\text{rad}$ |
-| $|w|_{\text{máx}}\;(n = 40)$ | $5,045\text{E}-07$ | $5,045\text{E}-04\;(0,505\text{ mm})$ | $\text{m}$ |
-
-<script type="text/tikz">
-\begin{tikzpicture}[>=latex]
-  % ===== Panel izquierdo: Momento flector =====
-  \begin{scope}[yshift=0.170cm, x=1.0cm, y=0.106cm]
-    \node[font=\small] at (2.50,37.5) {Momento flector};
-
-    % Curva M(x) (datos de la Tabla 8)
-    \draw[line width=1.6pt, blue!55!black] plot[smooth] coordinates {
-      (0.00,0.00) (0.50,8.25) (1.00,16.00) (1.50,22.75) (2.00,28.00)
-      (2.50,31.25) (2.875,32.07) (3.00,32.00) (3.50,29.75) (4.00,24.00)
-      (4.50,14.25) (5.00,0.00)
-    };
-
-    % Ejes izquierdo e inferior
-    \draw[line width=0.8pt] (-0.25,-1.6) -- (-0.25,33.8);
-    \draw[line width=0.8pt] (-0.25,-1.6) -- (5.25,-1.6);
-
-    % Marcas de escala
-    \foreach \x in {0,1,2,3,4,5} {
-      \draw[line width=0.7pt] (\x,-1.6) -- (\x,-2.9) node[below, font=\small] {$\x$};
-    }
-    \foreach \y in {0,10,20,30} {
-      \draw[line width=0.7pt] (-0.25,\y) -- (-0.39,\y) node[left, font=\small] {$\y$};
-    }
-
-    % Etiquetas de ejes
-    \node[font=\small] at (2.50,-9.0) {$x$ (m)};
-    \node[rotate=90, font=\small] at (-1.28,16.1) {Momento $M$ (kN$\cdot$m)};
-  \end{scope}
-
-  % ===== Panel derecho: Momento reducido =====
-  \begin{scope}[xshift=7.60cm, yshift=0.166cm, x=1.0cm, y=1.506cm]
-    \node[font=\small] at (2.50,2.64) {Momento reducido};
-
-    % Curva M/EI (datos de la Tabla 8, en unidades de 10^-7)
-    \draw[line width=1.6pt, blue!55!black] plot[smooth] coordinates {
-      (0.000,0.000) (0.125,0.559) (0.250,1.004) (0.375,1.354) (0.500,1.627)
-      (0.750,1.994) (1.000,2.185) (1.250,2.254) (1.375,2.255) (1.500,2.239)
-      (1.750,2.165) (2.000,2.051) (2.500,1.749) (3.000,1.400) (3.500,1.036)
-      (4.000,0.676) (4.500,0.329) (5.000,0.000)
-    };
-
-    % Ejes izquierdo e inferior
-    \draw[line width=0.8pt] (-0.25,-0.11) -- (-0.25,2.38);
-    \draw[line width=0.8pt] (-0.25,-0.11) -- (5.25,-0.11);
-
-    % Marcas de escala
-    \foreach \x in {0,1,2,3,4,5} {
-      \draw[line width=0.7pt] (\x,-0.11) -- (\x,-0.20) node[below, font=\small] {$\x$};
-    }
-    \foreach \y in {0.0,0.5,1.0,1.5,2.0} {
-      \draw[line width=0.7pt] (-0.25,\y) -- (-0.39,\y) node[left, font=\small] {$\y$};
-    }
-
-    % Etiquetas de ejes
-    \node[font=\small] at (2.50,-0.63) {$x$ (m)};
-    \node[rotate=90, font=\small] at (-1.34,1.135) {$M/EI \; (\times 10^{-7})$};
-  \end{scope}
-\end{tikzpicture}
-</script>
-
-Figura 6: Diagrama de momentos flectores y de momentos reducidos (unidades de la tabla).
-
-<script type="text/tikz">
-\begin{tikzpicture}[>=latex]
-  % ===== Panel izquierdo: Giro =====
-  \begin{scope}[yshift=2.213cm, x=1.0cm, y=0.503cm]
-    \node[font=\small] at (2.50,3.85) {Giro};
-
-    % Linea de referencia theta = 0
-    \draw[line width=0.7pt] (-0.25,0) -- (5.25,0);
-
-    % Curva theta(x) (datos de la Tabla 8, en unidades de 10^-7)
-    \draw[line width=1.6pt, blue!55!black] plot[smooth] coordinates {
-      (0.00,-4.058) (0.25,-3.925) (0.50,-3.591) (0.75,-3.135) (1.00,-2.611)
-      (1.25,-2.054) (1.50,-1.492) (1.75,-0.940) (2.00,-0.413) (2.25,0.082)
-      (2.50,0.540) (2.75,0.956) (3.00,1.328) (3.25,1.655) (3.50,1.937)
-      (3.75,2.174) (4.00,2.365) (4.25,2.512) (4.50,2.616) (4.75,2.677)
-      (5.00,2.697)
-    };
-
-    % Ejes izquierdo e inferior
-    \draw[line width=0.8pt] (-0.25,-4.40) -- (-0.25,3.05);
-    \draw[line width=0.8pt] (-0.25,-4.40) -- (5.25,-4.40);
-
-    % Marcas de escala
-    \foreach \x in {0,1,2,3,4,5} {
-      \draw[line width=0.7pt] (\x,-4.40) -- (\x,-4.67) node[below, font=\small] {$\x$};
-    }
-    \foreach \y in {-4,-2,0,2} {
-      \draw[line width=0.7pt] (-0.25,\y) -- (-0.39,\y) node[left, font=\small] {$\y$};
-    }
-
-    % Etiquetas de ejes
-    \node[font=\small] at (2.50,-5.95) {$x$ (m)};
-    \node[rotate=90, font=\small] at (-1.32,-0.68) {Giro $\theta \; (\times 10^{-7})$};
-  \end{scope}
-
-  % ===== Panel derecho: Deflexion =====
-  \begin{scope}[xshift=7.60cm, yshift=3.562cm, x=1.0cm, y=0.672cm]
-    \node[font=\small] at (2.50,0.88) {Deflexi\'on};
-
-    % Linea de referencia w = 0
-    \draw[line width=0.7pt] (-0.25,0) -- (5.25,0);
-
-    % Curva w(x) (datos de la Tabla 8, en unidades de 10^-7)
-    \draw[line width=1.6pt, blue!55!black] plot[smooth] coordinates {
-      (0.00,0.000) (0.25,-1.002) (0.50,-1.944) (0.75,-2.786) (1.00,-3.505)
-      (1.25,-4.088) (1.50,-4.532) (1.75,-4.835) (2.00,-5.004) (2.25,-5.045)
-      (2.50,-4.966) (2.75,-4.779) (3.00,-4.493) (3.25,-4.119) (3.50,-3.669)
-      (3.75,-3.155) (4.00,-2.587) (4.25,-1.976) (4.50,-1.335) (4.75,-0.672)
-      (5.00,0.000)
-    };
-
-    % Ejes izquierdo e inferior
-    \draw[line width=0.8pt] (-0.25,-5.30) -- (-0.25,0.28);
-    \draw[line width=0.8pt] (-0.25,-5.30) -- (5.25,-5.30);
-
-    % Marcas de escala
-    \foreach \x in {0,1,2,3,4,5} {
-      \draw[line width=0.7pt] (\x,-5.30) -- (\x,-5.50) node[below, font=\small] {$\x$};
-    }
-    \foreach \y in {-5,-4,-3,-2,-1,0} {
-      \draw[line width=0.7pt] (-0.25,\y) -- (-0.39,\y) node[left, font=\small] {$\y$};
-    }
-
-    % Etiquetas de ejes
-    \node[font=\small] at (2.50,-6.46) {$x$ (m)};
-    \node[rotate=90, font=\small] at (-1.32,-2.51) {Deflexi\'on $w \; (\times 10^{-7})$};
-  \end{scope}
-\end{tikzpicture}
-</script>
-
-Figura 7: Diagrama de giros y de deflexiones (unidades de la tabla).
-
-#### Una fila calculada a mano
-
-> **Nota.** Para comprobar el método se repite la fila $x = 0,125\text{ m}$ de la tabla ($\Delta x = 0,125\text{ m}$; $q = 0,5\text{ kN/m}$; $V_0 = 16,6719\text{ kN}$).
-
-Primero el cortante y el momento, con (13) y (14):
-
-$$\begin{aligned}
-V_1 &= 16,6719 - 0,5\,(0,5 + 0)(0,125) = 16,6406\text{ kN} \\
-M_1 &= 0 + 0,5\,(16,6406 + 16,6719)(0,125) = 2,0820\text{ kN}\cdot\text{m}
-\end{aligned}$$
-
-Luego la altura y la inercia en $x_1$:
-
-$$h(x_1) = 0,20 + 0,06\,(0,125) = 0,2075\text{ m}; \qquad I(x_1) = \frac{0,25\,(0,2075)^3}{12} = 1,861 \times 10^{-4}\text{ m}^4$$
-
-El momento reducido, con $EI = 200 \times 10^9 \times 1,861 \times 10^{-4} = 3,722 \times 10^7\text{ N}\cdot\text{m}^2$ (en las unidades de la tabla, con $M$ en $\text{kN}\cdot\text{m}$):
-
-$$\left(\frac{M}{EI}\right)_1 = \frac{2,0820}{3,722 \times 10^7} = 5,593 \times 10^{-8}$$
-
-Como en el punto $0$ el momento es nulo, $(M/EI)_0 = 0$ y los valores provisionales de giro y deflexión, con (15) y (16) y $\theta'_0 = w'_0 = 0$, son
-
-$$\begin{aligned}
-\theta'_1 &= 0 + 0,5\,(5,593 \times 10^{-8} + 0)(0,125) = 3,496 \times 10^{-9} \\
-w'_1 &= 0 + 0,5\,(3,496 \times 10^{-9} + 0)(0,125) = 2,185 \times 10^{-10}
-\end{aligned}$$
-
-Para el giro inicial se necesita la deflexión provisional en el apoyo derecho, $w'(L) = 2,029 \times 10^{-6}$ (última fila de la tabla), de modo que $b = w'(L)/L = 2,029 \times 10^{-6}/5 = 4,058 \times 10^{-7}$ y $\theta_0 = -b$. Los valores corregidos son
-
-$$\begin{aligned}
-\theta_1 &= \theta'_1 - b = 3,496 \times 10^{-9} - 4,058 \times 10^{-7} = -4,023 \times 10^{-7} \\
-w_1 &= w'_1 - b\,x_1 = 2,185 \times 10^{-10} - 4,058 \times 10^{-7}\,(0,125) = -5,050 \times 10^{-8}
-\end{aligned}$$
-
-Cada valor coincide con la fila correspondiente de la Tabla 8.
-
-#### Observaciones
-
-> **Nota.** El máximo de $M/EI$ no coincide con el máximo de $M$. En la tabla, $M/EI$ alcanza su mayor valor ($\approx 2,255\text{E}-07$) hacia $x \approx 1,375\text{ m}$, mientras que $M$ es máximo en $x = 2,875\text{ m}$: en esa zona la sección es más delgada y la curvatura crece. Ese es el efecto físico central de una sección variable. Por otra parte, el valor de $V_0$ de la tabla ($16,6719\text{ kN}$) difiere $0,03\,\%$ del analítico $q_2 L / 6 = 16,6667\text{ kN}$; la diferencia es error de discretización del trapecio, que decrece como $\Delta x^2$ [3].
-
-### 5.2. Voladizos de sección variable: marco de cálculo (Problemas 35 y 36)
+### Voladizos de sección variable: marco de cálculo
 
 En los dos problemas que siguen se resuelven voladizos de sección variable: una viga troncocónica con carga concentrada en el extremo libre (Problema 35) y una viga rectangular de altura variable con carga uniforme y carga concentrada (Problema 36). En ambos se pide:
 
@@ -385,7 +64,7 @@ La comparación que piden los enunciados se hace con la viga similar de sección
 
 En ambos problemas se sigue el mismo orden: (1) esquema de la viga, sistema de coordenadas y corte en la sección $x$; (2) fuerzas internas $V_x$ y $M_x$; (3) variación de la sección ($d_x$ o $h_x$) y cálculo de $A_x$ e $I_x$; (4) cálculo del esfuerzo $\sigma_x$ y normalización $\sigma'$ con $\alpha = x/L$; (5) derivada de $\sigma'$ para hallar la sección del esfuerzo máximo; (6) cálculo del giro $\theta$ con el cambio de variable $u = x/L$; (7) cálculo de la deflexión $\delta$; (8) comparación con la viga de sección constante.
 
-### 5.3. Problema 35: viga troncocónica
+### Problema 2: viga troncocónica
 
 *Enunciado.* Determine en cuáles secciones transversales de las vigas se desarrollan los esfuerzos normales máximos, y cuántas veces $\sigma_{\text{máx}}$, $|f|_{\text{máx}}$ y $|\theta|_{\text{máx}}$ son mayores que en vigas similares de sección transversal constante (máxima). Además, calcule la máxima deflexión de la viga y el giro en el extremo libre.
 
@@ -766,7 +445,7 @@ $$\frac{\sigma_{\text{máx}}}{\sigma_{\text{ref}}} = \frac{64/27}{32/27} = 2, \q
 > - **Sección del esfuerzo máximo:** $x = \dfrac{3L}{4}$, con $\sigma_{\text{máx}} = \dfrac{64\,PL}{27\,\pi d^3}$ ($2$ veces el de la viga constante).
 > - **Deflexión máxima (extremo libre):** $\delta_{\text{máx}} = \dfrac{64}{81}\,\dfrac{PL^3}{E\pi d^4} \approx 0,2515\,\dfrac{PL^3}{Ed^4}$ ($3$ veces).
 > - **Giro en el extremo libre:** $\theta = \dfrac{160}{81}\,\dfrac{PL^2}{E\pi d^4} \approx 0,6287\,\dfrac{PL^2}{Ed^4}$ ($5$ veces).
-### 5.4. Problema 36: viga de altura variable con carga uniforme
+### Problema 2: viga de altura variable con carga uniforme
 
 *Enunciado.* Determine en cuáles secciones transversales de las vigas se desarrollarán los esfuerzos normales máximos, y cuántas veces $\sigma_{\text{máx}}$, $\vert{}f\vert{}_{\text{máx}}$ y $\vert{}\theta\vert{}_{\text{máx}}$ son mayores que en vigas similares de sección transversal constante (máxima). Además, calcule la máxima deflexión de la viga y el giro en el extremo libre.
 
@@ -1127,36 +806,7 @@ $$\frac{\theta}{\theta_{\text{ref}}} = \frac{27}{20}\left(\frac{3}{4}\ln 3 + \fr
 > - **Deflexión máxima (extremo libre):** $\delta_{\text{máx}} = \left(\dfrac{27}{8}\ln 3 - \dfrac{8}{3}\right)\dfrac{qL^4}{Ebh^3} \approx 1,041\,\dfrac{qL^4}{Ebh^3}$ ($\approx 2,08$ veces).
 > - **Giro en el extremo libre:** $\theta = \left(\dfrac{3}{4}\ln 3 + \dfrac{4}{3}\right)\dfrac{qL^3}{Ebh^3} \approx 2,157\,\dfrac{qL^3}{Ebh^3}$ ($\approx 2,91$ veces).
 
-### 5.5. Verificación y errores frecuentes (Problemas 35 y 36)
-
-#### Verificaciones realizadas
-
-1. **Integración numérica directa.** Se evaluaron numéricamente las integrales del giro y de la deflexión de ambos problemas. Los resultados coinciden con los valores exactos hasta la sexta cifra: $160/81 = 1,975309$ y $64/81 = 0,790123$ (Problema 35); $2,157293$ y $1,041150$ (Problema 36).
-2. **Máximos.** El máximo de $\sigma'$ calculado numéricamente cae en $\alpha = 0,75$ (valor $0,07407 = 2/27$) en el Problema 35 y en $\alpha = 0,40$ (valor $0,40909 = 9/22$) en el Problema 36.
-3. **Prueba del empotramiento.** En $\alpha = 0$ la viga variable tiene la sección máxima, de modo que su esfuerzo debe coincidir con el de la viga de referencia. Así, $\sigma'(0)$ debe ser $1/27$ en el Problema 35 (porque $\sigma_{\text{ref}} = \frac{32PL}{27\pi d^3}$) y $7/18$ en el Problema 36 (porque $\sigma_{\text{ref}} = \frac{7qL^2}{3bh^2}$ y $6 \cdot \frac{7}{18} = \frac{7}{3}$). Ambos valores se cumplen.
-4. **Prueba del brazo.** La fórmula (33) reproduce $PL^3/(3EI)$ en la viga prismática.
-
-#### Errores frecuentes
-
-- *Perder un exponente.* En la sección circular, $I \propto (3 - 2\alpha)^4$ y $S = I/c \propto (3 - 2\alpha)^3$, por lo que $\sigma'$ lleva exponente $3$ y las integrales de $\theta$ y $\delta$ llevan exponente $4$ en el denominador. En la sección rectangular, $I \propto (3 - 2\alpha)^3$ y $S \propto (3 - 2\alpha)^2$: $\sigma'$ lleva exponente $2$ y las integrales llevan exponente $3$. Perder un exponente al simplificar produce un perfil de esfuerzos sin máximo interior y valores de $\theta$ y $\delta$ varias veces mayores que los correctos.
-- *Usar $x$ como brazo en la deflexión.* El brazo es la distancia de la sección al extremo libre, $L - x$.
-- *Normalizar con una constante equivocada.* $\sigma'$ debe valer exactamente $\sigma_{\text{ref}}$ dividido por la constante de normalización en $\alpha = 0$ (prueba del empotramiento).
-- *Olvidar las dimensiones.* $\theta$ es adimensional y $\delta$ tiene dimensión de longitud; si no salen, hay un error.
-
-#### Resumen comparativo
-
-**Tabla 7:** Resultados de los Problemas 35 y 36 y razón respecto a la viga de sección constante.
-
-| Magnitud | P35: valor | Razón | P36: valor | Razón |
-| --- | :---: | :---: | :---: | :---: |
-| Sección de $\sigma_{\text{máx}}$ | $x = \dfrac{3}{4}L$ | — | $x = 0,4L$ | — |
-| $\sigma_{\text{máx}}$ | $\dfrac{64\,PL}{27\pi d^3}$ | $2$ | $\dfrac{27\,qL^2}{11\,bh^2}$ | $1,05$ |
-| $\delta_{\text{máx}}$ | $0,2515\,\dfrac{PL^3}{Ed^4}$ | $3$ | $1,041\,\dfrac{qL^4}{Ebh^3}$ | $2,08$ |
-| $\theta$ | $0,6287\,\dfrac{PL^2}{Ed^4}$ | $5$ | $2,157\,\dfrac{qL^3}{Ebh^3}$ | $2,91$ |
-<!-- INICIO CONTENIDO PROBLEMAS RESUELTOS VIGAS DE SECCION VARIABLE -->
-> **Resumen.** Se presentan seis problemas resueltos de vigas de sección variable (Problemas 1 a 6): tres vigas cargadas por su propio peso (una viga simplemente apoyada de sección rectangular con altura variable linealmente, un voladizo de sección triangular y un voladizo troncocónico), una viga simplemente apoyada con inercia escalonada bajo cargas concentradas simétricas, y dos problemas inversos de diseño de vigas de resistencia constante (una viga simplemente apoyada y un voladizo rectangular bajo carga uniforme). En cada caso se deducen las leyes de variación geométrica, las fuerzas internas por el método de las secciones, la ubicación de las secciones críticas, los esfuerzos normales máximos y las deflexiones y giros correspondientes.
-
-### Problema 1: viga simplemente apoyada de altura variable con peso propio
+### Problema 3: viga simplemente apoyada de altura variable con peso propio
 
 *Enunciado.* Determine los esfuerzos normales máximos $\sigma_{\max}$ debidos al peso propio de las vigas y encuentre la posición de la sección transversal crítica (peligrosa).
 
@@ -1442,7 +1092,7 @@ La fibra más tensionada es la inferior; la superior trabaja a compresión con e
 
 ---
 
-### Problema 2: voladizo de sección triangular con peso propio
+### Problema 4: voladizo de sección triangular con peso propio
 
 *Enunciado.* Determine las deflexiones de los extremos libres de las vigas debido a su peso propio. Se supone que el peso de las vigas $Q$, $t$, $E$ e $I_{\max}$ son conocidos.
 
@@ -1615,7 +1265,7 @@ La viga triangular pesa lo mismo que la prismática y su inercia máxima está e
 
 ---
 
-### Problema 3: voladizo troncocónico con peso propio
+### Problema 5: voladizo troncocónico con peso propio
 
 *Enunciado.* Determine las deflexiones de los extremos libres de las vigas debido a su peso propio. Se supone que el peso de las vigas $Q$, $t$, $E$ e $I_{\max}$ son conocidos.
 
@@ -1846,7 +1496,7 @@ El cono pesa lo mismo, pero su centro de gravedad está más cerca del empotrami
 
 ---
 
-### Problema 4: viga simplemente apoyada con inercia escalonada
+### Problema 6: viga simplemente apoyada con inercia escalonada
 
 *Enunciado.* Calcule el giro en los apoyos de la viga mostrada a continuación; además, encuentre la máxima deflexión de la viga e indique la posición donde ocurre esta.
 
@@ -2091,7 +1741,7 @@ Figura 11: Problema 4: giro y deflexión. El giro se anula en $C$, donde la defl
 
 ---
 
-### Problema 5: viga simplemente apoyada de resistencia constante
+### Problema 7: viga simplemente apoyada de resistencia constante
 
 *Enunciado.* La viga está hecha a partir de una placa que tiene un espesor constante $b$. Si está simplemente apoyada y soporta una carga uniforme $w$, determine la variación de su altura (profundidad) como función de $x$ de manera que mantenga un esfuerzo máximo de flexión constante $\sigma_{\mathrm{adm}}$ a lo largo de toda su longitud.
 
@@ -2282,7 +1932,7 @@ En la práctica, la viga se recorta en los apoyos con esa altura mínima. Ademá
 
 ---
 
-### Problema 6: voladizo de resistencia constante
+### Problema 8: voladizo de resistencia constante
 
 *Enunciado.* Determine la altura $h$ de la viga en voladizo de sección rectangular y ancho constante $b$, en función de $h_0$, $L$ y $x$, de modo que el esfuerzo normal máximo en la viga sea constante a lo largo de toda su longitud.
 
@@ -2452,7 +2102,7 @@ que resulta constante en toda la viga: en la punta $h\to 0$, pero $V$ también t
 * *Constante:* $h_0=L\sqrt{\dfrac{3w}{b\,\sigma_{\mathrm{adm}}}}$, es decir, $\sigma_{\mathrm{adm}}=\dfrac{3wL^2}{b\,h_0^2}$.
 * *Esfuerzo cortante máximo:* $\tau=\dfrac{3wL}{2\,b\,h_0}$, constante en toda la viga. *Ahorro de material:* $50\,\%$ frente a la viga prismática de altura $h_0$.
 
-### Problema 7: voladizo troncocónico circular ($3d \to d$) bajo carga triangular
+### Problema 9: voladizo troncocónico circular ($3d \to d$) bajo carga triangular
 
 *Enunciado.* Determine el esfuerzo normal máximo $\sigma_{\max}$, la posición de la sección crítica, el giro y la deflexión en el extremo libre de un voladizo troncocónico de longitud $L$, diámetro $3d$ en el empotramiento y $d$ en la punta, sometido a una carga distribuida triangular que crece linealmente desde $0$ en el empotramiento hasta $q$ en el extremo libre.
 
@@ -2682,7 +2332,7 @@ $$
 
 ---
 
-### Problema 8: viga simplemente apoyada rectangular ($h \to 2h \to h$) con carga uniforme
+### Problema 10: viga simplemente apoyada rectangular ($h \to 2h \to h$) con carga uniforme
 
 *Enunciado.* Determine el esfuerzo normal máximo $\sigma_{\max}$, las secciones críticas, el giro máximo en los apoyos y la deflexión máxima de una viga simplemente apoyada de sección rectangular de ancho constante $b$, cuya altura crece linealmente de $h$ en los apoyos a $2h$ en el centro del claro, sometida a una carga distribuida uniforme $q$.
 
@@ -2835,7 +2485,7 @@ $$
 
 ---
 
-### Problema 9: viga simplemente apoyada troncocónica ($d \to 2d \to d$) con carga puntual central
+### Problema 11: viga simplemente apoyada troncocónica ($d \to 2d \to d$) con carga puntual central
 
 *Enunciado.* Determine el esfuerzo normal máximo $\sigma_{\max}$, las secciones críticas, el giro en los apoyos y la deflexión máxima de una viga simplemente apoyada troncocónica simétrica de luz $L$, con diámetro $d$ en ambos apoyos y $2d$ en el centro del claro, sometida a una carga puntual $P$ en $x=L/2$.
 
@@ -2962,7 +2612,7 @@ $$
 
 ---
 
-### Problema 10: viga troncocónica ($d \to 2d$) con par concentrado en un apoyo
+### Problema 12: viga troncocónica ($d \to 2d$) con par concentrado en un apoyo
 
 *Enunciado.* Determine el esfuerzo normal máximo $\sigma_{\max}$, la sección crítica, los giros en los apoyos $A$ y $B$, y la deflexión máxima (con su posición) de una viga simplemente apoyada troncocónica de luz $L$, con diámetro $d$ en el apoyo $A$ y $2d$ en el apoyo $B$, sometida a un par concentrado $M_B$ en el apoyo $B$.
 
@@ -3106,7 +2756,7 @@ $$
 
 ---
 
-### Problema 11: viga de altura constante y ancho variable ($b \to 2b \to b$) con peso propio
+### Problema 13: viga de altura constante y ancho variable ($b \to 2b \to b$) con peso propio
 
 *Enunciado.* Determine los esfuerzos normales máximos $\sigma_{\max}$ debidos al peso propio, la posición de las secciones críticas, así como los giros y deflexión máxima de una viga simplemente apoyada de luz $L$, altura constante $h$ y ancho que crece linealmente de $b$ en los apoyos a $2b$ en el centro del claro.
 
@@ -3268,7 +2918,7 @@ $$
 
 ---
 
-### Problema 12: voladizo de espesor constante y planta triangular ($b_0 \to 0$) con peso propio
+### Problema 14: voladizo de espesor constante y planta triangular ($b_0 \to 0$) con peso propio
 
 *Enunciado.* Determine el giro $\theta$ y la deflexión $\delta$ en el extremo libre de una viga en voladizo de espesor vertical constante $t$ y planta triangular (ancho $b_0$ en el empotramiento y $0$ en la punta), sometida únicamente a su peso propio $Q$.
 
@@ -3436,7 +3086,7 @@ Recortar la planta en triángulo mantiene idéntica la tensión máxima en la ba
 
 ---
 
-### Problema 13: voladizo rectangular de espesor constante y altura lineal ($2h \to h$) con peso propio
+### Problema 15: voladizo rectangular de espesor constante y altura lineal ($2h \to h$) con peso propio
 
 *Enunciado.* Determine el giro $\theta$ y la deflexión $\delta$ en el extremo libre de un voladizo rectangular de espesor constante $t$ y altura que decrece linealmente desde $2h$ en el empotramiento hasta $h$ en el extremo libre, sometido únicamente a su peso propio $Q$.
 
@@ -3601,7 +3251,7 @@ $$
 
 ---
 
-### Problema 14: viga simplemente apoyada de luz $4a$ con rigidez escalonada ($EI - 2EI - EI$)
+### Problema 16: viga simplemente apoyada de luz $4a$ con rigidez escalonada ($EI - 2EI - EI$)
 
 *Enunciado.* Calcule el giro en los apoyos $A$ y $E$, los giros en los escalones $B$ y $D$, y la deflexión máxima (indicando su posición) de una viga simplemente apoyada de luz $L=4a$, con rigidez $EI$ en los tramos extremos $AB$ y $DE$ (de longitud $a$ cada uno) y rigidez $2EI$ en el tramo central $BD$ (de longitud $2a$), sometida a una carga puntual $P$ en el centro $C$ ($x=2a$).
 
@@ -3732,7 +3382,7 @@ Reforzar únicamente el $50\,\%$ central de la viga captura casi el $88\,\%$ de 
 
 ---
 
-### Problema 15: voladizo isoresistente de espesor constante y ancho variable bajo carga puntual
+### Problema 17: voladizo isoresistente de espesor constante y ancho variable bajo carga puntual
 
 *Enunciado.* Diseñe el perfil en planta $w(x)$ de una viga en voladizo de longitud $L$ y espesor vertical constante $t$, sometida a una carga puntual $P$ en su extremo libre, de modo que el esfuerzo normal máximo en todas las secciones transversales sea constante e igual al esfuerzo admisible $\sigma_{\mathrm{allow}}$. Determine también la deflexión $\delta$ y el giro $\theta$ en el extremo libre.
 
@@ -3827,7 +3477,7 @@ Este principio es la base física de los **muelles de ballesta laminados** en ve
 
 ---
 
-### Problema 16: voladizo circular isoresistente bajo carga distribuida uniforme
+### Problema 18: voladizo circular isoresistente bajo carga distribuida uniforme
 
 *Enunciado.* Determine la variación del radio $r(x)$ de una viga en voladizo de sección circular maciza y longitud $L$, sometida a una carga distribuida uniforme $w$ en toda su longitud, de modo que el esfuerzo normal máximo en todas las secciones sea constante e igual a $\sigma_{\max}$. Calcule asimismo el giro $\theta$ y la deflexión $\delta$ en el extremo libre en función del radio $r_0$ en el empotramiento.
 
@@ -3960,76 +3610,6 @@ $$
 - En los voladizos, el esfuerzo normal máximo no está en el empotramiento: en el Problema 35 aparece a $3L/4$ y duplica el valor de la viga cilíndrica de referencia; en el Problema 36 aparece a $0,4L$ y excede apenas en un $5\,\%$ al valor del empotramiento, porque la altura variable acompaña bien al momento flector.
 - La deflexión y el giro del extremo libre aumentan mucho más ($3$ y $5$ veces en el cono, $2,08$ y $2,91$ veces en la viga rectangular), lo que muestra que aligerar una viga reduce su peso pero penaliza sobre todo su rigidez.
 - El procedimiento de los voladizos es siempre el mismo y se comprueba con dos pruebas simples: que el esfuerzo en el empotramiento coincida con el de la viga de referencia y que las dimensiones de los resultados sean correctas.
-
-## Apéndice A: Tabla del ejemplo
-
-Columnas de la tabla del ejemplo en sus unidades originales: $x$ en $\text{m}$, $q$ en $\text{kN/m}$, $V$ en $\text{kN}$, $M$ en $\text{kN}\cdot\text{m}$, $h$ en $\text{m}$, $I$ en $\text{m}^4$; $M/EI$, $\theta'$, $w'$, $\theta$ y $w$ en las unidades mixtas descritas en la sección 5.1. Aquí $\theta'$ y $w'$ son el giro y la deflexión provisionales (con $\theta_0 = 0$), y $\theta$ y $w$ los valores corregidos.
-
-**Tabla 8:** Tabla del ejemplo ($n = 40$ tramos de $\Delta x = 0,125\text{ m}$).
-
-<div style="overflow-x: auto;">
-<table style="font-size: 0.78em; white-space: nowrap;">
-  <thead>
-    <tr>
-      <th>$x/L$</th>
-      <th>$x$</th>
-      <th>$q$</th>
-      <th>$V$</th>
-      <th>$M$</th>
-      <th>$h$</th>
-      <th>$I$</th>
-      <th>$M/EI$</th>
-      <th>$\theta'$</th>
-      <th>$w'$</th>
-      <th>$\theta$</th>
-      <th>$w$</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr><td>0,000</td><td>0,000</td><td>0,000</td><td>16,6719</td><td>0,0000</td><td>0,2000</td><td>0,000167</td><td>0,000E+00</td><td>0,000E+00</td><td>0,000E+00</td><td>&minus;4,058E&minus;07</td><td>0,000E+00</td></tr>
-    <tr><td>0,025</td><td>0,125</td><td>0,500</td><td>16,6406</td><td>2,0820</td><td>0,2075</td><td>0,000186</td><td>5,593E&minus;08</td><td>3,496E&minus;09</td><td>2,185E&minus;10</td><td>&minus;4,023E&minus;07</td><td>&minus;5,050E&minus;08</td></tr>
-    <tr><td>0,050</td><td>0,250</td><td>1,000</td><td>16,5469</td><td>4,1562</td><td>0,2150</td><td>0,000207</td><td>1,004E&minus;07</td><td>1,326E&minus;08</td><td>1,266E&minus;09</td><td>&minus;3,925E&minus;07</td><td>&minus;1,002E&minus;07</td></tr>
-    <tr><td>0,075</td><td>0,375</td><td>1,500</td><td>16,3906</td><td>6,2148</td><td>0,2225</td><td>0,000229</td><td>1,354E&minus;07</td><td>2,800E&minus;08</td><td>3,845E&minus;09</td><td>&minus;3,778E&minus;07</td><td>&minus;1,483E&minus;07</td></tr>
-    <tr><td>0,100</td><td>0,500</td><td>2,000</td><td>16,1719</td><td>8,2500</td><td>0,2300</td><td>0,000253</td><td>1,627E&minus;07</td><td>4,663E&minus;08</td><td>8,510E&minus;09</td><td>&minus;3,591E&minus;07</td><td>&minus;1,944E&minus;07</td></tr>
-    <tr><td>0,125</td><td>0,625</td><td>2,500</td><td>15,8906</td><td>10,2539</td><td>0,2375</td><td>0,000279</td><td>1,837E&minus;07</td><td>6,829E&minus;08</td><td>1,569E&minus;08</td><td>&minus;3,375E&minus;07</td><td>&minus;2,379E&minus;07</td></tr>
-    <tr><td>0,150</td><td>0,750</td><td>3,000</td><td>15,5469</td><td>12,2188</td><td>0,2450</td><td>0,000306</td><td>1,994E&minus;07</td><td>9,223E&minus;08</td><td>2,572E&minus;08</td><td>&minus;3,135E&minus;07</td><td>&minus;2,786E&minus;07</td></tr>
-    <tr><td>0,175</td><td>0,875</td><td>3,500</td><td>15,1406</td><td>14,1367</td><td>0,2525</td><td>0,000335</td><td>2,108E&minus;07</td><td>1,179E&minus;07</td><td>3,886E&minus;08</td><td>&minus;2,879E&minus;07</td><td>&minus;3,162E&minus;07</td></tr>
-    <tr><td>0,200</td><td>1,000</td><td>4,000</td><td>14,6719</td><td>16,0000</td><td>0,2600</td><td>0,000366</td><td>2,185E&minus;07</td><td>1,447E&minus;07</td><td>5,527E&minus;08</td><td>&minus;2,611E&minus;07</td><td>&minus;3,505E&minus;07</td></tr>
-    <tr><td>0,225</td><td>1,125</td><td>4,500</td><td>14,1406</td><td>17,8008</td><td>0,2675</td><td>0,000399</td><td>2,232E&minus;07</td><td>1,723E&minus;07</td><td>7,508E&minus;08</td><td>&minus;2,335E&minus;07</td><td>&minus;3,814E&minus;07</td></tr>
-    <tr><td>0,250</td><td>1,250</td><td>5,000</td><td>13,5469</td><td>19,5312</td><td>0,2750</td><td>0,000433</td><td>2,254E&minus;07</td><td>2,003E&minus;07</td><td>9,837E&minus;08</td><td>&minus;2,054E&minus;07</td><td>&minus;4,088E&minus;07</td></tr>
-    <tr><td>0,275</td><td>1,375</td><td>5,500</td><td>12,8906</td><td>21,1836</td><td>0,2825</td><td>0,000470</td><td>2,255E&minus;07</td><td>2,285E&minus;07</td><td>1,252E&minus;07</td><td>&minus;1,773E&minus;07</td><td>&minus;4,328E&minus;07</td></tr>
-    <tr><td>0,300</td><td>1,500</td><td>6,000</td><td>12,1719</td><td>22,7500</td><td>0,2900</td><td>0,000508</td><td>2,239E&minus;07</td><td>2,566E&minus;07</td><td>1,555E&minus;07</td><td>&minus;1,492E&minus;07</td><td>&minus;4,532E&minus;07</td></tr>
-    <tr><td>0,325</td><td>1,625</td><td>6,500</td><td>11,3906</td><td>24,2227</td><td>0,2975</td><td>0,000549</td><td>2,208E&minus;07</td><td>2,844E&minus;07</td><td>1,893E&minus;07</td><td>&minus;1,214E&minus;07</td><td>&minus;4,701E&minus;07</td></tr>
-    <tr><td>0,350</td><td>1,750</td><td>7,000</td><td>10,5469</td><td>25,5938</td><td>0,3050</td><td>0,000591</td><td>2,165E&minus;07</td><td>3,117E&minus;07</td><td>2,266E&minus;07</td><td>&minus;9,404E&minus;08</td><td>&minus;4,835E&minus;07</td></tr>
-    <tr><td>0,375</td><td>1,875</td><td>7,500</td><td>9,6406</td><td>26,8555</td><td>0,3125</td><td>0,000636</td><td>2,112E&minus;07</td><td>3,385E&minus;07</td><td>2,672E&minus;07</td><td>&minus;6,731E&minus;08</td><td>&minus;4,936E&minus;07</td></tr>
-    <tr><td>0,400</td><td>2,000</td><td>8,000</td><td>8,6719</td><td>28,0000</td><td>0,3200</td><td>0,000683</td><td>2,051E&minus;07</td><td>3,645E&minus;07</td><td>3,111E&minus;07</td><td>&minus;4,130E&minus;08</td><td>&minus;5,004E&minus;07</td></tr>
-    <tr><td>0,425</td><td>2,125</td><td>8,500</td><td>7,6406</td><td>29,0195</td><td>0,3275</td><td>0,000732</td><td>1,983E&minus;07</td><td>3,897E&minus;07</td><td>3,583E&minus;07</td><td>&minus;1,609E&minus;08</td><td>&minus;5,040E&minus;07</td></tr>
-    <tr><td>0,450</td><td>2,250</td><td>9,000</td><td>6,5469</td><td>29,9062</td><td>0,3350</td><td>0,000783</td><td>1,909E&minus;07</td><td>4,140E&minus;07</td><td>4,085E&minus;07</td><td>8,238E&minus;09</td><td>&minus;5,045E&minus;07</td></tr>
-    <tr><td>0,475</td><td>2,375</td><td>9,500</td><td>5,3906</td><td>30,6523</td><td>0,3425</td><td>0,000837</td><td>1,831E&minus;07</td><td>4,374E&minus;07</td><td>4,617E&minus;07</td><td>3,161E&minus;08</td><td>&minus;5,020E&minus;07</td></tr>
-    <tr><td>0,500</td><td>2,500</td><td>10,000</td><td>4,1719</td><td>31,2500</td><td>0,3500</td><td>0,000893</td><td>1,749E&minus;07</td><td>4,598E&minus;07</td><td>5,178E&minus;07</td><td>5,399E&minus;08</td><td>&minus;4,966E&minus;07</td></tr>
-    <tr><td>0,525</td><td>2,625</td><td>10,500</td><td>2,8906</td><td>31,6914</td><td>0,3575</td><td>0,000952</td><td>1,665E&minus;07</td><td>4,811E&minus;07</td><td>5,766E&minus;07</td><td>7,533E&minus;08</td><td>&minus;4,886E&minus;07</td></tr>
-    <tr><td>0,550</td><td>2,750</td><td>11,000</td><td>1,5469</td><td>31,9688</td><td>0,3650</td><td>0,001013</td><td>1,578E&minus;07</td><td>5,014E&minus;07</td><td>6,380E&minus;07</td><td>9,559E&minus;08</td><td>&minus;4,779E&minus;07</td></tr>
-    <tr><td>0,575</td><td>2,875</td><td>11,500</td><td>0,1406</td><td>32,0742</td><td>0,3725</td><td>0,001077</td><td>1,489E&minus;07</td><td>5,205E&minus;07</td><td>7,019E&minus;07</td><td>1,148E&minus;07</td><td>&minus;4,647E&minus;07</td></tr>
-    <tr><td>0,600</td><td>3,000</td><td>12,000</td><td>&minus;1,3281</td><td>32,0000</td><td>0,3800</td><td>0,001143</td><td>1,400E&minus;07</td><td>5,386E&minus;07</td><td>7,680E&minus;07</td><td>1,328E&minus;07</td><td>&minus;4,493E&minus;07</td></tr>
-    <tr><td>0,625</td><td>3,125</td><td>12,500</td><td>&minus;2,8594</td><td>31,7383</td><td>0,3875</td><td>0,001212</td><td>1,309E&minus;07</td><td>5,555E&minus;07</td><td>8,364E&minus;07</td><td>1,497E&minus;07</td><td>&minus;4,316E&minus;07</td></tr>
-    <tr><td>0,650</td><td>3,250</td><td>13,000</td><td>&minus;4,4531</td><td>31,2812</td><td>0,3950</td><td>0,001284</td><td>1,218E&minus;07</td><td>5,713E&minus;07</td><td>9,069E&minus;07</td><td>1,655E&minus;07</td><td>&minus;4,119E&minus;07</td></tr>
-    <tr><td>0,675</td><td>3,375</td><td>13,500</td><td>&minus;6,1094</td><td>30,6211</td><td>0,4025</td><td>0,001358</td><td>1,127E&minus;07</td><td>5,860E&minus;07</td><td>9,792E&minus;07</td><td>1,802E&minus;07</td><td>&minus;3,903E&minus;07</td></tr>
-    <tr><td>0,700</td><td>3,500</td><td>14,000</td><td>&minus;7,8281</td><td>29,7500</td><td>0,4100</td><td>0,001436</td><td>1,036E&minus;07</td><td>5,995E&minus;07</td><td>1,053E&minus;06</td><td>1,937E&minus;07</td><td>&minus;3,669E&minus;07</td></tr>
-    <tr><td>0,725</td><td>3,625</td><td>14,500</td><td>&minus;9,6094</td><td>28,6602</td><td>0,4175</td><td>0,001516</td><td>9,452E&minus;08</td><td>6,119E&minus;07</td><td>1,129E&minus;06</td><td>2,061E&minus;07</td><td>&minus;3,419E&minus;07</td></tr>
-    <tr><td>0,750</td><td>3,750</td><td>15,000</td><td>&minus;11,4531</td><td>27,3438</td><td>0,4250</td><td>0,001599</td><td>8,549E&minus;08</td><td>6,231E&minus;07</td><td>1,206E&minus;06</td><td>2,174E&minus;07</td><td>&minus;3,155E&minus;07</td></tr>
-    <tr><td>0,775</td><td>3,875</td><td>15,500</td><td>&minus;13,3594</td><td>25,7930</td><td>0,4325</td><td>0,001685</td><td>7,652E&minus;08</td><td>6,332E&minus;07</td><td>1,285E&minus;06</td><td>2,275E&minus;07</td><td>&minus;2,877E&minus;07</td></tr>
-    <tr><td>0,800</td><td>4,000</td><td>16,000</td><td>&minus;15,3281</td><td>24,0000</td><td>0,4400</td><td>0,001775</td><td>6,762E&minus;08</td><td>6,423E&minus;07</td><td>1,364E&minus;06</td><td>2,365E&minus;07</td><td>&minus;2,587E&minus;07</td></tr>
-    <tr><td>0,825</td><td>4,125</td><td>16,500</td><td>&minus;17,3594</td><td>21,9570</td><td>0,4475</td><td>0,001867</td><td>5,880E&minus;08</td><td>6,502E&minus;07</td><td>1,445E&minus;06</td><td>2,444E&minus;07</td><td>&minus;2,286E&minus;07</td></tr>
-    <tr><td>0,850</td><td>4,250</td><td>17,000</td><td>&minus;19,4531</td><td>19,6562</td><td>0,4550</td><td>0,001962</td><td>5,008E&minus;08</td><td>6,570E&minus;07</td><td>1,527E&minus;06</td><td>2,512E&minus;07</td><td>&minus;1,976E&minus;07</td></tr>
-    <tr><td>0,875</td><td>4,375</td><td>17,500</td><td>&minus;21,6094</td><td>17,0898</td><td>0,4625</td><td>0,002061</td><td>4,146E&minus;08</td><td>6,627E&minus;07</td><td>1,609E&minus;06</td><td>2,569E&minus;07</td><td>&minus;1,659E&minus;07</td></tr>
-    <tr><td>0,900</td><td>4,500</td><td>18,000</td><td>&minus;23,8281</td><td>14,2500</td><td>0,4700</td><td>0,002163</td><td>3,294E&minus;08</td><td>6,673E&minus;07</td><td>1,692E&minus;06</td><td>2,616E&minus;07</td><td>&minus;1,335E&minus;07</td></tr>
-    <tr><td>0,925</td><td>4,625</td><td>18,500</td><td>&minus;26,1094</td><td>11,1289</td><td>0,4775</td><td>0,002268</td><td>2,453E&minus;08</td><td>6,709E&minus;07</td><td>1,776E&minus;06</td><td>2,652E&minus;07</td><td>&minus;1,005E&minus;07</td></tr>
-    <tr><td>0,950</td><td>4,750</td><td>19,000</td><td>&minus;28,4531</td><td>7,7188</td><td>0,4850</td><td>0,002377</td><td>1,624E&minus;08</td><td>6,735E&minus;07</td><td>1,860E&minus;06</td><td>2,677E&minus;07</td><td>&minus;6,724E&minus;08</td></tr>
-    <tr><td>0,975</td><td>4,875</td><td>19,500</td><td>&minus;30,8594</td><td>4,0117</td><td>0,4925</td><td>0,002489</td><td>8,060E&minus;09</td><td>6,750E&minus;07</td><td>1,944E&minus;06</td><td>2,692E&minus;07</td><td>&minus;3,368E&minus;08</td></tr>
-    <tr><td>1,000</td><td>5,000</td><td>20,000</td><td>&minus;33,3281</td><td>0,0000</td><td>0,5000</td><td>0,002604</td><td>0,000E+00</td><td>6,755E&minus;07</td><td>2,029E&minus;06</td><td>2,697E&minus;07</td><td>&approx; 0</td></tr>
-  </tbody>
-</table>
-</div>
 
 ## Referencias
 
