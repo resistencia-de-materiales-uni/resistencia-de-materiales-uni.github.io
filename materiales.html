@@ -227,6 +227,35 @@
             color: #65717e;
         }
         /* Solo figuras de los ejemplos de Castigliano. */
+        .latex-content figure.arcos-aplicacion-figura {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            margin: 12px auto 18px;
+            padding: 0;
+            text-align: center;
+        }
+        .latex-content .arcos-aplicacion-figura > .tikz-figure {
+            max-width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        .latex-content .arcos-aplicacion-figura .tikz-figure svg,
+        html[data-theme="dark"] .latex-content .arcos-aplicacion-figura .tikz-figure svg {
+            padding: 0;
+            height: auto;
+            max-width: min(100%, 520px);
+            max-height: 380px;
+        }
+        .latex-content .arcos-aplicacion-figura > figcaption.article-caption {
+            margin: 0;
+            padding: 0;
+            color: inherit;
+            font-size: .9em;
+            line-height: 1.35;
+            text-align: center;
+        }
         figure.ejemplo-castigliano-figura {
             width: 100%;
             max-width: 440px;
@@ -282,9 +311,12 @@
         }
         /* SVG integrado en el documento desde TikZ precompilado: no es una etiqueta img. */
         .latex-content .tikz-figure .tikz-precompilado {
-            display: block; width: min(100%, 620px); max-width: 100%; height: auto;
+            display: block; max-width: 100%; height: auto;
             margin: 0 auto; box-sizing: border-box;
             pointer-events: none; /* El gráfico es estático; el menú contextual corresponde al documento. */
+        }
+        .latex-content .tikz-figure .tikz-precompilado:not(:where(.arcos-aplicacion-figura *)) {
+            width: min(100%, 620px);
         }
         /* El estilo en modo oscuro de .tikz-precompilado se unifica desde modo-oscuro.css. */
         .latex-content .tikz-aviso { font-size: 0.88em; text-align: center; opacity: 0.8; }
