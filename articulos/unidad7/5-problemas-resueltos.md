@@ -64,7 +64,7 @@ La comparación que piden los enunciados se hace con la viga similar de sección
 
 En ambos problemas se sigue el mismo orden: (1) esquema de la viga, sistema de coordenadas y corte en la sección $x$; (2) fuerzas internas $V_x$ y $M_x$; (3) variación de la sección ($d_x$ o $h_x$) y cálculo de $A_x$ e $I_x$; (4) cálculo del esfuerzo $\sigma_x$ y normalización $\sigma'$ con $\alpha = x/L$; (5) derivada de $\sigma'$ para hallar la sección del esfuerzo máximo; (6) cálculo del giro $\theta$ con el cambio de variable $u = x/L$; (7) cálculo de la deflexión $\delta$; (8) comparación con la viga de sección constante.
 
-### Problema 2: viga troncocónica
+### Problema 1: viga troncocónica
 
 *Enunciado.* Determine en cuáles secciones transversales de las vigas se desarrollan los esfuerzos normales máximos, y cuántas veces $\sigma_{\text{máx}}$, $|f|_{\text{máx}}$ y $|\theta|_{\text{máx}}$ son mayores que en vigas similares de sección transversal constante (máxima). Además, calcule la máxima deflexión de la viga y el giro en el extremo libre.
 
