@@ -4,6 +4,7 @@ import argparse, datetime, hashlib, json, os, re, sys, importlib.util, html, url
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
+from fuentes_tikz import referencia
 spec=importlib.util.spec_from_file_location('motor',Path(__file__).with_name('gestionar-contenido.py'))
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 pub,tikz=m.pub,m.tikz
@@ -142,9 +143,13 @@ def figuras_editorial(md,anterior,item,seccion):
         return 'v3',opt.original.normalizar(opt.limpiar(code,seccion=='articulos'))
     def clave_match(x):
         code=opt.original.normalizar(x[2]);return modo(x[1],code)
-    prev={clave_match(x) for x in opt.PATRON.finditer(anterior)}
+    # Las referencias externalizadas existentes son inmutables durante esta subfase.
+    refs=lambda texto:[x[0] for x in opt.PATRON.finditer(texto) if referencia(x[1],x[2])]
+    check(refs(anterior)==refs(md),'Conserva las referencias a figuras externas. La edición individual se habilitará en B.2.2.')
+    prev={clave_match(x) for x in opt.PATRON.finditer(anterior) if not referencia(x[1],x[2])}
     nuevos={}
     for match in matches:
+        if referencia(match[1],match[2]):continue
         code=opt.original.normalizar(match[2]);check(bool(code) and len(code.encode())<=1572864,'Figura vacía o superior a 1,5 MiB.')
         # Mantener también las figuras cuyo código no cambió al corregir texto.
         version,compilar=modo(match[1],code)

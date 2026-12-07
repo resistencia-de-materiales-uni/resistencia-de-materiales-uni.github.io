@@ -7,7 +7,8 @@ export function validarMarkdownEditorial(md){
   if(typeof md!=='string'||!md.trim()||encoder.encode(md).length>MAX_MARKDOWN||md.includes('\0'))throw new Error('Markdown no vacío de hasta 5 MiB (UTF-8).');
   let n=0;
   const resto=md.replace(/<script\s+type=["']text\/tikz["']([^>]*)>([\s\S]*?)<\/script\s*>/gi,(_,attrs,code)=>{
-    if(++n>160||!code.trim()||encoder.encode(code).length>1572864)throw new Error('Máximo 160 figuras y 1,5 MiB por figura.');return '';
+    const externa=!code && / data-mc325-fuente="[0-9a-f]{64}" data-mc325-svg="[0-9a-f]{64}"$/.test(attrs);
+    if(++n>160||(!externa&&!code.trim())||encoder.encode(code).length>1572864)throw new Error('Máximo 160 figuras y 1,5 MiB por figura.');return '';
   });
   if(/<\s*\/?\s*script\b/i.test(resto))throw new Error('Solo se admiten scripts de tipo text/tikz.');
   return md;

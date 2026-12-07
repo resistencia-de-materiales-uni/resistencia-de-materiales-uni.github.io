@@ -3,6 +3,7 @@
 import argparse, hashlib, os, re, shutil, subprocess, tempfile, json
 from pathlib import Path
 import xml.etree.ElementTree as ET
+from fuentes_tikz import PATRON as PATRON_REFERENCIAS, referencia, leer
 
 LIMITE = 65536  # bytes UTF-8; coincide con js/tikz-precompilado.js
 PATRON = re.compile(r'<script\s+type=["\']text/tikz["\'][^>]*>([\s\S]*?)</script>', re.I)
@@ -51,8 +52,9 @@ def main():
     for archivo in sorted((raiz/'articulos').rglob('*.md')):
         # Aportes exportados: solo compilación aislada; SVG persistentes en v2.
         if archivo.relative_to(raiz).as_posix() in editoriales or re.fullmatch(r'firebase-[A-Za-z0-9_-]{1,100}\.md', archivo.name): continue
-        for n,bloque in enumerate(PATRON.finditer(archivo.read_text(encoding='utf-8')),1):
-            codigo=normalizar(bloque.group(1)); tamano=len(codigo.encode('utf-8'))
+        for n,bloque in enumerate(PATRON_REFERENCIAS.finditer(archivo.read_text(encoding='utf-8')),1):
+            ref=referencia(bloque[1],bloque[2])
+            codigo=normalizar(leer(raiz,ref).decode('utf-8') if ref else bloque[2]); tamano=len(codigo.encode('utf-8'))
             if tamano<=LIMITE: continue
             nombre=clave(codigo)+'.svg'; esperados.add(nombre); destino=salida/nombre
             etiqueta=f'{archivo.relative_to(raiz)} · bloque {n} ({tamano} bytes)'

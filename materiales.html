@@ -36,7 +36,7 @@
     <!-- TikZJax se carga solo cuando falta un SVG precompilado. -->
     <script src="assets/imagenes-optimizadas/manifest.js?v=mc325-rendimiento-2"></script>
     <script src="js/imagenes-mc325.js?v=mc325-rendimiento-2"></script>
-    <script src="js/tikz-precompilado.js?v=mc325-rendimiento-3"></script>
+    <script src="js/tikz-precompilado.js?v=mc325-b2-1"></script>
     <!-- ESTILOS DE LECTURA: afectan únicamente a los artículos, no al resto del sitio -->
     <style>
         @media (max-width: 1350px) {
@@ -625,7 +625,7 @@
         }
         .sidebar, .content-area { overscroll-behavior: contain; }
     </style>
-<link rel="stylesheet" href="acceso-mc325.css?v=20261206-seguimiento1"><script src="js/acceso-mc325.js?v=20261206-sin-apuntes1" defer></script><script src="js/catalogo-publicaciones.js?v=b1-extenso1"></script></head>
+<link rel="stylesheet" href="acceso-mc325.css?v=20261206-seguimiento1"><script src="js/acceso-mc325.js?v=b2-1" defer></script><script src="js/catalogo-publicaciones.js?v=b2-1"></script></head>
 <body data-mc325-page="materiales">
     <!-- BARRA SUPERIOR -->
     <header class="navbar mc325-topbar">
@@ -1956,6 +1956,12 @@ capitulos.forEach((c,i) => {
             // eliminando comentarios (%) y forzando fuente normal (cmr10) para '.' y '/'.
             contenidoCrudo = contenidoCrudo.replace(/<script\s+type=["']text\/tikz["']([^>]*)>([\s\S]*?)<\/script\s*>/gi, function (_, attrs, codigoTikz) {
                 const claseReal = /\bdata-real\b/i.test(attrs) ? ' tikz-real' : '';
+                // Referencia histórica: no descargar ni calcular el hash del código fuente durante la lectura.
+                const refExterna = !articulo.publicacionId && !codigoTikz && / data-mc325-fuente="([0-9a-f]{64})" data-mc325-svg="([0-9a-f]{64})"$/.exec(attrs);
+                if (refExterna) {
+                    const indice = bloquesTikz.push({externo:refExterna[2]}) - 1;
+                    return '\n\n<div class="tikz-figure' + claseReal + '" data-tikz-block="' + indice + '"></div>\n\n';
+                }
                 // Identificar los bloques pesados antes de limpiar el código,
                 // para que el hash coincida con el texto fuente del Markdown.
                 const svgLocal = !articulo.publicacionId && /(?:^|\s)data-precompilado\s*=\s*(["\u0027])true\1/i.test(attrs);
@@ -2092,7 +2098,9 @@ capitulos.forEach((c,i) => {
                 const indice = Number(contenedorTikz.dataset.tikzBlock);
                 contenedorTikz.removeAttribute('data-tikz-block');
                 const bloque = bloquesTikz[indice];
-                if (!bloque || !bloque.codigo) return;
+                if (!bloque) return;
+                if (bloque.externo) { window.MC325Tikz.mostrar(contenedorTikz, '', 'v1', bloque.externo); return; }
+                if (!bloque.codigo) return;
                 if(articulo.publicacionId){MC325Publicaciones.tikz(contenedorTikz,bloque.codigo);return;}
                 if (bloque.pesado) {
                     window.MC325Tikz.mostrar(contenedorTikz, bloque.codigo, precompiladoGit || bloque.svgLocal ? "v2" : "v1");

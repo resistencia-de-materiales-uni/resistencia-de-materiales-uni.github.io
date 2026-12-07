@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Conservar literalmente los bytes de los fuentes TikZ externalizados.
+assets/tikz-fuentes/*.tikz -text

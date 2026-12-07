@@ -70,7 +70,7 @@
         svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
         return svg;
     }
-    async function mostrar(contenedor, codigo, version = "v1") {
+    async function mostrar(contenedor, codigo, version = "v1", idExterno = null) {
         const aviso = document.createElement('p');
         aviso.className = 'tikz-aviso';
         aviso.setAttribute('role', 'status');
@@ -83,7 +83,8 @@
             aviso.title = error && error.message ? error.message : 'Error desconocido';
         };
         try {
-            const id = await clave(codigo);
+            const id = idExterno === null ? await clave(codigo) : idExterno;
+            if (!/^[0-9a-f]{64}$/.test(id)) throw new Error("Huella SVG inválida");
             if (!vigente()) return;
             const url = new URL('assets/tikz-precompilado/' + (version === 'v2' ? 'v2' : 'v1') + '/' + id + '.svg', document.baseURI);
             if (url.origin !== location.origin) throw new Error('Origen no permitido');
