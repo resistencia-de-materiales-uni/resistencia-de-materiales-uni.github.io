@@ -180,7 +180,9 @@ jobs:
           MAIN=$(git ls-remote origin refs/heads/main | cut -f1)
           test "$MAIN" = "$GITHUB_SHA" || { echo '::error::main cambio durante la compilacion. Reintenta desde main.'; exit 1; }
           git add -- data/articulos.json data/ejercicios.json data/examenes.json data/documentos.json data/gestion-github.json data/retiros-github.json articulos ejercicios examenes
-          if [[ -d assets/tikz-precompilado/v2 ]]; then git add -- assets/tikz-precompilado/v2; fi
+          for carpeta in assets/tikz-precompilado/v1 assets/tikz-precompilado/v2 assets/tikz-precompilado/v3 assets/tikz-fuentes; do
+            if [[ -d "$carpeta" ]]; then git add -- "$carpeta"; fi
+          done
           if git diff --cached --quiet; then echo 'El material ya esta guardado. Sin duplicados.'; exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

@@ -2,7 +2,7 @@
 (function(){
   const url=new URL('publicaciones-firebase.js?v=20261206-6d2',document.currentScript.src).href;
   const api=()=>import(url);
-  const editorial=()=>import(new URL('editorial-github.js?v=b2-1',url).href);
+  const editorial=()=>import(new URL('editorial-github.js?v=b2-2',url).href);
   let retirados={},ordenGit={};
   const vigente=item=>!Object.prototype.hasOwnProperty.call(retirados,String(item.id));
   const ordenEnGit=(s,g)=>Array.isArray(ordenGit[s]?.[g])||ordenGit[s]?.[g]===true;
@@ -98,7 +98,7 @@
     const legacy=!!item.publicacionId && borrar && String(item.id)==='firebase-'+item.publicacionId;
     if(!actuales.includes(key)||(!legacy&&!base?.rows?.some(x=>String(x.id)===String(item.id)))){alert('El artículo no está en el catálogo de GitHub.');return;}
     const previous=cambios(borrador).get(String(item.id));
-    try{await (await editorial()).gestionar(seccion,item,borrar,{base,previous,legacy,add(op){
+    try{await (await editorial()).gestionar(seccion,item,borrar,{base,previous,legacy,canFigure:()=>!borrador&&ordenListo(seccion),add(op){
       if(!modoDocente()||!ordenListo(seccion))throw new Error('Modo Docente desactivado o lote enviado.');
       if(borrador&&(borrador.seccion!==seccion||borrador.grupo!==grupo||!mismaLista(borrador.ids,actuales)))throw new Error('La lista cambió. Vuelve a abrir el editor.');
       if(!borrador)borrador=nuevoBorrador(seccion,grupo,actuales);

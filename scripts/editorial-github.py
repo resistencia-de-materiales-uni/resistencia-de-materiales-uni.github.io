@@ -4,7 +4,7 @@ import argparse, datetime, hashlib, json, os, re, sys, importlib.util, html, url
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
-from fuentes_tikz import referencia
+from fuentes_tikz import referencia, leer as leer_fuente, REFERENCIA, CARPETA as CARPETA_FUENTES
 spec=importlib.util.spec_from_file_location('motor',Path(__file__).with_name('gestionar-contenido.py'))
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 pub,tikz=m.pub,m.tikz
@@ -145,7 +145,7 @@ def figuras_editorial(md,anterior,item,seccion):
         code=opt.original.normalizar(x[2]);return modo(x[1],code)
     # Las referencias externalizadas existentes son inmutables durante esta subfase.
     refs=lambda texto:[x[0] for x in opt.PATRON.finditer(texto) if referencia(x[1],x[2])]
-    check(refs(anterior)==refs(md),'Conserva las referencias a figuras externas. La edición individual se habilitará en B.2.2.')
+    check(refs(anterior)==refs(md),'Conserva las referencias a figuras externas. Utiliza Gestionar figuras TikZ para editarlas.')
     prev={clave_match(x) for x in opt.PATRON.finditer(anterior) if not referencia(x[1],x[2])}
     nuevos={}
     for match in matches:
@@ -162,10 +162,41 @@ def figuras_editorial(md,anterior,item,seccion):
     check(len(nuevos)<=24,'Máximo 24 figuras nuevas o modificadas en una operación. Las existentes no cuentan.')
     return nuevos
 
+def cambio_figura(root,op,item,rel):
+    """Cambiar solo el cuerpo de un bloque; conservar su ubicación y atributos."""
+    md=read(root,rel).decode('utf-8'); matches=list(opt.PATRON.finditer(md))
+    idx=op['figure']; check(type(idx) is int and 0<=idx<len(matches),'Figura inexistente.')
+    match=matches[idx]; attrs,old=match[1],match[2]; ref=referencia(attrs,old)
+    if ref: old=leer_fuente(root,ref).decode('utf-8')
+    check(SHA.fullmatch(str(op['figureSource'])) and sha(old.encode())==op['figureSource'],'La figura cambió. Recarga.')
+    raw=op['code']; check(isinstance(raw,str) and bool(raw.strip()) and len(raw.encode())<=1572864 and '\x00' not in raw and not re.search(r'<\s*/?\s*script\b',raw,re.I),'Código TikZ inválido (máximo 1,5 MiB).')
+    check(raw!=old,'La figura no cambió.')
+    code=opt.original.normalizar(raw); s=op['section']
+    editorial=item.get('tikzEditorial') is True or item['id'].startswith('firebase-')
+    version='v2' if editorial or (s!='examenes' and opt.MARCADO.search(attrs)) else 'v3'
+    if ref or (version=='v3' and s=='articulos' and max(len(opt.original.normalizar(old).encode()),len(code.encode()))>opt.original.LIMITE):
+        version='v1'
+    if version=='v3':code=opt.original.normalizar(opt.limpiar(code,s=='articulos'))
+    check(bool(code),'Figura sin código compilable.')
+    nombre=sha(code.encode())+'.svg'; fuente=None
+    if version=='v1':
+        # Referencia content-addressed: la fuente anterior y el SVG anterior permanecen.
+        fuente=sha(raw.encode()); atributos=REFERENCIA.sub('',attrs)
+        bloque=match[0][:match.start(1)-match.start()]+atributos+f' data-mc325-fuente="{fuente}" data-mc325-svg="{nombre[:-4]}">'+match[0][match.end(2)-match.start():]
+    else:
+        bloque=match[0][:match.start(2)-match.start()]+raw+match[0][match.end(2)-match.start():]
+    nuevo=md[:match.start()]+bloque+md[match.end():]
+    check(len(nuevo.encode())<=ext.MAX_MARKDOWN,'Markdown resultante supera 5 MiB.')
+    return nuevo,version,nombre,code,fuente
+
+def destino_figura(root,op,item,rel):
+    _,version,nombre,_,_=cambio_figura(root,op,item,rel)
+    return m.path(root,'assets/tikz-precompilado/'+version+'/'+nombre)
+
 def plan_single(root,op):
     check(isinstance(op,dict) and ID.fullmatch(str(op.get('opid',''))),'ID inválido')
-    s=op.get('section');act=op.get('action');check(s in m.SECTIONS and act in ('edit','delete','order'),'Operación inválida')
-    fields={'opid','section','action','catalog'}|({'group','ids','docs'} if act=='order' else {'id','source'}|({'title','markdown'} if act=='edit' else set()))
+    s=op.get('section');act=op.get('action');check(s in m.SECTIONS and act in ('edit','delete','order','figure'),'Operación inválida')
+    fields={'opid','section','action','catalog'}|({'group','ids','docs'} if act=='order' else {'id','source'}|({'title','markdown'} if act=='edit' else {'title','figure','figureSource','code'} if act=='figure' else set()))
     check(set(op)==fields|({'scope'} if 'scope' in op else set()),'Campos inesperados');check(SHA.fullmatch(str(op['catalog'])),'Versión inválida')
     reg=state(root);check(op['opid'] not in reg['operaciones'],'Operación ya registrada')
     if 'scope' not in op:check(sha(read(root,f'data/{s}.json'))==op['catalog'],'Conflicto: cambió el catálogo. Recarga y solicita otra operación.')
@@ -188,6 +219,11 @@ def plan_single(root,op):
     if 'scope' in op:check(op['scope']=={'item':e},'Conflicto: cambió el registro seleccionado. Recarga y revisa.')
     rel=ruta(root,s,e) if e.get('ruta') and str(e['ruta']).endswith('.md') else None
     check((sha(read(root,rel)) if rel else '')==op['source'],'Conflicto: cambió el archivo fuente.')
+    if act=='figure':
+        check(rel is not None and op['title']==e.get('titulo'),'Material o título cambiado.')
+        check(not any(rel in [x.get(k) for k in ('ruta','enunciadoRuta','enunciadoPdfRuta','solucionPdfRuta')] for sec in m.SECTIONS for x in m.catalog(root,sec) if not (sec==s and x['id']==ident)), 'Fuente compartida: edición cancelada.')
+        _,_,nombre,code,_=cambio_figura(root,op,e,rel)
+        return rows,e,rel,{nombre:code}
     if act=='edit':
         check(not any(rel and rel in [x.get(k) for k in ('ruta','enunciadoRuta','enunciadoPdfRuta','solucionPdfRuta')] for sec in m.SECTIONS for x in m.catalog(root,sec) if not (sec==s and x['id']==ident)), 'Fuente compartida: edición cancelada.')
         check(rel is not None,'Solo se edita Markdown en esta fase');t=op['title'];check(isinstance(t,str) and 3<=len(t.strip())<=250 and not any(c in '<>&' or ord(c)<32 for c in t),'Título inválido')
@@ -246,15 +282,15 @@ def plan(root,op):
 
 def compile_op(root,op,out):
     # Los conflictos terminales se registran, no se reintentan indefinidamente.
-    try: _,_,_,codes=plan(root,op); error=False
+    try: _,item,rel,codes=plan(root,op); error=False
     except (ValueError,pub.Invalid,KeyError,TypeError):codes={};error=True
     out.mkdir(parents=True,exist_ok=False)
     for n,c in codes.items():
-        existing=m.path(root,m.mod.CARPETA+'/'+n)
+        existing=destino_figura(root,op,item,rel) if op.get('action')=='figure' else m.path(root,m.mod.CARPETA+'/'+n)
         try:
             cache=m.path(root,'assets/tikz-precompilado/v3/'+n)
             if existing.is_file():raw=tikz.validar_svg(existing.read_bytes())
-            elif cache.is_file():raw=tikz.validar_svg(cache.read_bytes())
+            elif op.get('action')!='figure' and cache.is_file():raw=tikz.validar_svg(cache.read_bytes())
             else:raw=tikz.compilar(c,'mc325-tikz-piloto:local')
             (out/n).write_bytes(raw)
         except Exception:
@@ -278,8 +314,29 @@ def integrate(root,op,out):
     check(info=={'op_sha':sha(m.encode(op)),'figuras':sorted(codes),'rechazada':False} and {p.name for p in out.iterdir()}==set(codes)|{'informe.json'},'Artefacto inválido')
     svg={}
     for n in codes:
-        p=out/n;check(p.is_file() and not p.is_symlink() and p.stat().st_size<=tikz.MAX_SVG,'SVG inválido');raw=tikz.validar_svg(p.read_bytes());dst=m.path(root,m.mod.CARPETA+'/'+n);check(not dst.exists() or dst.read_bytes()==raw,'Colisión SVG');svg[n]=raw
+        p=out/n;check(p.is_file() and not p.is_symlink() and p.stat().st_size<=tikz.MAX_SVG,'SVG inválido');raw=tikz.validar_svg(p.read_bytes());dst=destino_figura(root,op,e,rel) if op.get('action')=='figure' else m.path(root,m.mod.CARPETA+'/'+n);check(not dst.exists() or dst.read_bytes()==raw,'Colisión SVG');svg[n]=raw
     s,act=op['section'],op['action'];cat=m.path(root,f'data/{s}.json')
+    if act=='figure':
+        nuevo,version,nombre,_,fuente=cambio_figura(root,op,e,rel)
+        dst=destino_figura(root,op,e,rel); raw=svg[nombre]
+        if fuente:
+            f=m.path(root,str(CARPETA_FUENTES/(fuente+'.tikz'))); datos=op['code'].encode()
+            check(not f.exists() or f.read_bytes()==datos,'Colisión de fuente TikZ.')
+        # Todo se valida antes de escribir; no se elimina ninguna versión antigua.
+        if fuente:
+            f.parent.mkdir(parents=True,exist_ok=True)
+            if not f.exists():f.write_bytes(datos)
+        dst.parent.mkdir(parents=True,exist_ok=True)
+        if not dst.exists():dst.write_bytes(raw)
+        # Actualizar el manifiesto local v3, además de la regeneración de Pages.
+        if version=='v3':
+            manifest=dst.parent/'manifest.json'; index=pub.load_json(manifest) if manifest.exists() else {}
+            index[nombre[:-4]]=opt.dimensiones(raw)
+            manifest.write_text(json.dumps(index,sort_keys=True,separators=(',',':'))+'\n',encoding='utf-8')
+        e['revision']=sha(nuevo.encode())[:16]
+        m.path(root,rel).write_bytes(nuevo.encode());cat.write_bytes(m.encode(rows))
+        reg['operaciones'][ident]={'estado':'aplicada','seccion':s,'accion':act}
+        m.path(root,RECEIPTS).write_bytes(m.encode(reg));print('Figura individual integrada; pendiente despliegue.');return
     def apply_item(c,item,source):
         nonlocal rows
         if c['action']=='edit':
