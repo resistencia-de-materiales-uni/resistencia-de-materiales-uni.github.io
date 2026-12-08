@@ -1,0 +1,132 @@
+/* MC325 E.1: adaptación de pantallas estrechas. No altera la escala matemática.
+   Se conserva .content-area como zona de scroll para los índices y lectores. */
+.mc325-mobile-backdrop[hidden] { display:none!important; }
+.mc325-mobile-backdrop { display:none; }
+@media (max-width:1050px) {
+  html:has(body > .main-container) { height:100%; overflow:hidden; }
+  body:has(> .main-container) {
+    position:fixed; inset:0; width:100%; height:100vh; height:100dvh;
+    overflow:hidden; display:flex; flex-direction:column; min-width:0;
+  }
+  body:has(> .main-container) > .mc325-main-footer { display:none; }
+  body .navbar.mc325-topbar, body.foro-shell .navbar.mc325-topbar {
+    flex:0 0 64px; height:64px; min-height:64px; width:100%; padding:7px 10px;
+    gap:7px; flex-wrap:nowrap; box-sizing:border-box; z-index:500;
+  }
+  body .mc325-topbar .nav-left { flex:1 1 0; min-width:0; gap:8px; }
+  body .mc325-topbar .logo-uni { padding-right:7px; }
+  body .mc325-topbar .logo-uni .logo-uni-img { max-width:82px; height:auto; max-height:43px; }
+  body .mc325-topbar .nav-title { min-width:0; overflow:visible; }
+  body .mc325-topbar .nav-title h1 { font-size:clamp(.88rem,2.6vw,1.13rem); line-height:1.14; white-space:normal; overflow:visible; }
+  body .mc325-topbar .nav-title p { font-size:.67rem; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+  body .mc325-topbar .nav-right, body.foro-shell .navbar .nav-right { display:flex; flex:0 0 auto; gap:5px; margin-left:0; }
+  body .mc325-topbar .mc325-profile-label { display:none; }
+  body .mc325-topbar .mc325-account-btn { padding:0 8px; min-height:40px; gap:5px; }
+  body .mc325-topbar .mc325-theme-toggle { width:40px; height:40px; min-width:40px; max-width:40px; max-height:40px; flex-basis:40px; }
+  body .mc325-topbar .mc325-mobile-nav-toggle { display:inline-flex; flex:0 0 42px; height:42px; align-items:center; justify-content:center; font-size:1.1rem; }
+  body .mc325-topbar .mc325-account-menu { right:0; width:min(250px,calc(100vw - 24px)); max-height:calc(100dvh - 80px); overflow-y:auto; }
+  body > .main-container, body.foro-shell > .main-container { display:flex; flex:1 1 0; height:auto; min-height:0; width:100%; min-width:0; overflow:hidden; }
+  body .main-container > .content-area, body.foro-shell .main-container > .content-area {
+    flex:1 1 0; width:100%; min-width:0; max-width:100%; height:100%; min-height:0;
+    padding:16px 14px 32px!important; overflow-x:hidden; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    overscroll-behavior-y:contain; scroll-padding-top:12px;
+  }
+  body .main-container > .sidebar.mc325-side, body.foro-shell .main-container > .sidebar.mc325-side {
+    position:fixed; z-index:490; top:64px; bottom:0; left:0; display:flex;
+    width:min(320px,88vw)!important; max-width:88vw; height:auto!important; min-height:0; padding:14px 12px 28px;
+    overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
+    transform:translateX(-105%); visibility:hidden; pointer-events:none;
+    transition:transform .18s ease,visibility 0s linear .18s; box-shadow:6px 0 20px #0003;
+  }
+  body .main-container > .sidebar.mc325-side.is-visible { transform:translateX(0); visibility:visible; pointer-events:auto; transition:transform .18s ease; }
+  .mc325-mobile-backdrop:not([hidden]) { display:block; position:fixed; inset:64px 0 0; z-index:480; border:0; background:#10152299; }
+  body.mc325-mobile-menu-open .content-area { overflow-y:hidden!important; }
+  body .mc325-topbar .mc325-toplinks.mc325-mobile-top-open { display:flex; position:fixed; top:64px; left:10px; right:10px; width:auto; max-width:350px; margin:0 0 0 auto; max-height:calc(100dvh - 76px); overflow-y:auto; overscroll-behavior:contain; z-index:510; }
+  body .mc325-mobile-search .search-bar { display:flex!important; width:100%!important; min-width:0; background:var(--mc325-card); border:1px solid var(--mc325-outline); color:var(--mc325-ink); border-radius:8px; padding:10px; margin-bottom:8px; }
+  body .mc325-mobile-search .search-bar input { width:100%; min-width:0; color:var(--mc325-ink); font-size:16px; }
+  body .mc325-mobile-search .search-bar input::placeholder { color:var(--text-light); }
+  .mc325-mobile-search { flex:none; min-width:0; }
+  .foro-page .foro-mobile-nav { display:none!important; }
+  .content-area :is(.material-layout,.contact-layout,.foro-layout,.foro-hilo-layout) { grid-template-columns:minmax(0,1fr); gap:16px; }
+  .content-area :is(.material-layout,.contact-layout,.foro-layout,.foro-hilo-layout)>* { min-width:0; max-width:100%; }
+  .content-area :is(.page-header,.header-flex,.recursos-cabecera,.ex-heading,.em-heading) { flex-wrap:wrap; gap:12px; align-items:flex-start; }
+  .content-area :is(.page-header,.header-flex,.recursos-cabecera)>* { min-width:0; max-width:100%; }
+  .content-area :is(.file-row,.file-icon-text,.file-details,.btn-article-actions,.uploaded-pdf-actions,.ex-card,.em-row,.em-row-actions,.ex-card-actions,.mc325-material-route-actions) { min-width:0; max-width:100%; }
+  .content-area :is(.btn-article-actions,.uploaded-pdf-actions,.ex-card-actions,.em-row-actions,.mc325-material-route-actions) { flex-wrap:wrap; }
+  .content-area :is(.file-details,.ex-card-desc,.mc325-review-item,.contact-body) { overflow-wrap:anywhere; }
+  .content-area :is(.file-row,.group-header) { gap:10px; }
+  .content-area :is(input,select,textarea) { max-width:100%; }
+  .content-area :is(.mc325-review-item,.ex-editor,.em-editor,.recursos-admin,.contacto-admin,.admin-accordion-body) { min-width:0; max-width:100%; }
+  .content-area :is(.latex-content,.ex-markdown,.em-markdown,.foro-prose) { min-width:0; max-width:100%; }
+  .content-area :is(.latex-content,.ex-markdown,.em-markdown,.foro-prose) :is(img,video) { max-width:100%!important; height:auto; }
+  .content-area :is(.latex-content,.ex-markdown,.em-markdown,.foro-prose) :is(pre,table,.math-equation,.ex-mathblock,.foro-math-block,.tikz-figure) { max-width:100%; overflow-x:auto; }
+  .content-area :is(.latex-content,.ex-markdown,.em-markdown,.foro-prose) table { display:block; }
+  .content-area :is(.latex-content,.ex-markdown,.em-markdown,.foro-prose) mjx-container[display="true"] { max-width:100%!important; overflow-x:auto; overflow-y:hidden; }
+  .content-area :is(.latex-content,.ex-markdown,.em-markdown,.foro-prose) mjx-container svg { max-width:none!important; }
+  .content-area .mc325-reading :is(.reading-layout,.reading-layout.toc-docked) { grid-template-columns:minmax(0,1fr); column-gap:0; }
+  .content-area .mc325-reading .reading-toc-side { display:none; }
+  .content-area .mc325-reading .reading-toc-top.is-faded { opacity:1; }
+  .content-area #calendario-web { flex:1 1 100%!important; width:100%; min-width:0!important; max-width:100%; padding:12px!important; }
+  .content-area #vista-calendario > div { min-width:0!important; max-width:100%; }
+  .content-area #vista-calendario > div:last-child { flex:1 1 100%!important; }
+  #calendario-web .fc-toolbar { flex-wrap:wrap; gap:9px; }
+  #calendario-web .fc-toolbar-title { font-size:1.2rem; }
+  #calendario-web .fc-toolbar-chunk { min-width:0; }
+  #calendario-web .fc-button { padding:.36em .5em; font-size:.83rem; }
+  #calendario-web .fc-col-header-cell-cushion { padding:4px 1px; font-size:.76rem; }
+  #calendario-web .fc-daygrid-event { white-space:normal; overflow-wrap:anywhere; }
+  .mc325-flash { max-width:calc(100vw - 24px); right:12px; bottom:12px; }
+  .mc325-contrib-card, #mc325-vista-previa { max-height:calc(100dvh - 24px)!important; }
+  .mc325-auth-dialog { max-height:calc(100dvh - 24px); }
+  .mc325-auth-wrap { min-height:calc(100dvh - 64px); }
+  .mc325-review-item pre { overflow:auto; max-width:100%; }
+}
+@media(max-width:650px) {
+  body .mc325-topbar .logo-uni .logo-uni-img { max-width:65px; max-height:36px; }
+  body .mc325-topbar .nav-title p { display:none; }
+  body .mc325-topbar .nav-left { gap:6px; }
+  body .mc325-topbar .mc325-account-btn { min-width:40px; }
+  body .mc325-topbar .mc325-account-btn > i:last-child { display:none; }
+  .content-area .page-header h2 { font-size:1.45rem; overflow-wrap:anywhere; }
+  .content-area :is(.file-row,.uploaded-pdf-row) { flex-wrap:wrap; }
+  .content-area .file-row > :is(.btn-article-actions,.uploaded-pdf-actions) { flex:1 1 100%; justify-content:flex-start; }
+  .content-area .file-row .file-details { min-width:0; flex:1 1 125px; }
+  .content-area .group-header { flex-wrap:wrap; padding:12px; }
+  .content-area .filter-buttons { flex-wrap:wrap; gap:6px; }
+  .content-area .filter-bar { flex-wrap:wrap; }
+  .content-area .mc325-reading .reading-layout .reading-paper, #vista-lectura-articulo .reading-layout .reading-paper { padding:16px 12px!important; }
+  .content-area :is(.ex-paper,.em-paper) { padding:16px 12px; }
+  .content-area .mc325-reading .reading-toc-top { max-height:260px; padding:12px; }
+  .content-area :is(.ex-reader-bar,.em-reader-bar,.mc325-material-route-actions,.recursos-acciones) { flex-wrap:wrap; }
+  .content-area :is(.admin-unit-row,.admin-add-unit) { flex-wrap:wrap; }
+  .content-area :is(.admin-unit-row,.admin-add-unit) input { min-width:0; flex:1 1 150px; }
+  .content-area #form-evento > div { min-width:0!important; flex:1 1 100%!important; }
+  .content-area #form-evento :is(input,select,textarea) { width:100%; min-width:0; }
+  .content-area #calendar-list > * { flex-wrap:wrap; overflow-wrap:anywhere; }
+  #calendario-web .fc-toolbar { justify-content:center; }
+  #calendario-web .fc-toolbar-chunk:nth-child(2) { order:-1; flex:1 1 100%; text-align:center; }
+  #calendario-web .fc-daygrid-day-events { font-size:.72rem; }
+  #calendario-web .fc-daygrid-event > div { padding:1px!important; }
+  .mc325-auth-wrap { padding:14px; }
+  .mc325-auth-content { padding:20px 16px; }
+  #mc325-vista-previa { padding:14px!important; }
+  .modal-overlay .modal-content { width:calc(100% - 20px); max-width:100%; max-height:calc(100dvh - 20px); }
+  .mc325-contrib-modal { padding:10px; }
+  .mc325-contrib-card { padding:16px; }
+  .mc325-contrib-card .mc325-form-actions { flex-wrap:wrap; }
+}
+@media(max-width:360px) {
+  body .navbar.mc325-topbar { gap:4px; padding-inline:6px; }
+  body .mc325-topbar .logo-uni .logo-uni-img { max-width:53px; }
+  body .mc325-topbar .nav-title h1 { font-size:.82rem; }
+}
+@media(max-width:1050px) and (prefers-reduced-motion:reduce) {
+  body .main-container > .sidebar.mc325-side { transition:none!important; }
+}
+/* Centrar las fórmulas cortas sin perder el comienzo de las largas. */
+@media(max-width:1050px) {
+  .content-area :is(.latex-content,.ex-markdown,.em-markdown,.foro-prose) mjx-container[display="true"] { text-align:left!important; }
+  .content-area :is(.latex-content,.ex-markdown,.em-markdown,.foro-prose) mjx-container[display="true"] > svg { display:block; margin-inline:auto; }
+  .content-area .latex-content .formula-derivada-desplazable > .math-equation { max-width:none; overflow:visible; }
+  .content-area .latex-content .formula-derivada-desplazable .math-equation mjx-container { max-width:none!important; }
+}
