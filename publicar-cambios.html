@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Preparar publicación — MC325</title>
+  <title>Publicación manual — MC325</title>
   <link rel="stylesheet" href="style.css">
   <style>
     body {min-height:100vh;padding:30px 16px;background:#eef2f5;color:#263342;}
@@ -43,8 +43,9 @@
 <link rel="stylesheet" href="acceso-mc325.css?v=20261202-auth3"><script src="js/acceso-mc325.js?v=20261207-gestion1" defer></script><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-uni-32.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-uni-192.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="shortcut icon" href="favicon.ico"></head>
 <body data-mc325-page="publicar-cambios">
   <main class="publicacion">
-    <h1>Preparar cambios para GitHub</h1>
-    <p class="intro">Desde <strong>un solo lugar</strong> puedes preparar para GitHub los borradores de Materiales, Ejercicios Resueltos, Exámenes Pasados, Recursos Adicionales y Contacto. Se descargará <strong>un único ZIP con solo las secciones modificadas</strong>. No hace <em>Commit</em> ni <em>Push</em>, no modifica el repositorio y no elimina tus borradores.</p>
+    <h1>Publicación manual — GitHub</h1>
+    <p class="intro">Desde <strong>un solo lugar</strong> puedes preparar para GitHub los borradores locales compatibles de Materiales, Ejercicios Resueltos, Exámenes Pasados y Recursos Adicionales (enlaces y software). Se descargará <strong>un único ZIP con solo las secciones modificadas</strong>. No hace <em>Commit</em> ni <em>Push</em>, no modifica el repositorio y no elimina tus borradores.</p>
+    <p class="nota-compacta"><strong>Método avanzado:</strong> si ya enviaste un cambio mediante publicación automática, consulta primero <a href="revision.html">Revisar aportes</a> y no vuelvas a exportarlo mientras esté en cola. Los cambios de calendario, contacto, bibliografía UNI y créditos del proyecto se guardan directamente en Firebase.</p>
     <div class="datos" aria-label="Contenido y cambios pendientes del proyecto">
       <div class="dato"><strong id="cuenta-articulos">—</strong><span>Artículos web</span><small id="pendiente-articulos"></small></div>
       <div class="dato"><strong id="cuenta-documentos">—</strong><span>Archivos</span><small id="pendiente-documentos"></small></div>
@@ -52,7 +53,7 @@
       <div class="dato"><strong id="cuenta-ejercicios">—</strong><span>Ejercicios pendientes</span><small id="pendiente-ejercicios"></small></div>
       <div class="dato"><strong id="cuenta-examenes">—</strong><span>Exámenes pendientes</span><small id="pendiente-examenes"></small></div>
       <div class="dato"><strong id="cuenta-recursos">—</strong><span>Recursos</span><small id="pendiente-recursos"></small></div>
-      <div class="dato"><strong id="cuenta-contacto">—</strong><span>Contacto</span><small id="pendiente-contacto"></small></div>
+      <div class="dato"><strong id="cuenta-contacto">—</strong><span>Contacto (Firebase)</span><small id="pendiente-contacto"></small></div>
     </div>
     <p id="estado" class="estado" role="status" aria-live="polite">Cargando datos desde el proyecto…</p>
     <div class="fila">

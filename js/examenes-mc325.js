@@ -133,7 +133,7 @@
     const ayuda=$('em-editor-ayuda');
     ayuda.hidden=false;
     ayuda.textContent=rol==='docente'
-      ?'Registro docente: los archivos y cambios se guardarán como borradores en este navegador. Para que los vean los alumnos, usa «Preparar publicación» e incorpora el ZIP a GitHub.'
+      ?'Registro docente: los archivos y cambios se guardarán como borradores en este navegador. Para que los vean los alumnos, usa «Publicación manual» e incorpora el ZIP a GitHub.'
       :'Aporte de alumno o visitante: al guardar se generará un borrador local. Descarga su ZIP y entrégalo al docente o delegado; no se publicará automáticamente y no podrás editarlo desde esta interfaz.';
     $('em-guardar').innerHTML=rol==='docente'
       ?'<i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Guardar examen (borrador)'
@@ -213,7 +213,7 @@
         S.aporteId=id;$('em-aporte-resultado').hidden=false;
         mensaje('Aporte guardado localmente. Descarga su ZIP y envíalo al docente/delegado. No se ha publicado en el sitio.');
         $('em-aporte-resultado').scrollIntoView({behavior:'smooth',block:'start'});
-      } else mensaje('Examen guardado como borrador local. Utiliza «Preparar publicación» para llevarlo a GitHub.');
+      } else mensaje('Examen guardado como borrador local. Utiliza «Publicación manual» para llevarlo a GitHub.');
     }catch(err){mensaje('No se pudo guardar: '+err.message,true);}finally{$('em-guardar').disabled=false;}
   }
   function mover(id,delta){
@@ -394,7 +394,7 @@
     try{
       const zip=new JSZip(),item=await D.empaquetar(e,zip);
       zip.file('aporte-examen.json',JSON.stringify(item,null,2)+'\n');
-      zip.file('LEEME.txt','APORTE DE EXAMEN MC325\n\nEste ZIP NO se publica automáticamente. Entrégalo al delegado/docente.\nEl docente puede usar Importar aporte ZIP en Exámenes Pasados, luego Preparar publicación para GitHub.\n');
+      zip.file('LEEME.txt','APORTE DE EXAMEN MC325\n\nEste ZIP NO se publica automáticamente. Entrégalo al delegado/docente.\nEl docente puede usar Importar aporte ZIP en Exámenes Pasados, luego Publicación manual para GitHub.\n');
       const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
       descargar(blob,`aporte-examen-${e.ciclo}-${e.id.slice(0,8)}.zip`);
       mensaje('Paquete ZIP creado. Entrégalo al delegado o docente para que pueda publicarlo.');

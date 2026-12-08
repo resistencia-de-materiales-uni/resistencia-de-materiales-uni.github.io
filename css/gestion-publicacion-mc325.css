@@ -1,0 +1,25 @@
+/* MC325 E.2 — Organización de herramientas administrativas.
+   No modifica el lector académico ni los flujos de publicación. */
+.mc325-publicacion-titulo { flex:1 1 100%; width:100%; min-width:0; margin:0 0 8px; }
+.mc325-publicacion-titulo strong { display:block; font-size:1rem; color:var(--uni-red-dark,#592524); margin-bottom:5px; }
+.mc325-publicacion-titulo p { margin:0; font-size:.85rem; line-height:1.55; color:#5b626e; }
+.mc325-publicacion-acciones { display:flex; align-items:center; flex-wrap:wrap; gap:10px; min-width:0; }
+.mc325-publicacion-acciones a { text-decoration:none; }
+#ex-admin:not([hidden]),#em-docente-panel:not([hidden]) { flex-direction:column; align-items:stretch; gap:10px; }
+.mc325-publicacion-manual { width:100%; min-width:0; box-sizing:border-box; border:1px solid #dfd2cf; border-radius:7px; background:rgba(125,42,35,.035); margin-top:10px; }
+.mc325-publicacion-manual summary { padding:12px 14px; cursor:pointer; color:var(--uni-red-dark,#592524); font-weight:700; font-size:.9rem; line-height:1.4; }
+.mc325-publicacion-manual summary:focus-visible { outline:2px solid currentColor; outline-offset:2px; border-radius:6px; }
+.mc325-publicacion-manual-body { padding:0 14px 14px; }
+.mc325-publicacion-manual-body p { font-size:.85rem; line-height:1.55; color:#5b626e; margin:0 0 11px; }
+.mc325-publicacion-manual-body .mc325-publicacion-aviso { margin:11px 0 0; font-size:.78rem; }
+.mc325-publicacion-bloque { border-top:1px solid #dfd2cf; padding-top:12px; }
+html[data-theme="dark"] .mc325-publicacion-manual, html[data-theme="dark"] .mc325-publicacion-bloque { border-color:var(--dm-border,#4a5165); }
+html[data-theme="dark"] .mc325-publicacion-manual { background:rgba(255,255,255,.025); }
+html[data-theme="dark"] .mc325-publicacion-titulo strong, html[data-theme="dark"] .mc325-publicacion-manual summary { color:var(--dm-text,#e4e8f3); }
+html[data-theme="dark"] .mc325-publicacion-titulo p, html[data-theme="dark"] .mc325-publicacion-manual-body p { color:var(--dm-muted,#c2cadb); }
+@media(max-width:600px) {
+  .mc325-publicacion-acciones { align-items:stretch; }
+  .mc325-publicacion-acciones > :is(a,button,label) { flex:1 1 100%; justify-content:center; text-align:center; white-space:normal; }
+  .mc325-publicacion-manual summary { padding:12px; }
+  .mc325-publicacion-manual-body { padding:0 12px 12px; }
+}

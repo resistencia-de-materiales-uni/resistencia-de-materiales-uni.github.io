@@ -34,7 +34,7 @@
 <div class="publicador-mc325">
   <header><h1><i class="fa-solid fa-file-export"></i> Publicar Recursos Adicionales</h1><p>Exportar borradores locales para GitHub Pages</p></header>
   <main>
-    <p>Esta herramienta prepara exclusivamente los cambios de <strong>Recursos Adicionales</strong>. No modifica GitHub automáticamente ni afecta Materiales, Ejercicios o Calendario.</p>
+    <p>Esta herramienta prepara exclusivamente los cambios públicos de <strong>Recursos Adicionales</strong> (enlaces y software). La bibliografía UNI se guarda en Firebase y no se incluye en el ZIP. No modifica GitHub automáticamente ni afecta Materiales, Ejercicios o Calendario.</p>
     <div id="estado-publicacion-recursos" class="notice" role="status" aria-live="polite">Comprobando los borradores...</div>
     <div class="resumen">
       <div><strong>Bibliografía</strong><span id="resumen-bibliografia">—</span></div>
@@ -50,7 +50,7 @@
       <li>Comprueba mediante Live Server, preferiblemente en incógnito, que los recursos y su orden sean correctos.</li>
       <li>Revisa <strong>Changes</strong>, realiza Commit y Push origin. Verifica GitHub Pages cuando se despliegue.</li>
     </ol>
-    <p style="font-size:.83rem;color:#666">Si un compañero también modificó <code>data/recursos.json</code>, no lo sobrescribas: compara los registros y fusiona los cambios. El exportador detecta discrepancias entre el borrador y el JSON que sirve tu Live Server, pero no puede detectar automáticamente todos los cambios de GitHub remoto. El modo de edición todavía no tiene autenticación.</p>
+    <p style="font-size:.83rem;color:#666">Si un compañero también modificó <code>data/recursos.json</code>, no lo sobrescribas: compara los registros y fusiona los cambios. El exportador detecta discrepancias entre el borrador y el JSON que sirve tu Live Server, pero no puede detectar automáticamente todos los cambios de GitHub remoto. Utiliza esta herramienta únicamente con una cuenta administrativa y no exportes cambios que estén en cola automática.</p>
   </main>
 </div>
 <script src="lib/jszip.min.js"></script>
