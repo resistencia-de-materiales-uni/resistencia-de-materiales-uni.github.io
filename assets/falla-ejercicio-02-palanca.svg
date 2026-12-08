@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="45 20 485 460" width="485" height="460" role="img" aria-label="Barra OABC empotrada y palanca transversal CD, con fuerza vertical F" style="display:block;width:100%;max-width:620px;height:auto;margin:1em auto;color:#8799b1;font-family:'Times New Roman',Times,serif">
+<style>text{fill:#26384c;stroke:#eef4fc;stroke-width:0.65px;stroke-linejoin:round;paint-order:stroke fill} @media (prefers-color-scheme:dark){text{fill:#e1e8f4;stroke:#303346;stroke-width:0.55px}}</style><defs>
+<linearGradient id="pal2-shaft" gradientUnits="userSpaceOnUse" x1="167" y1="147" x2="151" y2="176"><stop stop-color="#a8bcd9"/><stop offset=".45" stop-color="#eaf7ff"/><stop offset=".75" stop-color="#c5e9f2"/><stop offset="1" stop-color="#719fb4"/></linearGradient>
+<linearGradient id="pal2-mid" gradientUnits="userSpaceOnUse" x1="208" y1="174" x2="198" y2="192"><stop stop-color="#a8bcd9"/><stop offset=".5" stop-color="#f4fcff"/><stop offset="1" stop-color="#87b8d2"/></linearGradient>
+<linearGradient id="pal2-hub" gradientUnits="userSpaceOnUse" x1="405" y1="282" x2="388" y2="312"><stop stop-color="#a8bcd9"/><stop offset=".48" stop-color="#e5f5ff"/><stop offset="1" stop-color="#719fb4"/></linearGradient>
+<linearGradient id="pal2-lever" gradientUnits="userSpaceOnUse" x1="176" y1="446" x2="185" y2="465"><stop stop-color="#a8bcd9"/><stop offset=".42" stop-color="#f4fcff"/><stop offset=".8" stop-color="#c5e9f2"/><stop offset="1" stop-color="#719fb4"/></linearGradient>
+<linearGradient id="pal2-far" gradientUnits="userSpaceOnUse" x1="460" y1="282" x2="470" y2="299"><stop stop-color="#a8bcd9"/><stop offset=".48" stop-color="#f4fcff"/><stop offset="1" stop-color="#719fb4"/></linearGradient>
+<marker id="pal2-arrow" viewBox="0 0 8 6" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto-start-reverse"><path d="M0 0L8 3 0 6 2 3Z" fill="currentColor"/></marker>
+</defs>
+<g stroke="currentColor" stroke-width=".85" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path d="M98 121 Q101 117 118 113 L218 59 Q223 56 230 64 Q240 69 237 80 Q232 96 237 112 Q233 130 238 147 Q237 161 239 173 Q238 179 225 182 L122 240 Q116 245 110 238 L98 231 L99 211 Q96 190 99 171 Q96 149 98 121Z" fill="currentColor" fill-opacity=".045"/>
+<path d="M109 118l-7 12m17-16-9 18m21-25-10 19m23-26-10 19m23-26-11 20m24-27-11 20m24-27-11 20m24-28-11 21m24-28-11 21m24-28-11 21m22-25-10 20M98 133h15m-15 6h15m-15 6h15m-15 6h15m-15 6h15m-15 6h15m-15 6h15m-15 6h15m-15 6h15m-15 6h15m-15 6h15m-15 6h15m-15 6h15m-15 6h15m-15 6h15m-15 6h15m-15 6h15" opacity=".65"/>
+<path d="M165 144V43 M146 174L71 216 M456 330L508 359 M456 330L496 306"/>
+</g>
+<!-- OA and fillet at A -->
+<g stroke="#50677d" stroke-width="1.05" stroke-linejoin="round">
+<path d="M165 147L207 168 Q215 171 212 180 L198 199 L156 175 Q145 168 154 154 Q159 147 165 147Z" fill="url(#pal2-shaft)"/>
+<path d="M156 175Q147 168 154 155Q160 145 168 147" fill="none"/>
+<path d="M207 168 Q214 170 212 177 Q211 180 218 184 L405 287 L395 305 L199 194 Q194 193 190 196" fill="url(#pal2-mid)"/>
+<path d="M207 168Q200 167 195 174" fill="none" opacity=".7"/>
+<!-- Short far-side end of the transverse lever, occluded by hub -->
+<path d="M423 306L463 283 Q469 280 473 287 Q477 295 470 299 L431 322Z" fill="url(#pal2-far)"/>
+<!-- Hub BC and end face, with visible shoulder at B -->
+<path d="M402 283 Q410 280 418 286 L463 312 Q474 318 465 335 Q458 348 449 344 L394 313 Q383 307 390 292 Q395 283 402 283Z" fill="url(#pal2-hub)"/>
+<path d="M402 283 Q410 286 405 298 Q400 309 392 310" fill="none"/>
+<path d="M463 312 Q474 318 465 335 Q458 348 449 344 Q441 339 447 326 Q454 313 463 312Z" fill="#c5e9f2" fill-opacity=".82"/>
+<!-- Near-side lever CD: starts at the near face of the hub, not over the shaft -->
+<path d="M411 312 Q417 309 422 316 Q428 324 421 329 L184 465 Q178 469 173 460 Q170 452 176 448Z" fill="url(#pal2-lever)"/>
+<path d="M411 312 Q417 309 422 316 Q428 324 421 329" fill="none"/>
+</g>
+<g stroke="currentColor" stroke-width=".85" fill="none" stroke-linecap="round">
+<path d="M165 95L197 113M197 113L400 228M400 228L429 245" marker-start="url(#pal2-arrow)" marker-end="url(#pal2-arrow)"/>
+<path d="M138 80L165 95" marker-end="url(#pal2-arrow)"/>
+<path d="M197 104V162 M400 213V282 M429 221V300 M456 252V308 M456 346V398"/>
+<path d="M191 395L428 258" marker-start="url(#pal2-arrow)" marker-end="url(#pal2-arrow)"/>
+<path d="M191 362V437" stroke-width="2.4" marker-end="url(#pal2-arrow)"/>
+<path d="M149 195L163 170 M179 221L195 196 M275 261L292 236 M410 365L433 323" marker-end="url(#pal2-arrow)"/>
+<path d="M449 326L464 335 M451 336L462 326" stroke-width=".7"/>
+</g>
+<g fill="currentColor" font-family="Times New Roman, Times, serif" font-size="13" style="font-family:'Times New Roman',Times,serif!important">
+<text x="99" y="76">2 pulg</text><text x="281" y="174">12 pulg</text><text x="402" y="241" font-size="10">2 pulg</text><text x="285" y="334">15 pulg</text>
+<text x="118" y="208">1½ pulg D.</text><text x="166" y="235">⅛ pulg R.</text><text x="252" y="273">1 pulg D.</text><text x="384" y="381">1½ pulg D.</text>
+<g font-style="italic"><text x="161" y="39">y</text><text x="62" y="224">z</text><text x="511" y="366">x</text><text x="169" y="140">O</text><text x="201" y="160">A</text><text x="406" y="218">B</text><text x="434" y="235">C</text><text x="173" y="437">D</text><text x="177" y="371">F</text></g>
+</g></svg>
