@@ -234,5 +234,12 @@
     "titulo": "Material de consulta",
     "revision": "ca4c408e",
     "ruta": "articulos/unidad3/1796143432758-Material-de-consulta.md"
+  },
+  {
+    "id": "1796751885750",
+    "unidad": "unidad5",
+    "titulo": "Prueba de compilación manual V3",
+    "revision": "7e3d020a",
+    "ruta": "articulos/unidad5/1796751885750-Prueba-de-compilacion-manual-V3.md"
   }
 ]
