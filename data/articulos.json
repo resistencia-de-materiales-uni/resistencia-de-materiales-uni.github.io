@@ -241,5 +241,15 @@
     "titulo": "Prueba de compilación manual V3",
     "revision": "7e3d020a",
     "ruta": "articulos/unidad5/1796751885750-Prueba-de-compilacion-manual-V3.md"
+  },
+  {
+    "id": "firebase-uYitgB7uDFCebdikpAqD",
+    "titulo": "Prueba de compilación automática V2",
+    "ruta": "articulos/unidad5/firebase-uYitgB7uDFCebdikpAqD.md",
+    "autor": "JUMAR JOSUE CARBONEL SANTISTEBAN",
+    "origen": "estudiante",
+    "fecha": "2026-12-08T17:48:32.924Z",
+    "unidad": "unidad5",
+    "revision": "4e2f73dc79e1c336"
   }
 ]
