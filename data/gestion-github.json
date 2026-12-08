@@ -79,6 +79,11 @@
       "estado": "aplicada",
       "seccion": "ejercicios",
       "accion": "order"
+    },
+    "iDUuEbq0RFJkrxzNii8b": {
+      "estado": "aplicada",
+      "seccion": "articulos",
+      "accion": "batch"
     }
   },
   "orden": {
@@ -87,7 +92,8 @@
         "articulo:1794561295175",
         "articulo:tabla-placas-rectangulares",
         "articulo:1794631200976",
-        "articulo:9b57d27a-d9bf-4af2-bef2-b7f0dcb5c966"
+        "articulo:9b57d27a-d9bf-4af2-bef2-b7f0dcb5c966",
+        "articulo:firebase-uYitgB7uDFCebdikpAqD"
       ],
       "unidad1": [
         "articulo:1795193200001",

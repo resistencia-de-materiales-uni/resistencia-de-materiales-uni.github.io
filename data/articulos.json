@@ -236,13 +236,6 @@
     "ruta": "articulos/unidad3/1796143432758-Material-de-consulta.md"
   },
   {
-    "id": "1796751885750",
-    "unidad": "unidad5",
-    "titulo": "Prueba de compilación manual V3",
-    "revision": "7e3d020a",
-    "ruta": "articulos/unidad5/1796751885750-Prueba-de-compilacion-manual-V3.md"
-  },
-  {
     "id": "firebase-uYitgB7uDFCebdikpAqD",
     "titulo": "Prueba de compilación automática V2",
     "ruta": "articulos/unidad5/firebase-uYitgB7uDFCebdikpAqD.md",
@@ -250,13 +243,7 @@
     "origen": "estudiante",
     "fecha": "2026-12-08T17:48:32.924Z",
     "unidad": "unidad5",
-    "revision": "4e2f73dc79e1c336"
-  },
-  {
-    "id": "1796752328726",
-    "unidad": "unidad5",
-    "titulo": "Prueba de compilación compleja V1",
-    "revision": "3dceb63f",
-    "ruta": "articulos/unidad5/1796752328726-Prueba-de-compilacion-compleja-V1.md"
+    "revision": "4e2f73dc79e1c336",
+    "orden": 4
   }
 ]
