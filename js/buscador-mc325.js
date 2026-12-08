@@ -25,69 +25,11 @@ async function publicRows(){
 }
 async function examRows(){const rows=await get('data/examenes.json');return rows.map(x=>({kind:'examenes',title:x.titulo,meta:[x.ciclo,x.tipo,x.pc?'PC'+x.pc:'',x.formato==='pdf'?'PDF':'WEB'].filter(Boolean).join(' · '),detail:x.descripcion||'',body:'',url:'examenes.html?'+new URLSearchParams({examen:x.id})}));}
 async function load(){const base=await (publicPromise??=publicRows().catch(e=>{publicPromise=null;throw e}));let exams=[],examError=false;if(member()){try{exams=await (examPromise??=examRows().catch(e=>{examPromise=null;throw e}));}catch(_){examError=true;}}return {rows:[...base,...(member()?exams:[]),...pageRows()],examError};}
-/* Resultados desplegables bajo el buscador original; no se utiliza dialog. */
+let dialog,input,select,out,status,original,seq=0;
 const el=(tag,text,cl)=>{const x=document.createElement(tag);if(text!=null)x.textContent=text;if(cl)x.className=cl;return x;};
-function css(){if(document.getElementById('mc325-busqueda-css'))return;const l=el('link');l.id='mc325-busqueda-css';l.rel='stylesheet';l.href='css/buscador-mc325.css?v=e4-dropdown1';document.head.append(l);}
-export function conectar(input){
-  if(input.dataset.mc325DropdownBound)return;
-  input.dataset.mc325DropdownBound='1';css();
-  const bar=input.closest('.search-bar')||input.parentElement;
-  const mq=matchMedia('(max-width:1050px)');
-  const panel=el('div',null,'mc325-busqueda-dropdown');panel.id='mc325-busqueda-dropdown';panel.hidden=true;
-  const head=el('div',null,'mc325-busqueda-tools');
-  const status=el('span',null,'mc325-busqueda-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
-  const select=el('select');select.setAttribute('aria-label','Filtrar resultados por sección');
-  const out=el('div',null,'mc325-busqueda-list');out.id='mc325-busqueda-resultados';out.setAttribute('role','listbox');out.setAttribute('aria-label','Resultados de búsqueda');
-  head.append(status,select);panel.append(head,out);document.body.append(panel);
-  input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-controls',out.id);input.setAttribute('aria-expanded','false');input.setAttribute('autocomplete','off');
-  let seq=0,timer,active=-1,composing=false;
-  function filters(){const prev=select.value;select.replaceChildren();for(const [value,name] of [['todos','Todos'],...Object.entries(labels)]){if(value==='examenes'&&!member())continue;const opt=el('option',name);opt.value=value;select.append(opt);}if([...select.options].some(x=>x.value===prev))select.value=prev;}
-  function position(){
-    if(panel.hidden)return;
-    if(!bar.getClientRects().length||!input.getClientRects().length){close();return;}
-    if(mq.matches){
-      const slot=bar.closest('.mc325-mobile-search');if(!slot||!document.body.classList.contains('mc325-mobile-menu-open')){close();return;}
-      if(panel.parentElement!==slot)slot.append(panel);panel.classList.add('mc325-busqueda-inline');panel.removeAttribute('style');
-    }else{
-      if(panel.parentElement!==document.body)document.body.append(panel);panel.classList.remove('mc325-busqueda-inline');
-      const r=bar.getBoundingClientRect(),w=Math.min(Math.max(r.width,380),440,window.innerWidth-16),left=Math.max(8,Math.min(r.right-w,window.innerWidth-w-8)),top=r.bottom+6;
-      Object.assign(panel.style,{width:w+'px',left:left+'px',top:top+'px',maxHeight:Math.max(80,Math.min(480,window.innerHeight-top-12))+'px'});
-    }
-  }
-  function clearActive(){active=-1;input.removeAttribute('aria-activedescendant');for(const a of out.children)a.setAttribute('aria-selected','false');}
-  function close(){++seq;clearTimeout(timer);panel.hidden=true;input.setAttribute('aria-expanded','false');clearActive();}
-  function open(){panel.hidden=false;input.setAttribute('aria-expanded','true');position();}
-  function render(){
-    clearTimeout(timer);const q=input.value.trim();if(!q){close();return;}
-    const ticket=++seq;clearActive();out.replaceChildren();status.textContent='Buscando…';open();if(panel.hidden)return;
-    timer=setTimeout(async()=>{
-      try{const {rows,examError}=await load();if(ticket!==seq||panel.hidden)return;
-        const hits=rank(rows,q,select.value);status.textContent=hits.length?`${hits.length} resultado${hits.length===1?'':'s'}${hits.length>40?' · 40 visibles':''}`:'Sin coincidencias';
-        status.title=(fallback?'Índice de títulos (vista local). ':'')+(examError?'No se pudo consultar el catálogo de exámenes.':'');
-        for(const r of hits.slice(0,40)){const url=localLink(r);if(!url)continue;const a=el('a',null,'mc325-busqueda-result');a.href=url;a.id='mc325-busqueda-opcion-'+out.children.length;a.setAttribute('role','option');a.setAttribute('aria-selected','false');a.tabIndex=-1;
-          a.append(el('strong',r.title),el('span',labels[r.kind]+(r.meta?' · '+r.meta:''),'mc325-busqueda-meta'));if(r.detail)a.append(el('span',r.detail,'mc325-busqueda-desc'));out.append(a);}
-      }catch(_){if(ticket===seq&&!panel.hidden)status.textContent='No se pudo cargar. Vuelve a intentar.';}
-    },130);
-  }
-  function move(delta){const list=[...out.children];if(!list.length)return;if(active<0)active=delta>0?0:list.length-1;else active=(active+delta+list.length)%list.length;list.forEach((a,i)=>a.setAttribute('aria-selected',String(i===active)));input.setAttribute('aria-activedescendant',list[active].id);list[active].scrollIntoView({block:'nearest'});}
-  filters();
-  input.addEventListener('input',()=>{if(!composing)render();});
-  input.addEventListener('compositionstart',()=>{composing=true;});input.addEventListener('compositionend',()=>{composing=false;render();});
-  input.addEventListener('focus',()=>{if(input.value.trim()&&panel.hidden)render();});
-  input.addEventListener('click',()=>{if(input.value.trim()&&panel.hidden)render();});
-  input.addEventListener('search',()=>{if(!input.value.trim())close();});
-  input.addEventListener('keydown',e=>{if(e.isComposing||composing)return;
-    if(e.key==='Enter'){e.preventDefault();if(!panel.hidden&&active>=0&&out.children[active])out.children[active].click();else if(panel.hidden)render();}
-    else if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!input.value.trim())return;e.preventDefault();if(panel.hidden)render();else move(e.key==='ArrowDown'?1:-1);}
-  });
-  select.addEventListener('change',render);
-  out.addEventListener('click',e=>{if(e.target.closest('a'))setTimeout(close,0);});
-  document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!bar.contains(e.target)&&!panel.contains(e.target))close();},true);
-  document.addEventListener('focusin',e=>{if(!panel.hidden&&!bar.contains(e.target)&&!panel.contains(e.target))close();});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.preventDefault();e.stopImmediatePropagation();close();input.focus({preventScroll:true});close();}},true);
-  window.addEventListener('resize',position);window.addEventListener('scroll',position,true);mq.addEventListener('change',close);
-  new MutationObserver(()=>{if(!member()){examPromise=null;out.replaceChildren();clearActive();}filters();if(!panel.hidden)render();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-mc325-role']});
-  new MutationObserver(()=>{if(mq.matches&&!document.body.classList.contains('mc325-mobile-menu-open'))close();}).observe(document.body,{attributes:true,attributeFilter:['class']});
-  if(document.activeElement===input&&input.value.trim())render();
-}
+function css(){if(document.getElementById('mc325-busqueda-css'))return;const l=el('link');l.id='mc325-busqueda-css';l.rel='stylesheet';l.href='css/buscador-mc325.css?v=e4';document.head.append(l);}
+function filters(){const prev=select.value;select.replaceChildren();for(const [value,name] of [['todos','Todos'],...Object.entries(labels)]){if(value==='examenes'&&!member())continue;const opt=el('option',name);opt.value=value;select.append(opt);}if([...select.options].some(x=>x.value===prev))select.value=prev;}
+async function render(){const ticket=++seq,q=input.value.trim(),kind=select.value;out.replaceChildren();if(!q){status.textContent='Escribe un tema, título o palabra clave.';return;}status.textContent='Buscando…';try{const {rows,examError}=await load();if(ticket!==seq||!dialog.open)return;const hits=rank(rows,q,kind);status.textContent=(hits.length?`${hits.length} resultado${hits.length===1?'':'s'}${hits.length>40?' · mostrando los primeros 40':''}`:'No se encontraron coincidencias. Prueba con menos palabras.')+(fallback?' · índice de títulos (vista local).':'')+(examError?' · No se pudo consultar el catálogo de exámenes.':'');for(const r of hits.slice(0,40)){const url=localLink(r);if(!url)continue;const a=el('a',null,'mc325-busqueda-result');a.href=url;a.append(el('strong',r.title),el('span',labels[r.kind]+' · '+r.meta,'mc325-busqueda-meta'));if(r.detail)a.append(el('span',r.detail,'mc325-busqueda-desc'));out.append(a);}}catch(e){if(ticket===seq&&dialog.open)status.textContent='No se pudo cargar el buscador. Comprueba la conexión y vuelve a intentar.';}}
+function init(){css();dialog=el('dialog',null,'mc325-busqueda-dialog');dialog.setAttribute('aria-labelledby','mc325-busqueda-title');const head=el('header',null,'mc325-busqueda-head'),title=el('h2','Buscar en el sitio');title.id='mc325-busqueda-title';const close=el('button','Cerrar','mc325-context-action secondary');close.type='button';close.addEventListener('click',()=>dialog.close());head.append(title,close);const body=el('div',null,'mc325-busqueda-body'),form=el('form',null,'mc325-busqueda-form');input=el('input');input.type='search';input.placeholder='Ej. método de Navier';input.setAttribute('aria-label','Buscar material');select=el('select');select.setAttribute('aria-label','Filtrar por sección');const b=el('button','Buscar','mc325-context-action');b.type='submit';form.append(input,select,b);form.addEventListener('submit',e=>{e.preventDefault();render();});select.addEventListener('change',render);status=el('p');status.setAttribute('role','status');out=el('div',null,'mc325-busqueda-list');body.append(form,status,out);dialog.append(head,body);document.body.append(dialog);dialog.addEventListener('close',()=>{seq++;out.replaceChildren();original?.focus({preventScroll:true});});new MutationObserver(()=>{if(!member())examPromise=null;if(dialog.open){filters();render();}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-mc325-role']});}
+export function abrir(query,source){if(!dialog)init();original=source;input.value=query;filters();if(!dialog.open)dialog.showModal();render();input.focus({preventScroll:true});}
 export {rank};
