@@ -12,7 +12,7 @@
   const cicloNum=x=>{const m=/^(\d{4})-([12])$/.exec(x||'');return m?Number(m[1])*10+Number(m[2]):0;};
   const fechaNum=x=>Number.isFinite(Date.parse(x))?Date.parse(x):0;
   const fechaBonita=x=>x&&!Number.isNaN(Date.parse(x))?new Date(x).toLocaleDateString('es-PE',{year:'numeric',month:'short',day:'2-digit'}):'Sin fecha';
-  function mensaje(t,error=false){const b=$('em-mensaje');b.textContent=t;b.classList.toggle('em-error',error);b.hidden=!t;}
+  function mensaje(t,error=false){const b=$('em-mensaje');b.textContent=t;b.classList.toggle('em-error',error);b.hidden=!t;const m=$('em-editor-mensaje');if(m&&!$('em-editor').hidden){m.textContent=t;m.classList.toggle('em-error',error);m.hidden=!t;}}
   function hayCambios(){const v=D.local();return Object.keys(v.cambios).length>0||v.eliminados.length>0;}
   function refrescar(){const base=D.combinar(S.publicados).filter(MC325Publicaciones.vigente);S.items=[...base,...S.nube.filter(n=>!base.some(a=>String(a.id)===String(n.id)))];render();}
   function ordenar(a,b){
@@ -123,8 +123,8 @@
     $('em-pdf-enunciado-web').required=false;
   }
   function tipoForm(){ $('em-pc-wrap').hidden=$('em-tipo').value!=='pc'; }
-  function cerrarEditor(){S.editando=null;S.rol=null;$('em-editor').hidden=true;$('em-form').reset();}
-  async function abrirEditor(rol='estudiante',e=null){
+  function cerrarEditor(){S.editando=null;S.rol=null;MC325EditorModal.cerrar('em-editor');$('em-form').reset();$('em-editor-mensaje').hidden=true;}
+  async function abrirEditor(rol='estudiante',e=null,formatoInicial='pdf'){
     if(!S.docente||!MC325Publicaciones.modoDocente())return;if(e?.publicacionId)return MC325Publicaciones.gestionar(e);if(e?.formato==='web'&&!Object.hasOwn(D.local().cambios,String(e.id)))return MC325Publicaciones.gestionarGit('examenes',e);
     // El rol se deriva siempre del modo actual: evita mostrar instrucciones de alumnos al docente.
     rol=S.docente?'docente':'estudiante';
@@ -141,7 +141,7 @@
     $('em-tipo').value=e?.tipo||'pc';$('em-pc').value=String(e?.pc||1);
     $('em-ciclo').value=e?.ciclo||'2026-2';$('em-autor').value=e?.autor||'';
     $('em-titulo').value=e?.titulo||'';$('em-descripcion').value=e?.descripcion||'';
-    $('em-formato').value=e?.formato||'pdf';
+    $('em-formato').value=e?.formato||formatoInicial;
     $('em-actual-enunciado-pdf').textContent=e&&(e.enunciadoPdfRuta||e.pdfEnunciadoLocalId)?'Ya existe un enunciado PDF. Si no eliges otro, se conserva.':'';
     $('em-actual-solucion-pdf').textContent=e&&(e.solucionPdfRuta||e.pdfSolucionLocalId)?'Ya existe una solución PDF. Si no eliges otra, se conserva.':'';
     $('em-actual-enunciado-web').textContent=e&&(e.enunciadoPdfRuta||e.pdfEnunciadoLocalId)
@@ -150,12 +150,12 @@
         ?'Este examen antiguo tiene una imagen. Adjunta un PDF para sustituirla y mostrar todas sus páginas.'
         :'Opcional: si el enunciado ya figura en el Markdown + LaTeX, no necesitas un PDF separado.';
     tipoForm();formato();
-    $('em-editor').hidden=false;$('em-aporte-resultado').hidden=true;
+    $('em-editor-mensaje').hidden=true;MC325EditorModal.abrir('em-editor');$('em-aporte-resultado').hidden=true;
     if(e?.formato==='web'){
       $('em-contenido').value='Cargando desarrollo...';
       try{$('em-contenido').value=await D.markdown(e);}catch(err){$('em-contenido').value='';mensaje(err.message,true);}
     }
-    $('em-editor').scrollIntoView({behavior:'smooth',block:'start'});
+
   }
   function comprobarArchivo(file,tipo){
     if(!file)return;
@@ -486,10 +486,10 @@
       mensaje('');
       render();
     });
-    $('em-nuevo-manual')?.addEventListener('click',()=>abrirEditor('docente'));
+    $('em-nuevo-manual')?.addEventListener('click',()=>abrirEditor('docente',null,$('em-formato-manual').value));
     $('em-subir-pdf')?.addEventListener('click',async()=>{if(!S.docente||!MC325Publicaciones.modoDocente())return;try{await (await import('./editorial-github.js?v=20261207-gestion1')).crearExamenPDF();}catch(err){mensaje('No se pudo abrir el editor PDF: '+err.message,true);}});
-    $('em-cerrar-editor').addEventListener('click',cerrarEditor);
-    $('em-cancelar').addEventListener('click',cerrarEditor);
+    $('em-cerrar-editor').addEventListener('click',()=>{if(!$('em-guardar').disabled)cerrarEditor();});
+    $('em-cancelar').addEventListener('click',()=>{if(!$('em-guardar').disabled)cerrarEditor();});
     $('em-cerrar-aporte').addEventListener('click',()=>{$('em-aporte-resultado').hidden=true;});
     $('em-formato').addEventListener('change',formato);$('em-tipo').addEventListener('change',tipoForm);
     $('em-form').addEventListener('submit',guardarForm);$('em-buscar').addEventListener('input',render);

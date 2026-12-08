@@ -60,3 +60,29 @@ html[data-theme="dark"] .mc325-publicacion-aviso {color:var(--dm-muted);}
 }
 #admin-panel-materiales > .mc325-metodo {margin-top:14px;}
 #admin-panel-materiales > .mc325-publicacion-aviso {margin-top:14px;}
+
+/* Unidades y sílabo: gestión independiente de ambos métodos. */
+#admin-panel-materiales > #panel-unidades {margin:14px 0 0;}
+/* Ventanas de edición: los formularios originales se conservan sin duplicarse. */
+.mc325-editor-dialog {
+  box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(850px,calc(100% - 36px));
+  max-width:calc(100% - 36px);max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);
+  padding:24px;border:1px solid #d3d7de;border-radius:12px;background:#fff;color:#28303a;
+  box-shadow:0 20px 70px #10192348;overflow:auto;overscroll-behavior:contain;
+}
+.mc325-editor-dialog::backdrop{background:#16202ba8;}
+.mc325-editor-dialog > :is(.mc325-editor-slot,.ex-editor,.em-editor){padding:0;margin:0;border:0;background:transparent;min-width:0;width:100%;max-width:100%;}
+.mc325-editor-dialog :is(input,textarea,select){max-width:100%;box-sizing:border-box;}
+.mc325-editor-dialog #form-articulo > div > div{min-width:min(100%,200px)!important;}
+.mc325-editor-dialog #form-articulo > div > div:nth-child(2){min-width:min(100%,300px)!important;}
+.mc325-editor-dialog .pdf-form-field{min-width:min(100%,200px);}
+.mc325-editor-dialog #form-articulo input[type="file"]{width:100%;}
+.mc325-editor-dialog #em-editor-mensaje{margin:12px 0;}
+html[data-theme="dark"] .mc325-editor-dialog {background:var(--dm-surface,#2f3349);color:var(--dm-text,#d7dbed);border-color:var(--dm-border,#464c65);}
+html[data-theme="dark"] .mc325-editor-dialog > :is(.mc325-editor-slot,.ex-editor,.em-editor){background:transparent;border:0;}
+@media(max-width:600px){
+ .mc325-editor-dialog{width:calc(100% - 20px);max-width:calc(100% - 20px);max-height:calc(100dvh - 20px);padding:16px;}
+ .mc325-editor-dialog .pdf-form-row{flex-direction:column;}
+ .mc325-editor-dialog .pdf-form-field{width:100%;}
+ .mc325-editor-dialog .admin-form-actions{flex-wrap:wrap;}
+}

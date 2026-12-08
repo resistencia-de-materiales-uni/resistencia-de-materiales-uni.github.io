@@ -625,8 +625,8 @@
         }
         .sidebar, .content-area { overscroll-behavior: contain; }
     </style>
-<link rel="stylesheet" href="acceso-mc325.css?v=20261206-seguimiento1"><script src="js/acceso-mc325.js?v=20261208-e2c" defer></script><script src="js/catalogo-publicaciones.js?v=20261207-gestion1"></script><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-uni-32.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-uni-192.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="shortcut icon" href="favicon.ico"><link rel="stylesheet" href="css/movil-mc325.css?v=20261208-e1"><link rel="stylesheet" href="css/gestion-publicacion-mc325.css?v=20261208-e2c">
-</head>
+<link rel="stylesheet" href="acceso-mc325.css?v=20261206-seguimiento1"><script src="js/acceso-mc325.js?v=20261208-e2c" defer></script><script src="js/catalogo-publicaciones.js?v=20261207-gestion1"></script><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-uni-32.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-uni-192.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="shortcut icon" href="favicon.ico"><link rel="stylesheet" href="css/movil-mc325.css?v=20261208-e1"><link rel="stylesheet" href="css/gestion-publicacion-mc325.css?v=20261208-e2d">
+<script src="js/gestion-modal-mc325.js?v=20261208-e2d" defer></script></head>
 <body data-mc325-page="materiales">
     <!-- BARRA SUPERIOR -->
     <header class="navbar mc325-topbar">
@@ -664,7 +664,7 @@
 
                 <!-- PANEL DE REDACCIÓN DE ARTÍCULOS (Oculto por defecto) -->
                 <div id="admin-panel-materiales" style="display: none; padding: 20px; border-radius: 8px; border: 1px solid #fadbd8; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
-<div class="mc325-publicacion-cabecera"><h3>Gestión de materiales</h3><a class="btn-mc325-inline" href="revision.html"><i class="fa-solid fa-clipboard-check"></i> Revisar aportes</a></div><section class="mc325-metodo mc325-metodo-auto"><div class="mc325-publicacion-titulo"><strong><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> Publicación automática</strong><p>Publica directamente en GitHub. PDF de hasta 2 MiB.</p></div><div class="mc325-publicacion-acciones mc325-formato"><label for="mc325-formato-auto">Formato<select id="mc325-formato-auto"><option value="web">Markdown / LaTeX / TikZ</option><option value="pdf">PDF</option></select></label><button type="button" class="btn-download-dark" id="mc325-tipo-articulo"><i class="fa-solid fa-plus"></i> Subir material</button></div><div id="mc325-articulo-nuevo" class="mc325-contrib-inline mc325-editor-slot" data-aportes-body aria-live="polite" hidden><p class="admin-muted">Cargando editor de artículos…</p></div></section><section class="mc325-metodo mc325-metodo-manual"><div class="mc325-publicacion-titulo"><strong><i class="fa-solid fa-box-archive" aria-hidden="true"></i> Publicación manual</strong><p>Guarda borradores locales y descarga el ZIP. Documentos de hasta 25 MB.</p></div><div class="mc325-publicacion-acciones mc325-formato"><label for="mc325-formato-manual">Formato<select id="mc325-formato-manual"><option value="web">Markdown / LaTeX / TikZ</option><option value="documento">PDF / Word / Excel / PowerPoint</option></select></label><button type="button" class="btn-download-dark" id="mc325-articulo-manual"><i class="fa-solid fa-plus"></i> Subir material</button><a class="btn-mc325-inline" href="publicar-cambios.html"><i class="fa-solid fa-file-export"></i> Preparar ZIP</a></div><div id="panel-articulos" class="mc325-editor-slot" hidden><h4 id="art-form-titulo">Artículo web</h4>
+<div class="mc325-publicacion-cabecera"><h3>Gestión de materiales</h3><a class="btn-mc325-inline" href="revision.html"><i class="fa-solid fa-clipboard-check"></i> Revisar aportes</a></div><section class="mc325-metodo mc325-metodo-auto"><div class="mc325-publicacion-titulo"><strong><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> Publicación automática</strong><p>Publica directamente en GitHub. PDF de hasta 2 MiB.</p></div><div class="mc325-publicacion-acciones mc325-formato"><label for="mc325-formato-auto">Formato<select id="mc325-formato-auto"><option value="web">Markdown / LaTeX / TikZ</option><option value="pdf">PDF</option></select></label><button type="button" class="btn-download-dark" id="mc325-tipo-articulo"><i class="fa-solid fa-plus"></i> Subir material</button></div><div class="mc325-acciones-internas" hidden><button type="button" id="art-web-auto" data-mc325-propose="articulos">Markdown</button></div></section><section class="mc325-metodo mc325-metodo-manual"><div class="mc325-publicacion-titulo"><strong><i class="fa-solid fa-box-archive" aria-hidden="true"></i> Publicación manual</strong><p>Guarda borradores locales y descarga el ZIP. Documentos de hasta 25 MB.</p></div><div class="mc325-publicacion-acciones mc325-formato"><label for="mc325-formato-manual">Formato<select id="mc325-formato-manual"><option value="web">Markdown / LaTeX / TikZ</option><option value="documento">PDF / Word / Excel / PowerPoint</option></select></label><button type="button" class="btn-download-dark" id="mc325-articulo-manual"><i class="fa-solid fa-plus"></i> Subir material</button><a class="btn-mc325-inline" href="publicar-cambios.html"><i class="fa-solid fa-file-export"></i> Preparar ZIP</a></div><div id="panel-articulos" class="mc325-editor-slot" hidden><h4 id="art-form-titulo">Artículo web</h4>
                         <div class="admin-accordion-body">
                     <form id="form-articulo" style="display: flex; flex-direction: column; gap: 15px;">
                         <div style="display: flex; gap: 15px; flex-wrap: wrap;">
@@ -732,7 +732,7 @@
                             <button class="btn-download-dark" id="pdf-btn-subir" type="submit"><i class="fa-solid fa-upload"></i> Guardar archivo (borrador)</button>
                         </div>
                         <p id="pdf-mensaje" class="pdf-upload-message" role="status" aria-live="polite"></p>
-                    </form></div></div><details class="admin-accordion" id="panel-unidades" name="mc325-gestion">
+                    </form></div></div></section><details class="admin-accordion" id="panel-unidades" name="mc325-gestion">
                         <summary><span class="admin-accordion-label"><i class="fa-solid fa-layer-group"></i> Administrar unidades y sección del sílabo</span><span class="admin-accordion-hint">Borrador local · ZIP</span><i class="fa-solid fa-chevron-down admin-accordion-chevron" aria-hidden="true"></i></summary>
                         <div class="admin-accordion-body">
                     <p class="admin-muted">Renombra y ordena las unidades sin modificar el HTML. La sección del sílabo también puede renombrarse. Los cambios de unidades se guardan localmente; publícalos mediante el ZIP manual. Una unidad con artículos o archivos no podrá eliminarse hasta trasladar sus materiales.</p>
@@ -742,7 +742,7 @@
                         <button type="submit" class="btn-download-dark"><i class="fa-solid fa-plus"></i> Agregar unidad</button>
                     </form>
                         </div>
-                    </details></section><p class="mc325-publicacion-aviso">Para publicar por ZIP, sincroniza primero el repositorio (Fetch/Pull).</p></div>
+                    </details><p class="mc325-publicacion-aviso">Para publicar por ZIP, sincroniza primero el repositorio (Fetch/Pull).</p></div>
                 <div class="filter-bar">
                     <div class="filter-buttons">
                         <button class="active" onclick="filtrarUnidades('todas', this)">Todas las unidades</button>
@@ -1087,8 +1087,7 @@
             MC325Publicaciones.establecerModo(isOculto);
             const btn=document.getElementById('art-btn-docente');btn.setAttribute('aria-pressed',String(isOculto));btn.innerHTML=isOculto?'<i class="fa-solid fa-lock-open"></i> Cerrar gestión':'<i class="fa-solid fa-lock"></i> Gestionar artículos';
             if(!isOculto)reiniciarEditorArticulo();
-            document.getElementById('mc325-articulo-nuevo').hidden=true;
-            document.getElementById('panel-documentos').hidden=true;
+            if(!isOculto){MC325EditorModal.cerrar('panel-articulos');MC325EditorModal.cerrar('panel-documentos');}
             if (!isOculto) {
                 panel.querySelectorAll('.admin-accordion').forEach(apartado => { apartado.open = false; });
             }
@@ -1144,9 +1143,9 @@
             caja.append(icono, texto); return caja;
         }
         function abrirSeccionAdmin(id) {
-            for (const apartado of document.querySelectorAll('#admin-panel-materiales .admin-accordion')) apartado.open = apartado.id === id;
-            for (const key of ['panel-articulos','panel-documentos']) document.getElementById(key).hidden=key!==id;
-            document.getElementById('mc325-articulo-nuevo').hidden=true;
+            if(id==='panel-unidades'){document.getElementById(id).open=true;return;}
+            for (const key of ['panel-articulos','panel-documentos']) if(key!==id)MC325EditorModal.cerrar(key);
+            MC325EditorModal.abrir(id);
         }
         function seleccionarTipoMaterial(tipo) {
             if(tipo==='documento') abrirSeccionAdmin('panel-documentos');
@@ -1154,11 +1153,9 @@
         document.getElementById('mc325-tipo-articulo').addEventListener('click',async()=>{
             if(!esModoDocenteActivo()||!materialesListos)return;
             if(document.getElementById('mc325-formato-auto').value==='pdf'){
-                document.getElementById('mc325-articulo-nuevo').hidden=true;
                 try{await (await import('./js/editorial-github.js?v=20261208-e2b')).crearPDFMaterial('articulos');}catch(err){alert(err.message);}
             }else{
-                const host=document.getElementById('mc325-articulo-nuevo');host.hidden=false;
-                document.dispatchEvent(new Event('mc325:editor-articulo'));
+                document.getElementById('art-web-auto').click();
             }
         });
         document.getElementById('mc325-articulo-manual').addEventListener('click',()=>{
@@ -1166,13 +1163,13 @@
             if(document.getElementById('mc325-formato-manual').value==='documento'){
                 reiniciarEditorPDF();abrirSeccionAdmin('panel-documentos');
                 document.getElementById('pdf-cancelar').hidden=false;
-                document.getElementById('panel-documentos').scrollIntoView({block:'nearest'});
+
             }else{
                 reiniciarEditorArticulo();
                 document.getElementById('art-form-titulo').textContent='Nuevo artículo web';
                 document.getElementById('art-cancelar').hidden=false;
                 abrirSeccionAdmin('panel-articulos');
-                document.getElementById('panel-articulos').scrollIntoView({block:'nearest'});
+
             }
         });
         document.getElementById('art-importar-md').addEventListener('change',async e=>{
@@ -1365,7 +1362,7 @@
 
         function reiniciarEditorArticulo() {
             idArticuloEnEdicion=null; contenidoArticuloBase=null;
-            document.getElementById('panel-articulos').hidden=true;
+            MC325EditorModal.cerrar('panel-articulos');
             const formulario=document.getElementById('form-articulo'); formulario.reset();
             rellenarSelectorEjercicios();
             document.getElementById('art-form-titulo').innerHTML='<i class="fa-solid fa-pen-nib"></i> Editar artículo existente';
@@ -1398,7 +1395,7 @@
                 document.getElementById('art-guardar').textContent='Guardar cambios del artículo';
                 document.getElementById('art-cancelar').hidden=false;
                 abrirSeccionAdmin('panel-articulos');
-                document.getElementById('panel-articulos').scrollIntoView({behavior:'smooth',block:'start'});
+
             } catch(error){alert('No se pudo cargar el artículo para editar: '+error.message);}
         }
         function hashContenido(valor){
@@ -1581,14 +1578,16 @@
         }
         function reiniciarEditorPDF(){
             idPDFEnEdicion=null;
+            MC325EditorModal.cerrar('panel-documentos');
             document.getElementById('form-pdf').reset();
+            informarPDF('');
             document.getElementById('pdf-archivo').required=true;
             document.getElementById('pdf-ayuda-reemplazo').hidden=true;
             document.getElementById('pdf-form-titulo').innerHTML='<i class="fa-solid fa-file-arrow-up"></i> Documento descargable';
             document.getElementById('pdf-btn-subir').innerHTML='<i class="fa-solid fa-upload"></i> Guardar archivo (borrador)';
             document.getElementById('pdf-cancelar').hidden=true;
         }
-        document.getElementById('pdf-cancelar').addEventListener('click',()=>{reiniciarEditorPDF(); document.getElementById('panel-documentos').hidden=true; informarPDF('Edición cancelada.');});
+        document.getElementById('pdf-cancelar').addEventListener('click',()=>{if(!document.getElementById('pdf-btn-subir').disabled)reiniciarEditorPDF();});
         function editarPDFSubido(id){
             if(!esModoDocenteActivo()||!materialesListos)return;
             const pdf=documentosGuardados.find(x=>String(x.id)===String(id));
@@ -1603,9 +1602,8 @@
             document.getElementById('pdf-btn-subir').textContent='Guardar cambios del archivo';
             document.getElementById('pdf-cancelar').hidden=false;
             informarPDF('Puedes cambiar los datos sin subir otro archivo o seleccionar uno nuevo para sustituirlo.');
-            seleccionarTipoMaterial('documento');
             abrirSeccionAdmin('panel-documentos');
-            document.getElementById('panel-documentos').scrollIntoView({behavior:'smooth',block:'start'});
+
         }
         async function abrirPDFSubido(id) {
             try {
@@ -1698,7 +1696,7 @@
                 }else documentosGuardados.push(meta);
                 MC325Datos.guardar('documentos',documentosGuardados);
                 reiniciarEditorPDF(); renderizarArticulos(); await renderizarPDFs();
-                informarPDF('Cambios guardados como borrador. Utiliza «Publicación manual» para compartirlos en GitHub.','success');
+                alert('Cambios guardados como borrador. Utiliza «Publicación manual» para compartirlos en GitHub.');
             }catch(error){
                 console.error(error); informarPDF('No se pudo guardar el archivo: '+error.message,'error');
             }finally{boton.disabled=false;}

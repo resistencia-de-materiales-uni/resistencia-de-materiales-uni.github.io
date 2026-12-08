@@ -234,22 +234,21 @@
     $('ex-contenido').required=web;$('ex-archivo').required=false;
   }
   function cerrarEditor() {
-    $('ex-editor').hidden=true; estado.editorRol=null; estado.editandoId=null;
+    MC325EditorModal.cerrar('ex-editor'); estado.editorRol=null; estado.editandoId=null;
     $('ex-form').reset(); $('ex-imagen-actual').hidden=true;
     $('ex-quitar-imagen-contenedor').hidden=true; alternarFormato();
   }
-  function abrirEditor(rol='estudiante') {
+  function abrirEditor(rol='estudiante',formatoInicial='web') {
     if (rol==='clase'&&!estado.admin) return;
     estado.editorRol=rol;estado.editandoId=null;
     $('ex-form').reset();
     $('ex-imagen-actual').hidden=true; $('ex-quitar-imagen-contenedor').hidden=true;
-    $('ex-editor').hidden=false;
     $('ex-editor-titulo').textContent=rol==='clase'?'Agregar ejercicio hecho en clase':'Publicar ejercicio resuelto';
     $('ex-guardar').innerHTML='<i class="fa-solid fa-floppy-disk"></i> Guardar ejercicio (borrador)';
     $('ex-autor').value=rol==='clase'?'Docente':'';
     $('ex-pdf-actual').textContent='PDF de hasta 25 MB que contenga el enunciado y la solución.';
     if (estado.unidades.length) $('ex-unidad').value=estado.unidades[0].id;
-    alternarFormato();$('ex-editor').scrollIntoView({behavior:'smooth',block:'start'});
+    $('ex-formato').value=formatoInicial;alternarFormato();MC325EditorModal.abrir('ex-editor');
     $('ex-titulo').focus({preventScroll:true});
   }
   async function editar(id) {
@@ -279,7 +278,7 @@
       try { $('ex-contenido').value=await D.obtenerMarkdown(e); }
       catch(err) { $('ex-contenido').value='';alert('No se pudo abrir el Markdown existente: '+err.message); }
     }
-    $('ex-editor').scrollIntoView({behavior:'smooth',block:'start'});
+
   }
   async function guardar(e) {
     e.preventDefault();
@@ -544,10 +543,10 @@
   }
   async function iniciar(){
     $('ex-btn-docente').addEventListener('click',alternarAdmin);
-    $('ex-nuevo-manual').addEventListener('click',()=>{if(estado.admin&&MC325Publicaciones.modoDocente())abrirEditor('clase');});
+    $('ex-nuevo-manual').addEventListener('click',()=>{if(estado.admin&&MC325Publicaciones.modoDocente())abrirEditor('clase',$('ex-formato-manual').value);});
     $('ex-pdf-auto').addEventListener('click',async()=>{if(!estado.admin||!MC325Publicaciones.modoDocente())return;try{await (await import('./editorial-github.js?v=20261208-e2b')).crearPDFMaterial('ejercicios');}catch(err){alert(err.message);}});
-    $('ex-editor-cerrar').addEventListener('click',cerrarEditor);
-    $('ex-cancelar').addEventListener('click',cerrarEditor);
+    $('ex-editor-cerrar').addEventListener('click',()=>{if(!$('ex-guardar').disabled)cerrarEditor();});
+    $('ex-cancelar').addEventListener('click',()=>{if(!$('ex-guardar').disabled)cerrarEditor();});
     $('ex-formato').addEventListener('change',alternarFormato);
     $('ex-enunciado-tipo').addEventListener('change',alternarFormato);
     async function importarMarkdown(inputId,destino,limite){
@@ -562,7 +561,7 @@
     $('ex-enunciado-archivo-md').addEventListener('change',()=>importarMarkdown('ex-enunciado-archivo-md','ex-enunciado-md',200000));
     $('ex-solucion-md').addEventListener('change',()=>importarMarkdown('ex-solucion-md','ex-contenido',2000000));
     $('ex-lector-enunciado').addEventListener('click',()=>{const e=estado.ejercicios.find(x=>String(x.id)===String(estado.seleccionadoId));if(e)abrirEnunciado(e);});
-    $('ex-form').addEventListener('submit',guardar);
+    $('ex-form').addEventListener('submit',async ev=>{ev.preventDefault();const b=$('ex-guardar');if(b.disabled)return;b.disabled=true;try{await guardar(ev);}finally{b.disabled=false;}});
     $('ex-volver').addEventListener('click',()=>cambiarVista('lista'));
     // Controles propios de Ejercicios: coexisten con la continuación del curso.
     for (const id of ['mc325-ej-anterior','mc325-ej-siguiente']) {
