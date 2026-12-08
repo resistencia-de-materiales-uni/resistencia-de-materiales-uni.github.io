@@ -12,7 +12,7 @@
     <!-- Modo oscuro persistente: se aplica antes de pintar la página. -->
     <script src="js/tema-mc325.js?v=20261115-02"></script>
     <link rel="stylesheet" href="modo-oscuro.css?v=20261115-05">
-<link rel="stylesheet" href="acceso-mc325.css?v=20261202-auth3"><script src="js/acceso-mc325.js?v=20261206-sin-apuntes1" defer></script><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-uni-32.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-uni-192.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="shortcut icon" href="favicon.ico"></head>
+<link rel="stylesheet" href="acceso-mc325.css?v=20261202-auth3"><script src="js/acceso-mc325.js?v=20261207-gestion1" defer></script><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-uni-32.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-uni-192.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="shortcut icon" href="favicon.ico"></head>
 <body data-mc325-page="calendario">
     <!-- BARRA SUPERIOR -->
     <header class="navbar mc325-topbar">
@@ -37,8 +37,8 @@
                     <p>Cronograma mensual de evaluaciones y entregas del curso.</p>
                 </div>
                 <!-- Botón simulado para el profesor -->
-                <button class="btn-download-dark mc325-admin-only" onclick="toggleAdminPanel()">
-                    <i class="fa-solid fa-lock"></i> Modo Docente
+                <button type="button" id="calendario-toggle-admin" class="btn-download-dark mc325-admin-only" aria-expanded="false" aria-controls="admin-panel" onclick="toggleAdminPanel()">
+                    <i class="fa-solid fa-lock"></i> Gestionar eventos
                 </button>
             </div>
 
@@ -223,6 +223,21 @@
         let eventosGuardados = [], servicio = null, semilla = [], inicializado = false, conectado = false, ocupado = false, originalEdicion = null;
         const estadoCalendario = texto => { document.getElementById('calendario-estado').textContent = texto; };
         const esAdmin = () => document.documentElement.dataset.mc325Role === 'admin';
+        let ultimoIntentoLimpieza = 0;
+        async function limpiarCalendarioVencido() {
+            // Nunca escribir desde Live Server ni desde una sesión de alumno.
+            if(location.origin !== 'https://resistencia-de-materiales-uni.github.io' || !esAdmin() || !servicio || !inicializado || !conectado || ocupado || document.hidden || originalEdicion) return;
+            const corte=servicio.fechaCorteLima();
+            if(!eventosGuardados.some(e=>servicio.eventoVencido(e,corte))) return;
+            if(Date.now()-ultimoIntentoLimpieza<60000) return;
+            ultimoIntentoLimpieza=Date.now(); ocupado=true; controlesCalendario();
+            try {
+                const n=await servicio.limpiarVencidos();
+                if(n) estadoCalendario(`Calendario sincronizado con Firebase. ${n} evento(s) antiguo(s) eliminado(s) automáticamente.`);
+            } catch(error) {
+                console.warn('No se pudo limpiar el calendario; se reintentará mientras esté abierto.',error);
+            } finally { ocupado=false; controlesCalendario(); }
+        }
         function decorar(evento) {
             const color = coloresEvento[evento.tipo] || coloresEvento.examen;
             return {...evento,backgroundColor:color.bg,borderColor:color.border,textColor:color.text};
@@ -333,12 +348,17 @@
             if (!esAdmin()) return;
             const panel = document.getElementById('admin-panel');
             const vista = document.getElementById('vista-calendario');
+            const boton = document.getElementById('calendario-toggle-admin');
             if (panel.style.display === 'none') {
+                boton.setAttribute('aria-expanded','true');
+                boton.innerHTML='<i class="fa-solid fa-lock-open"></i> Cerrar gestión';
                 panel.style.display = 'block';
                 vista.style.display = 'none';
             } else {
                 panel.style.display = 'none';
                 vista.style.display = 'flex';
+                boton.setAttribute('aria-expanded','false');
+                boton.innerHTML='<i class="fa-solid fa-lock"></i> Gestionar eventos';
                 if (calendario) calendario.render();
             }
         }
@@ -411,7 +431,7 @@
                         end: info.event.endStr || null, allDay: info.event.allDay,
                         horaLimite: props.horaLimite, desc: props.desc
                     });
-                    alert(`${info.event.title}\n${descripcion}\nPara gestionar, ingresa al Modo Docente.`);
+                    alert(`${info.event.title}\n${descripcion}\nPara gestionar, ingresa al modo de edición.`);
                 }
             });
             calendario.render();
@@ -467,7 +487,7 @@
                 if (await escribir(indiceEdicion>=0?'editar':'crear',nuevoEvento,originalEdicion)) cancelarEdicion();
             });
             try {
-                servicio = await import('./js/calendario-firebase.js?v=20261202-cal1');
+                servicio = await import('./js/calendario-firebase.js?v=20261207-gestion1');
                 // Solo leer el JSON para la primera importación, nunca el borrador local.
                 semilla = await MC325Datos.publicado('eventos');
                 document.getElementById('calendario-importar').addEventListener('click',async()=>{
@@ -478,12 +498,17 @@
                     catch(e){console.error(e);alert('No se pudo importar: '+e.message);}
                     finally{ocupado=false;controlesCalendario();}
                 });
+                // El rol puede resolverse después de la primera instantánea de Firestore.
+                new MutationObserver(()=>void limpiarCalendarioVencido()).observe(document.documentElement,{attributes:true,attributeFilter:['data-mc325-role']});
+                document.addEventListener('visibilitychange',()=>void limpiarCalendarioVencido());
+                setInterval(()=>void limpiarCalendarioVencido(),60000);
                 await servicio.observar(snap=>{
                     if(!snap.servidor){conectado=false;controlesCalendario();estadoCalendario('Esperando confirmación del servidor…');return;}
                     conectado=true; inicializado=snap.existe;
                     refrescarEventos(snap.existe?snap.items:semilla);
                     estadoCalendario(snap.existe?'Calendario sincronizado con Firebase.':'Vista inicial de GitHub. Un administrador debe importar los eventos para activar la edición compartida.');
                     controlesCalendario();
+                    void limpiarCalendarioVencido();
                 },error=>{conectado=false;controlesCalendario();estadoCalendario('No se pudo conectar con Firebase. '+(error.code||error.message));console.error(error);});
             } catch(error) { conectado=false; controlesCalendario(); estadoCalendario('No se pudo cargar el calendario: '+error.message);console.error(error); }
 

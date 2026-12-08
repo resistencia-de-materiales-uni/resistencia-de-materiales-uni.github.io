@@ -23,7 +23,7 @@
     <!-- Modo oscuro persistente: se aplica antes de pintar la página. -->
     <script src="js/tema-mc325.js?v=20261115-02"></script>
     <link rel="stylesheet" href="modo-oscuro.css?v=20261115-05">
-<link rel="stylesheet" href="acceso-mc325.css?v=20261202-auth3"><script src="js/acceso-mc325.js?v=20261206-sin-apuntes1" defer></script><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-uni-32.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-uni-192.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="shortcut icon" href="favicon.ico"></head>
+<link rel="stylesheet" href="acceso-mc325.css?v=20261202-auth3"><script src="js/acceso-mc325.js?v=20261207-gestion1" defer></script><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-uni-32.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-uni-192.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="shortcut icon" href="favicon.ico"></head>
 <body data-mc325-page="publicar-examenes">
   <header class="navbar"><div class="nav-left"><div class="logo-uni"><img class="logo-uni-img" src="assets/logo-uni-blanco.png" alt="Universidad Nacional de Ingeniería" width="122" height="58"></div><div class="nav-title"><h1>Resistencia de Materiales II</h1><p>Publicación de exámenes pasados</p></div></div></header>
   <main class="em-publish-wrap"><div class="em-publish-card">
@@ -93,7 +93,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       zip.file('data/examenes.json',JSON.stringify(final,null,2)+'\n');
       if(eliminar.length)zip.file('ARCHIVOS-A-RETIRAR.txt',eliminar.join('\n')+'\n');
       zip.file('INSTRUCCIONES-PARA-GITHUB.txt',
-        'MC325 — Exámenes Pasados\n\n1. Actualiza el repositorio con Fetch/Pull.\n2. Descomprime este ZIP en la raíz del repositorio, combinando carpetas.\n3. Si hay ARCHIVOS-A-RETIRAR.txt, comprueba que no se usen los archivos antes de eliminarlos.\n4. Prueba con Live Server: un único PDF, Markdown + LaTeX sin PDF adicional y, cuando exista, el enunciado multipágina; comprueba los filtros.\n5. Haz Commit y Push desde GitHub Desktop.\n6. Verifica GitHub Pages. SOLO después limpia los borradores locales desde publicar-examenes.html.\n\nNOTA: Modo Docente NO es autenticación. No hay publicación directa ni permisos de escritura desde GitHub Pages.\n');
+        'MC325 — Exámenes Pasados\n\n1. Actualiza el repositorio con Fetch/Pull.\n2. Descomprime este ZIP en la raíz del repositorio, combinando carpetas.\n3. Si hay ARCHIVOS-A-RETIRAR.txt, comprueba que no se usen los archivos antes de eliminarlos.\n4. Prueba con Live Server: un único PDF, Markdown + LaTeX sin PDF adicional y, cuando exista, el enunciado multipágina; comprueba los filtros.\n5. Haz Commit y Push desde GitHub Desktop.\n6. Verifica GitHub Pages. SOLO después limpia los borradores locales desde publicar-examenes.html.\n\nNOTA: modo de edición NO es autenticación. No hay publicación directa ni permisos de escritura desde GitHub Pages.\n');
       const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
       const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mc325-examenes-cambios.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
       msg(`Paquete generado: ${final.length} exámenes en el catálogo, ${Object.keys(borrador.cambios).length} modificados y ${eliminar.length} archivos opcionales a retirar.`);

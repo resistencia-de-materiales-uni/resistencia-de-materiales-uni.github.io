@@ -625,7 +625,7 @@
         }
         .sidebar, .content-area { overscroll-behavior: contain; }
     </style>
-<link rel="stylesheet" href="acceso-mc325.css?v=20261206-seguimiento1"><script src="js/acceso-mc325.js?v=c1" defer></script><script src="js/catalogo-publicaciones.js?v=c1"></script><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-uni-32.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-uni-192.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="shortcut icon" href="favicon.ico"></head>
+<link rel="stylesheet" href="acceso-mc325.css?v=20261206-seguimiento1"><script src="js/acceso-mc325.js?v=20261207-gestion1" defer></script><script src="js/catalogo-publicaciones.js?v=20261207-gestion1"></script><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-uni-32.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-uni-192.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="shortcut icon" href="favicon.ico"></head>
 <body data-mc325-page="materiales">
     <!-- BARRA SUPERIOR -->
     <header class="navbar mc325-topbar">
@@ -657,7 +657,7 @@
                         <p>Material teórico, explicaciones y guías organizadas por unidad.</p>
                     </div>
                     <button type="button" class="btn-download-dark mc325-student" data-mc325-propose="articulos"><i class="fa-solid fa-plus"></i> Proponer artículo</button><button type="button" id="art-btn-docente" class="btn-download-dark mc325-admin-only" aria-pressed="false" onclick="toggleAdminMateriales()">
-                        <i class="fa-solid fa-lock"></i> Modo Docente
+                        <i class="fa-solid fa-lock"></i> Gestionar artículos
                     </button>
                 </div>
 
@@ -1100,14 +1100,14 @@
             unidadesGuardadas.push({id,nombre}); guardarUnidades(); event.target.reset();
         });
 
-        // LÓGICA DE ARTÍCULOS (MODO DOCENTE Y SPA)
+        // LÓGICA DE ARTÍCULOS (modo de edición Y SPA)
         function toggleAdminMateriales() {
             const panel = document.getElementById('admin-panel-materiales');
             const isOculto = panel.style.display === 'none';
             if(isOculto&&document.documentElement.dataset.mc325Role!=='admin')return;
             panel.style.display = isOculto ? 'block' : 'none';
             MC325Publicaciones.establecerModo(isOculto);
-            const btn=document.getElementById('art-btn-docente');btn.setAttribute('aria-pressed',String(isOculto));btn.innerHTML=isOculto?'<i class="fa-solid fa-lock-open"></i> Cerrar Modo Docente':'<i class="fa-solid fa-lock"></i> Modo Docente';
+            const btn=document.getElementById('art-btn-docente');btn.setAttribute('aria-pressed',String(isOculto));btn.innerHTML=isOculto?'<i class="fa-solid fa-lock-open"></i> Cerrar gestión':'<i class="fa-solid fa-lock"></i> Gestionar artículos';
             if(!isOculto)reiniciarEditorArticulo();
             if(isOculto)seleccionarTipoMaterial('articulo');
             if (!isOculto) {
