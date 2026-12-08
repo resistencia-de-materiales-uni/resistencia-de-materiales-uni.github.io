@@ -274,6 +274,30 @@ service cloud.firestore {
       allow create: if admin() && contactoValido(request.resource.data) && request.resource.data.revision == 1;
       allow update: if admin() && contactoValido(request.resource.data) && request.resource.data.revision == resource.data.revision + 1;
     }
+    // C.4: propuestas de corrección privadas, nunca entran en la cola de publicación.
+    function correccionValida(d) {
+      return d.keys().hasAll(['seccion','id','titulo','tipo','ubicacion','actual','propuesta','justificacion','authorId','authorName','status','reviewNote','reviewerId','created','updated'])
+        && d.keys().hasOnly(['seccion','id','titulo','tipo','ubicacion','actual','propuesta','justificacion','authorId','authorName','status','reviewNote','reviewerId','created','updated'])
+        && d.seccion in ['articulos','ejercicios','examenes'] && d.tipo in ['web','documento']
+        && texto(d.id,1,128) && d.id.matches('[A-Za-z0-9_-]+') && texto(d.titulo,1,200)
+        && texto(d.ubicacion,1,200) && texto(d.actual,0,4000) && texto(d.propuesta,3,4000) && texto(d.justificacion,3,2000)
+        && texto(d.authorId,1,128) && texto(d.authorName,1,100) && texto(d.reviewNote,0,2000) && texto(d.reviewerId,0,128)
+        && d.status in ['Pendiente','Aceptada','Rechazada','Aplicada'] && d.created is timestamp && d.updated is timestamp;
+    }
+    match /correcciones/{id} {
+      allow get: if admin() || (miembro() && resource.data.authorId == request.auth.uid);
+      allow list: if request.query.limit <= 100 && (admin() || (miembro() && resource.data.authorId == request.auth.uid));
+      allow create: if miembro() && correccionValida(request.resource.data)
+        && request.resource.data.authorId == request.auth.uid && request.resource.data.status == 'Pendiente'
+        && request.resource.data.reviewNote == '' && request.resource.data.reviewerId == ''
+        && request.resource.data.created == request.time && request.resource.data.updated == request.time;
+      allow update: if admin() && correccionValida(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewNote','reviewerId','updated'])
+        && request.resource.data.reviewerId == request.auth.uid && request.resource.data.updated == request.time
+        && ((resource.data.status == 'Pendiente' && request.resource.data.status in ['Aceptada','Rechazada'])
+          || (resource.data.status == 'Aceptada' && request.resource.data.status in ['Aplicada','Rechazada']));
+      allow delete: if admin() && resource.data.status in ['Aplicada','Rechazada'];
+    }
     match /{document=**} {
       allow read, write: if false;
     }

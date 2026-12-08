@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es" data-mc325-role="public" data-mc325-docente="false">
-<head>
+<head><link id="mc325-correcciones-css" rel="stylesheet" href="css/correcciones-mc325.css?v=20261208-c4"><script src="js/correcciones-mc325.js?v=20261208-c4"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Artículos - Resistencia de Materiales II</title>
@@ -625,7 +625,7 @@
         }
         .sidebar, .content-area { overscroll-behavior: contain; }
     </style>
-<link rel="stylesheet" href="acceso-mc325.css?v=20261206-seguimiento1"><script src="js/acceso-mc325.js?v=20261208-e2c" defer></script><script src="js/catalogo-publicaciones.js?v=20261207-gestion1"></script><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-uni-32.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-uni-192.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="shortcut icon" href="favicon.ico"><link rel="stylesheet" href="css/movil-mc325.css?v=20261208-e1"><link rel="stylesheet" href="css/gestion-publicacion-mc325.css?v=20261208-e2d">
+<link rel="stylesheet" href="acceso-mc325.css?v=20261206-seguimiento1"><script src="js/acceso-mc325.js?v=20261208-c4" defer></script><script src="js/catalogo-publicaciones.js?v=20261207-gestion1"></script><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-uni-32.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-uni-192.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="shortcut icon" href="favicon.ico"><link rel="stylesheet" href="css/movil-mc325.css?v=20261208-e1"><link rel="stylesheet" href="css/gestion-publicacion-mc325.css?v=20261208-e2d">
 <script src="js/gestion-modal-mc325.js?v=20261208-e2d" defer></script></head>
 <body data-mc325-page="materiales">
     <!-- BARRA SUPERIOR -->
@@ -1247,6 +1247,7 @@
                     acciones.append(nuevoBotonPDF('Eliminar','fa-solid fa-trash',()=>typeof art.contenido==='string'?borrarArticulo(art.id):MC325Publicaciones.gestionarGit('articulos',art,true,materialesOrdenadosDe(art.unidad).map(e=>e.tipo+':'+e.item.id)),'btn-mc325-inline'));
                 }
                 acciones.append(nuevoBotonPDF('Leer','fa-solid fa-book-open',()=>abrirVistaLectura(art.id)));
+                if(!art.publicacionId && typeof art.contenido!=='string') acciones.append(MC325Correcciones.boton('articulos',art.id,art.titulo,'web'));
                 fila.append(icono,detalle,acciones); destino.appendChild(fila);
             });
             window.MC325CatalogoLateral = {seccion:'articulos', unidades:unidadesCurso(), items:secuenciaCapitulosWeb()};
@@ -1573,6 +1574,7 @@
                 // Una sola acción pública, igual que los artículos web.
                 // Al hacer clic en el título del PDF se abre el visor.
                 acciones.append(nuevoBotonPDF('Descargar','fa-solid fa-download',()=>descargarPDFSubido(pdf.id)));
+                if(pdf.ruta&&!pdf.archivoPendiente) acciones.append(MC325Correcciones.boton('articulos',pdf.id,pdf.titulo,'documento'));
                 fila.append(icono,detalle,meta,acciones);destino.appendChild(fila);
             }
         }
@@ -1904,6 +1906,7 @@ capitulos.forEach((c,i) => {
 
             document.getElementById('vista-lectura-articulo').dataset.catalogoId = String(articulo.id);
             document.getElementById('lectura-titulo').innerText = articulo.titulo;
+            if(!articulo.publicacionId && typeof articulo.contenido!=='string') MC325Correcciones.lector('lectura-titulo','articulos',articulo.id,articulo.titulo); else document.querySelector('#lectura-titulo + .mc325-correccion-lector')?.remove();
             const lecturaMeta = document.getElementById('lectura-meta');
             lecturaMeta.innerHTML = '<i class="fa-solid fa-folder-open"></i> ';
             lecturaMeta.appendChild(document.createTextNode(nombreUnidad(articulo.unidad)));

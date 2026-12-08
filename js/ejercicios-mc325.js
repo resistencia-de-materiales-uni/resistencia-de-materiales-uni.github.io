@@ -84,6 +84,7 @@
         </div><button class="ex-btn ex-btn-subtle ex-btn-mini" type="button" data-accion="editar" data-id="${escapar(e.id)}" title="Editar ejercicio"><i class="fa-solid fa-pen"></i> Editar</button><button class="ex-btn ex-btn-danger ex-btn-mini" type="button" data-accion="borrar" data-id="${escapar(e.id)}" title="Eliminar ejercicio"><i class="fa-solid fa-trash"></i></button>`:''}
         ${esWeb?`<button class="ex-btn ex-btn-mini ex-btn-preview" type="button" data-accion="enunciado" data-id="${escapar(e.id)}" ${tieneEnunciado(e)?'':'disabled title="Este ejercicio no tiene enunciado separado"'}><i class="fa-regular fa-image" aria-hidden="true"></i> Enunciado</button>`:''}
         <button class="ex-btn ex-btn-mini" type="button" data-accion="leer" data-id="${escapar(e.id)}">${esWeb?'Leer solución':'Ver PDF'}</button>
+        ${!e.publicacionId&&estado.publicados.some(p=>String(p.id)===String(e.id))?MC325Correcciones.markup('ejercicios',e.id,e.titulo,esWeb?'web':'documento'):''}
       </div>
     </article>`;
   }
@@ -487,6 +488,7 @@
     configurarNavegacionEjercicios(e);
     configurarRecorrido('lector', e.id);
     $('ex-lector-titulo').textContent=e.titulo;
+    if(!e.publicacionId&&estado.publicados.some(p=>String(p.id)===String(e.id))) MC325Correcciones.lector('ex-lector-titulo','ejercicios',e.id,e.titulo); else document.querySelector('#ex-lector-titulo + .mc325-correccion-lector')?.remove();
     $('ex-lector-enunciado').hidden=!tieneEnunciado(e);
     const fechaTexto=formatoFecha(e.fecha);
     $('ex-lector-meta').textContent=`${nombreUnidad(e.unidad)} · ${esProblemaPropuesto(e)?'Problemas propuestos · ':''}${e.origen==='clase'?'Hecho en clase':'Aporte de estudiante'} · ${e.autor||'Sin autor'}${fechaTexto?` · ${fechaTexto}`:''}`;

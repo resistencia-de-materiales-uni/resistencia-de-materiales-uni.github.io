@@ -70,6 +70,7 @@
       <div class="ex-card-actions em-row-actions">
         <button type="button" class="ex-btn ex-btn-mini ex-btn-preview" data-accion="enunciado" data-id="${esc(e.id)}" ${tieneEnunciado?'':'disabled title="Sin enunciado disponible"'}><i class="fa-regular ${tienePdfEnunciado?'fa-file-pdf':'fa-image'}" aria-hidden="true"></i> Enunciado</button>
         <button type="button" class="ex-btn ex-btn-mini" data-accion="solucion" data-id="${esc(e.id)}" ${esWeb||tieneDocumentoPdf?'':'disabled title="Sin documento PDF disponible"'}>${esWeb?'Leer solución':'Ver PDF'}</button>
+        ${!e.publicacionId&&S.publicados.some(p=>String(p.id)===String(e.id))?MC325Correcciones.markup('examenes',e.id,e.titulo,esWeb?'web':'documento'):''}
         ${S.docente&&MC325Publicaciones.modoDocente()?`<div class="em-admin-row"><button type="button" class="ex-btn ex-btn-subtle ex-btn-mini" title="Subir posición" aria-label="Subir ${titulo}" data-accion="arriba" data-id="${esc(e.id)}" ${index===0||!MC325Publicaciones.ordenListo('examenes')?'disabled':''}><i class="fa-solid fa-arrow-up"></i></button><button type="button" class="ex-btn ex-btn-subtle ex-btn-mini" title="Bajar posición" aria-label="Bajar ${titulo}" data-accion="abajo" data-id="${esc(e.id)}" ${index===total-1||!MC325Publicaciones.ordenListo('examenes')?'disabled':''}><i class="fa-solid fa-arrow-down"></i></button><button type="button" class="ex-btn ex-btn-subtle ex-btn-mini" data-accion="editar" data-id="${esc(e.id)}"><i class="fa-solid fa-pen"></i> Editar</button>${!esWeb&&tienePdfEnunciado&&!e.publicacionId?`<button type="button" class="ex-btn ex-btn-subtle ex-btn-mini" data-accion="editar-enunciado" data-id="${esc(e.id)}">Editar enunciado</button>`:''}<button type="button" class="ex-btn ex-btn-danger ex-btn-mini" data-accion="eliminar" data-id="${esc(e.id)}" aria-label="Eliminar ${titulo}"><i class="fa-solid fa-trash"></i></button></div>`:''}
       </div>`;
     return div;
@@ -369,6 +370,7 @@
     $('em-lector').dataset.catalogoId=String(e.id);
     cambiarVista('lector');
     $('em-lector-titulo').textContent=e.titulo;
+    if(!e.publicacionId&&S.publicados.some(p=>String(p.id)===String(e.id))) MC325Correcciones.lector('em-lector-titulo','examenes',e.id,e.titulo); else document.querySelector('#em-lector-titulo + .mc325-correccion-lector')?.remove();
     $('em-lector-meta').textContent=`${e.ciclo} · ${e.tipo==='pc'?'PC'+e.pc:NOMBRES[e.tipo]} · ${e.autor||'Sin autor'} · ${fechaBonita(e.fecha)}`;
     const out=$('em-lector-contenido');MC325Matematicas.limpiar([out,...indiceLectura.destinations]);out.textContent='Cargando desarrollo...';
     indiceLectura.reset(true);
@@ -521,7 +523,7 @@
     $('em-tipo-pc').addEventListener('change',ev=>{document.querySelectorAll('[data-pc]').forEach(x=>x.checked=ev.target.checked);actualizarChecks();render();});
     $('em-todos-tipos').addEventListener('change',ev=>{document.querySelectorAll('#em-tipos input:not(#em-todos-tipos)').forEach(x=>x.checked=ev.target.checked);actualizarChecks();render();});
     document.querySelectorAll('[data-pc], [data-tipo]').forEach(x=>x.addEventListener('change',()=>{actualizarChecks();render();}));
-    try{S.publicados=await D.publicados();refrescar();
+    try{S.publicados=await D.publicados();const objetivo=new URLSearchParams(location.search).get('correccion');const localizado=S.publicados.find(x=>String(x.id)===objetivo);if(localizado)S.expandido[localizado.tipo]=true;refrescar();
       const conflict=D.existeConflicto(S.publicados);
       if(conflict)mensaje('Atención: el repositorio cambió desde que se creó este borrador. No prepares una publicación hasta conciliar los datos.',true);
       else if(hayCambios())mensaje('Hay exámenes o cambios guardados solo en este navegador. No aparecen en GitHub Pages para otros visitantes.');
