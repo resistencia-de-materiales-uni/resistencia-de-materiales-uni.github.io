@@ -246,7 +246,7 @@
     if(!isAdmin){toast('Esta herramienta de edición es exclusiva de la vista de administración.');return;}
     if(which==='articulos'){
       const p=document.getElementById('admin-panel-materiales');if(p&&p.style.display==='none'&&typeof window.toggleAdminMateriales==='function')window.toggleAdminMateriales();
-      const d=document.getElementById('panel-articulos');if(d){d.open=true;d.scrollIntoView({block:'start',behavior:'smooth'});}return;
+      const d=document.getElementById('mc325-formato-manual');if(d)d.value='web';document.getElementById('mc325-articulo-manual')?.click();return;
     }
     if(which==='recursos'){
       const p=document.getElementById('recursos-admin');if(p&&p.hidden)document.getElementById('btn-modo-docente-recursos')?.click();

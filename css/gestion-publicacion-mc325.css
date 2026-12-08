@@ -23,3 +23,40 @@ html[data-theme="dark"] .mc325-publicacion-titulo p, html[data-theme="dark"] .mc
   .mc325-publicacion-manual summary { padding:12px; }
   .mc325-publicacion-manual-body { padding:0 12px 12px; }
 }
+
+/* E.2 — ambos métodos son bloques hermanos. El contenedor general no es un método. */
+#admin-panel-materiales,#ex-admin:not([hidden]),#em-docente-panel:not([hidden]),#recursos-admin:not([hidden]) {
+  background:#fff; border:1px solid #dddfe5; border-radius:9px;
+  box-shadow:none; padding:18px; display:flex; flex-direction:column; gap:14px; align-items:stretch;
+}
+#admin-panel-materiales { background:#fff; }
+html[data-theme="dark"] #admin-panel-materiales,html[data-theme="dark"] #ex-admin:not([hidden]),html[data-theme="dark"] #em-docente-panel:not([hidden]),html[data-theme="dark"] body[data-mc325-page="recursos"] #recursos-admin:not([hidden]) {background:var(--dm-surface);border-color:var(--dm-border);}
+.mc325-publicacion-cabecera {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:2px;}
+.mc325-publicacion-cabecera h3 {font-size:1.12rem;margin:0;}
+.mc325-metodo {box-sizing:border-box;min-width:0;width:100%;padding:16px;border:1px solid #dddfe5;border-radius:8px;background:#f7f8fa;display:flex;flex-direction:column;align-items:stretch;gap:12px;margin:0;}
+.mc325-metodo[hidden],.mc325-editor-slot[hidden],.mc325-acciones-internas[hidden] {display:none!important;}
+.mc325-metodo .mc325-publicacion-titulo {margin:0;}
+.mc325-metodo .mc325-publicacion-titulo strong {font-size:1.05rem;}
+.mc325-metodo .admin-accordion {margin:0;}
+.mc325-formato label {display:flex;flex-direction:column;gap:5px;font-size:.83rem;font-weight:700;min-width:0;flex:0 1 310px;}
+.mc325-formato select {font:inherit;font-weight:400;min-width:0;width:100%;padding:9px 12px;border:1px solid #d3d7de;border-radius:5px;background:white;color:#303540;}
+.mc325-formato {align-items:flex-end;}
+.mc325-editor-slot {min-width:0;max-width:100%;border-top:1px solid #dddfe5;padding:14px 0 0;}
+.mc325-editor-slot > h4 {font-size:1rem;margin:0 0 10px;}
+.mc325-editor-slot > .admin-accordion-body {padding:0;}
+.mc325-publicacion-aviso {font-size:.78rem!important;line-height:1.5;margin:0;color:#5b626e;}
+#bibliografia-publicacion.mc325-metodo {margin:0;}
+#bibliografia-publicacion.mc325-metodo > button {align-self:flex-start;}
+#recursos-admin .recursos-editor {margin:0;}
+html[data-theme="dark"] .mc325-metodo {background:var(--dm-surface-raised);border-color:var(--dm-border);}
+html[data-theme="dark"] .mc325-editor-slot {border-color:var(--dm-border);}
+html[data-theme="dark"] .mc325-formato select {background:var(--dm-surface);color:var(--dm-text);border-color:var(--dm-border);}
+html[data-theme="dark"] .mc325-publicacion-aviso {color:var(--dm-muted);}
+@media(max-width:600px){
+ #admin-panel-materiales,#ex-admin:not([hidden]),#em-docente-panel:not([hidden]),#recursos-admin:not([hidden]){padding:12px!important;}
+ .mc325-metodo {padding:12px;}
+ .mc325-formato label{flex:1 1 100%;}
+ .mc325-publicacion-cabecera > a {width:100%;text-align:center;justify-content:center;}
+}
+#admin-panel-materiales > .mc325-metodo {margin-top:14px;}
+#admin-panel-materiales > .mc325-publicacion-aviso {margin-top:14px;}

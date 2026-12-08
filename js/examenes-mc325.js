@@ -125,7 +125,7 @@
   function tipoForm(){ $('em-pc-wrap').hidden=$('em-tipo').value!=='pc'; }
   function cerrarEditor(){S.editando=null;S.rol=null;$('em-editor').hidden=true;$('em-form').reset();}
   async function abrirEditor(rol='estudiante',e=null){
-    if(!e||!S.docente||!MC325Publicaciones.modoDocente())return;if(e.publicacionId)return MC325Publicaciones.gestionar(e);if(e.formato==='web')return MC325Publicaciones.gestionarGit('examenes',e);
+    if(!S.docente||!MC325Publicaciones.modoDocente())return;if(e?.publicacionId)return MC325Publicaciones.gestionar(e);if(e?.formato==='web'&&!Object.hasOwn(D.local().cambios,String(e.id)))return MC325Publicaciones.gestionarGit('examenes',e);
     // El rol se deriva siempre del modo actual: evita mostrar instrucciones de alumnos al docente.
     rol=S.docente?'docente':'estudiante';
     S.rol=rol;S.editando=e?.id||null;$('em-form').reset();
@@ -166,7 +166,7 @@
   }
   async function guardarForm(ev){
     ev.preventDefault();
-    if(!MC325Publicaciones.modoDocente()||!S.editando)return;
+    if(!MC325Publicaciones.modoDocente()||!S.docente||S.rol!=='docente')return;
     const rol=S.rol;if(!rol||(rol==='docente'&&!S.docente)||(S.editando&&!S.docente))return;
     const anterior=S.items.find(x=>x.id===S.editando)||null;
     const id=anterior?.id||D.id(),tipo=$('em-tipo').value,elCiclo=$('em-ciclo').value.trim();
@@ -224,7 +224,7 @@
   }
   function borrar(id){
     if(!S.docente||!MC325Publicaciones.modoDocente())return;
-    const e=S.items.find(x=>String(x.id)===String(id));if(e?.publicacionId)return MC325Publicaciones.gestionar(e,true);if(e)return MC325Publicaciones.gestionarGit('examenes',e,true);if(!e||!confirm(`¿Eliminar «${e.titulo}» del catálogo?`))return;
+    const e=S.items.find(x=>String(x.id)===String(id));if(e?.publicacionId)return MC325Publicaciones.gestionar(e,true);if(e&&S.publicados.some(p=>String(p.id)===String(id)))return MC325Publicaciones.gestionarGit('examenes',e,true);if(!e||!confirm(`¿Eliminar «${e.titulo}» del catálogo?`))return;
     D.eliminar(id,S.publicados);refrescar();mensaje('Examen eliminado del borrador. El catálogo público no cambia hasta publicar.');
   }
   async function abrirDocumento(e,tipo){
@@ -486,6 +486,7 @@
       mensaje('');
       render();
     });
+    $('em-nuevo-manual')?.addEventListener('click',()=>abrirEditor('docente'));
     $('em-subir-pdf')?.addEventListener('click',async()=>{if(!S.docente||!MC325Publicaciones.modoDocente())return;try{await (await import('./editorial-github.js?v=20261207-gestion1')).crearExamenPDF();}catch(err){mensaje('No se pudo abrir el editor PDF: '+err.message,true);}});
     $('em-cerrar-editor').addEventListener('click',cerrarEditor);
     $('em-cancelar').addEventListener('click',cerrarEditor);

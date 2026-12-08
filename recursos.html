@@ -105,7 +105,7 @@
     <!-- Modo oscuro persistente: se aplica antes de pintar la página. -->
     <script src="js/tema-mc325.js?v=20261115-02"></script>
     <link rel="stylesheet" href="modo-oscuro.css?v=20261115-05">
-<link rel="stylesheet" href="acceso-mc325.css?v=20261202-auth3"><script src="js/acceso-mc325.js?v=20261208-e1" defer></script><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-uni-32.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-uni-192.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="shortcut icon" href="favicon.ico"><link rel="stylesheet" href="css/movil-mc325.css?v=20261208-e1"><link rel="stylesheet" href="css/gestion-publicacion-mc325.css?v=20261208-e2">
+<link rel="stylesheet" href="acceso-mc325.css?v=20261202-auth3"><script src="js/acceso-mc325.js?v=20261208-e1" defer></script><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-uni-32.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-uni-192.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="shortcut icon" href="favicon.ico"><link rel="stylesheet" href="css/movil-mc325.css?v=20261208-e1"><link rel="stylesheet" href="css/gestion-publicacion-mc325.css?v=20261208-e2c">
 </head>
 <body data-mc325-page="recursos">
     <!-- BARRA SUPERIOR -->
@@ -139,7 +139,7 @@
             <p id="recursos-estado" class="recursos-estado" hidden role="status" aria-live="polite"></p>
 
             <section id="recursos-admin" class="recursos-admin" hidden aria-label="Administrar recursos">
-              <p class="recursos-admin-tips">Añade, edita, elimina u ordena referencias, enlaces y programas. Los enlaces bibliográficos se guardan en Firebase (solo UNI); los demás recursos se publican en GitHub.</p>
+              <div class="mc325-publicacion-cabecera"><h3>Gestión de recursos</h3></div><p class="recursos-admin-tips">Añade, edita, elimina u ordena referencias, enlaces y programas. Los enlaces bibliográficos se guardan en Firebase (solo UNI); los demás recursos se publican en GitHub.</p>
               <details id="recursos-editor" class="recursos-editor">
                 <summary><span><i class="fa-solid fa-square-pen"></i> <span id="recursos-form-title">Añadir recurso</span></span><i class="fa-solid fa-chevron-down"></i></summary>
                 <div class="recursos-editor-body">
@@ -167,19 +167,13 @@
                   </form>
                 </div>
               </details>
-              <div id="recursos-publicacion" class="recursos-publicacion mc325-publicacion-bloque" hidden>
-                <div class="mc325-publicacion-titulo"><strong><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> Publicación automática (recomendada)</strong><p>Los mismos borradores de enlaces y software se pueden publicar directamente o exportar como ZIP (apartado manual).</p></div>
-                <button id="recursos-descartar" type="button" class="recursos-btn-secondary">Descartar borradores locales</button>
-                <button id="recursos-publicar" type="button" class="btn-download-dark" disabled><i class="fa-solid fa-cloud-arrow-up"></i> Publicar enlaces y software en GitHub</button>
-              </div>
-              <div id="bibliografia-publicacion" class="recursos-publicacion mc325-publicacion-bloque" hidden>
-                <div class="mc325-publicacion-titulo"><strong><i class="fa-solid fa-database" aria-hidden="true"></i> Guardado directo en Firebase</strong><p>Los enlaces bibliográficos son exclusivos de usuarios UNI. No se exportan al ZIP.</p></div>
+              <div class="mc325-publicacion-acciones mc325-borradores-comunes"><button id="recursos-descartar" type="button" class="recursos-btn-secondary">Descartar borradores locales</button></div><section id="recursos-publicacion" class="mc325-metodo mc325-metodo-auto" hidden><div class="mc325-publicacion-titulo"><strong><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> Publicación automática</strong><p>Publica los borradores de enlaces y software directamente en GitHub.</p></div><div class="mc325-publicacion-acciones"><button id="recursos-publicar" type="button" class="btn-download-dark" disabled><i class="fa-solid fa-cloud-arrow-up"></i> Publicar enlaces y software en GitHub</button></div></section><section class="mc325-metodo mc325-metodo-manual"><div class="mc325-publicacion-titulo"><strong><i class="fa-solid fa-box-archive" aria-hidden="true"></i> Publicación manual</strong><p>Exporta los mismos borradores de enlaces y software mediante ZIP.</p></div><div class="mc325-publicacion-acciones"><a class="btn-download-dark" href="publicar-recursos.html"><i class="fa-solid fa-file-export" aria-hidden="true"></i> Preparar ZIP de recursos</a></div></section><div id="bibliografia-publicacion" class="recursos-publicacion mc325-metodo mc325-metodo-firebase" hidden>
+                <div class="mc325-publicacion-titulo"><strong><i class="fa-solid fa-database" aria-hidden="true"></i> Bibliografía UNI · Firebase</strong><p>Los enlaces bibliográficos son exclusivos de usuarios UNI. No se exportan al ZIP.</p></div>
                 <span id="bibliografia-estado" role="status" aria-live="polite"></span>
                 <label id="bibliografia-importar-label" hidden>Importar bibliografía inicial (.json) <input type="file" id="bibliografia-importar" accept=".json,application/json"></label>
-                <button id="bibliografia-descartar" type="button" class="recursos-btn-secondary" disabled>Descartar cambios de bibliografía</button>
-                <button id="bibliografia-publicar" type="button" class="btn-download-dark" disabled>Guardar bibliografía UNI</button>
-              </div>
-              <details class="mc325-publicacion-manual"><summary><i class="fa-solid fa-box-archive" aria-hidden="true"></i> Publicación manual (avanzada)</summary><div class="mc325-publicacion-manual-body"><p>Utiliza el mismo formulario «Añadir recurso» para crear, editar, eliminar u ordenar enlaces y software. Guarda el borrador y elige preparar ZIP en lugar de publicar automáticamente. La bibliografía se guarda por separado en Firebase.</p><div class="mc325-publicacion-acciones"><a class="btn-download-dark" href="publicar-recursos.html"><i class="fa-solid fa-file-export" aria-hidden="true"></i> Preparar ZIP de recursos</a></div><p class="mc325-publicacion-aviso">Antes de editar, sincroniza el repositorio (Fetch/Pull). No exportes los mismos cambios mientras estén pendientes de publicación automática.</p></div></details>
+                <div class="mc325-publicacion-acciones"><button id="bibliografia-descartar" type="button" class="recursos-btn-secondary" disabled>Descartar cambios de bibliografía</button>
+                <button id="bibliografia-publicar" type="button" class="btn-download-dark" disabled>Guardar bibliografía UNI</button></div>
+              </div><p class="mc325-publicacion-aviso">Para publicar por ZIP, sincroniza primero el repositorio (Fetch/Pull).</p>
             </section>
 
             <div class="material-layout">
