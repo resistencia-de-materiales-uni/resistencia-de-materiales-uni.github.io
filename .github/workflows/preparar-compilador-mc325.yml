@@ -1,0 +1,30 @@
+name: MC325 - Preparar compilador reutilizable
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/tikz-piloto.Dockerfile
+      - scripts/preparar-compilador.sh
+      - scripts/probar-compilador.py
+      - .github/workflows/preparar-compilador-mc325.yml
+permissions: {}
+concurrency:
+  group: mc325-compilador-ghcr
+  cancel-in-progress: false
+jobs:
+  preparar:
+    if: github.ref == 'refs/heads/main' && github.repository == 'resistencia-de-materiales-uni/resistencia-de-materiales-uni.github.io'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Construir o recuperar, probar y publicar compilador
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/preparar-compilador.sh publicar

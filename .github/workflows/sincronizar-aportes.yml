@@ -28,7 +28,7 @@ concurrency:
 jobs:
   preparar:
     if: github.ref == 'refs/heads/main' && github.repository == 'resistencia-de-materiales-uni/resistencia-de-materiales-uni.github.io' && (github.event_name == 'workflow_dispatch' || vars.MC325_AUTO_PUBLICAR == 'true')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 6
     permissions:
       contents: read
@@ -133,10 +133,11 @@ jobs:
   compilar:
     needs: preparar
     if: needs.preparar.outputs.hay == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
       contents: read
+      packages: read
     steps:
       - name: Obtener compilador confiable de main
         uses: actions/checkout@v6
@@ -150,7 +151,10 @@ jobs:
           path: ${{ runner.temp }}/mc325-transferencia
       - name: Preparar imagen de compilacion sin contenido estudiantil
         if: needs.preparar.outputs.solo_orden != 'true'
-        run: docker build -t mc325-tikz-piloto:local - < scripts/tikz-piloto.Dockerfile
+        timeout-minutes: 28
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/preparar-compilador.sh usar
       - name: Compilar y validar sin red ni credenciales
         env:
           EDITORIAL: ${{ needs.preparar.outputs.editorial }}
@@ -177,7 +181,7 @@ jobs:
 
   guardar:
     needs: [preparar, compilar]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: write
@@ -230,7 +234,7 @@ jobs:
 
   solicitar_despliegue:
     needs: guardar
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       actions: write

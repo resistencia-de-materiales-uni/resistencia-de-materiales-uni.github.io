@@ -8,16 +8,20 @@ concurrency:
 jobs:
   compilar:
     if: github.ref == 'refs/heads/main' && github.repository == 'resistencia-de-materiales-uni/resistencia-de-materiales-uni.github.io'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
     permissions:
       contents: read
+      packages: read
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Preparar compilador aislado
-        run: docker build -t mc325-tikz-piloto:local - < scripts/tikz-piloto.Dockerfile
+        timeout-minutes: 28
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/preparar-compilador.sh usar
       - name: Preparar operaciones sobre los articulos de prueba y compilar SVG
         run: python3 scripts/gestionar-contenido.py compilar --root . --artefacto "$RUNNER_TEMP/gestion"
       - uses: actions/upload-artifact@v6
@@ -28,7 +32,7 @@ jobs:
           if-no-files-found: error
   guardar_prueba:
     needs: compilar
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: write

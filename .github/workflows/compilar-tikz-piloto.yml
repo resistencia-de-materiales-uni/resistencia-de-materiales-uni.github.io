@@ -5,6 +5,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 concurrency:
   group: mc325-tikz-piloto
@@ -13,7 +14,7 @@ concurrency:
 jobs:
   compilar:
     if: github.ref == 'refs/heads/main' && github.repository == 'resistencia-de-materiales-uni/resistencia-de-materiales-uni.github.io'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - name: Obtener compilador confiable desde main
@@ -29,7 +30,10 @@ jobs:
           path: prueba
           persist-credentials: false
       - name: Preparar imagen de compilacion sin material de estudiantes
-        run: docker build -t mc325-tikz-piloto:local - < control/scripts/tikz-piloto.Dockerfile
+        timeout-minutes: 28
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash control/scripts/preparar-compilador.sh usar
       - name: Compilar figuras TikZ sin red ni credenciales
         run: python3 control/scripts/compilar-tikz-piloto.py --repo prueba --salida "$RUNNER_TEMP/mc325-svg-piloto"
       - name: Adjuntar SVG validados e informe
