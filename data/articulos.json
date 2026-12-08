@@ -234,16 +234,5 @@
     "titulo": "Material de consulta",
     "revision": "ca4c408e",
     "ruta": "articulos/unidad3/1796143432758-Material-de-consulta.md"
-  },
-  {
-    "id": "firebase-uYitgB7uDFCebdikpAqD",
-    "titulo": "Prueba de compilación automática V2",
-    "ruta": "articulos/unidad5/firebase-uYitgB7uDFCebdikpAqD.md",
-    "autor": "JUMAR JOSUE CARBONEL SANTISTEBAN",
-    "origen": "estudiante",
-    "fecha": "2026-12-08T17:48:32.924Z",
-    "unidad": "unidad5",
-    "revision": "4e2f73dc79e1c336",
-    "orden": 4
   }
 ]
