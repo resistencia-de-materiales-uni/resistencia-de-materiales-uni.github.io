@@ -25,6 +25,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
       - name: Instalar compilador LaTeX y conversor vectorial
@@ -64,6 +65,8 @@ jobs:
           cp -a "$RUNNER_TEMP/mc325-site/assets/tikz-precompilado/v3/." "$RUNNER_TEMP/mc325-tikz-cache/v3/"
       - name: Actualizar copias WebP sin cambiar las fotografías originales
         run: /usr/bin/python3 scripts/optimizar-imagenes.py --root "$RUNNER_TEMP/mc325-site"
+      - name: Generar índice de versiones sin duplicar materiales
+        run: python3 scripts/historial-mc325.py --root . --output "$RUNNER_TEMP/mc325-site/data/historial-materiales.json"
       - name: Empaquetar sitio
         uses: actions/upload-pages-artifact@v4
         with:

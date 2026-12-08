@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """6D.3.2: cola editorial inmutable, revisión optimista y compilación aislada."""
-import argparse, datetime, hashlib, json, os, re, sys, importlib.util, html, urllib.parse, base64, binascii, io
+import types, subprocess, xml.etree.ElementTree as ET, argparse, datetime, hashlib, json, os, re, sys, importlib.util, html, urllib.parse, base64, binascii, io
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
@@ -14,6 +14,8 @@ spec_opt=importlib.util.spec_from_file_location('optimizar_tikz',Path(__file__).
 opt=importlib.util.module_from_spec(spec_opt);spec_opt.loader.exec_module(opt)
 spec_img=importlib.util.spec_from_file_location('imagenes_editoriales',Path(__file__).with_name('imagenes-editoriales.py'))
 img=importlib.util.module_from_spec(spec_img);spec_img.loader.exec_module(img)
+spec_hist=importlib.util.spec_from_file_location('restauracion_mc325',Path(__file__).with_name('restauracion-mc325.py'))
+hist=importlib.util.module_from_spec(spec_hist);spec_hist.loader.exec_module(hist)
 RECEIPTS='data/gestion-github.json'; RETIROS=m.RETIROS
 ID=re.compile(r'[A-Za-z0-9_-]{1,100}\Z'); SHA=re.compile(r'[0-9a-f]{64}\Z')
 def check(ok,msg): m.require(ok,msg)
@@ -257,6 +259,7 @@ def destinos_enunciado(root,op,item,nombre):
     return [m.path(root,'assets/tikz-precompilado/'+v+'/'+nombre) for v in sorted(versiones)]
 
 def destino_operacion(root,op,item,rel,n):
+    if op.get('action')=='restore':return m.path(root,'assets/tikz-precompilado/v3/'+n)
     if op.get('action')=='figure':return destino_figura(root,op,item,rel)
     if op.get('action')=='statement':return destinos_enunciado(root,op,item,n)[0]
     return m.path(root,m.mod.CARPETA+'/'+n)
@@ -343,6 +346,11 @@ def recursos_editoriales(root,op):
 
 def plan_single(root,op):
     check(isinstance(op,dict) and ID.fullmatch(str(op.get('opid',''))),'ID inválido')
+    if op.get('action')=='restore':
+        check(op['opid'] not in state(root)['operaciones'],'Operación ya registrada')
+        try:rows,item,_,_,codes=hist.plan(root,op,types.SimpleNamespace(**globals()))
+        except (OSError,subprocess.CalledProcessError,ET.ParseError) as exc:raise ValueError('No se pudieron validar los archivos históricos.') from exc
+        return rows,item,None,codes
     if op.get('action')=='resources':
         return recursos_editoriales(root,op),None,None,{}
     if op.get('action')=='create_pdf':
@@ -464,9 +472,9 @@ def integrate(root,op,out):
     info=pub.load_json(out/'informe.json');check(info.get('op_sha')==sha(m.encode(op)),'Artefacto no corresponde a operación')
     reg=state(root);ident=op.get('opid','');check(ID.fullmatch(str(ident)) and ident not in reg['operaciones'],'Operación inválida o repetida')
     try: rows,e,rel,codes=plan(root,op)
-    except (ValueError,pub.Invalid,KeyError,TypeError):
+    except (ValueError,pub.Invalid,KeyError,TypeError) as exc:
         check(info=={'op_sha':sha(m.encode(op)),'figuras':[],'rechazada':True} and {p.name for p in out.iterdir()}=={'informe.json'},'Rechazo no coincide')
-        reg['operaciones'][ident]={'estado':'rechazada','motivo':'Conflicto o formato no admitido. Recarga y revisa el material.'}
+        reg['operaciones'][ident]={'estado':'rechazada','motivo':('Restauración rechazada: '+str(exc)[:240] if op.get('action')=='restore' and isinstance(exc,ValueError) else 'Conflicto o formato no admitido. Recarga y revisa el material.')}
         m.path(root,RECEIPTS).write_bytes(m.encode(reg));print('Operación rechazada sin modificar material.');return
     if info=={'op_sha':sha(m.encode(op)),'figuras':[],'rechazada':False,'fallo_compilacion':True}:
         check(bool(codes) and {p.name for p in out.iterdir()}=={'informe.json'},'Informe de fallo inválido')
@@ -477,6 +485,21 @@ def integrate(root,op,out):
     for n in codes:
         p=out/n;check(p.is_file() and not p.is_symlink() and p.stat().st_size<=tikz.MAX_SVG,'SVG inválido');raw=tikz.validar_svg(p.read_bytes());dst=destino_operacion(root,op,e,rel,n);check(not dst.exists() or dst.read_bytes()==raw,'Colisión SVG');svg[n]=raw
     s,act=op['section'],op['action'];cat=m.path(root,f'data/{s}.json')
+    if act=='restore':
+        rows,item,updated,writes,_=hist.plan(root,op,types.SimpleNamespace(**globals()))
+        for route,raw in writes.items():
+            path=m.path(root,route);path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(raw)
+        if svg:
+            manifest=m.path(root,'assets/tikz-precompilado/v3/manifest.json');index=pub.load_json(manifest) if manifest.exists() else {}
+            for n,raw in svg.items():
+                dst=destino_operacion(root,op,item,None,n);dst.parent.mkdir(parents=True,exist_ok=True)
+                if not dst.exists():dst.write_bytes(raw)
+                index[n[:-4]]=opt.dimensiones(raw)
+            manifest.write_text(json.dumps(index,sort_keys=True,separators=(',',':'))+'\n',encoding='utf-8')
+        item.clear();item.update(updated)
+        m.path(root,'data/'+op['kind']+'.json').write_bytes(m.encode(rows))
+        reg['operaciones'][ident]={'estado':'aplicada','seccion':s,'accion':act}
+        m.path(root,RECEIPTS).write_bytes(m.encode(reg));print('Versión histórica restaurada; pendiente despliegue.');return
     if act=='resources':
         cat.write_bytes(m.encode(rows))
         reg['operaciones'][ident]={'estado':'aplicada','seccion':s,'accion':act}

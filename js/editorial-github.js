@@ -159,6 +159,10 @@ async function encolar(op){
   try{if(window.MC325SolicitarPublicacionGitHub)msg=await window.MC325SolicitarPublicacionGitHub();}catch(_){}
   return {id:ref.id,msg};
 }
+export async function restaurarVersion(kind,id,base,commit){
+  if(!['articulos','documentos','ejercicios','examenes'].includes(kind)||!/^[A-Za-z0-9_-]{1,100}$/.test(id)||!/^[0-9a-f]{64}$/.test(base)||!/^[0-9a-f]{40}$/.test(commit))throw new Error('Identidad de versión inválida.');
+  return encolar({action:'restore',section:kind==='documentos'?'articulos':kind,kind,id,base,commit});
+}
 export async function publicarRecursos(recursos,catalog){
   if(!Array.isArray(recursos)||recursos.length>500||!/^[0-9a-f]{64}$/.test(catalog))throw new Error('Catálogo de recursos inválido.');
   if(await hash(await bytes('data/recursos.json'))!==catalog)throw new Error('Cambió el catálogo publicado. Recarga antes de continuar.');
@@ -378,7 +382,7 @@ export async function mount(host){
     if(!docs.length)out.textContent='No hay operaciones editoriales temporales registradas.';
     for(const d of docs){
       const data=JSON.parse(d.data().payload),r=recibo(reg,d.id),row=node('div');row.className='mc325-review-item';
-      row.append(node('strong',({edit:'Edición',delete:'Retirada',order:'Ordenamiento',batch:'Lote editorial',figure:'Edición de figura TikZ',image:'Gestión de imagen',statement:'Edición de enunciado',create_pdf:'Nuevo material PDF',resources:'Actualización de recursos'}[data.action]||'Operación')+' · '+data.section),node('p',data.action==='batch'?`${data.group} · ${data.changes.filter(c=>c.action==='edit').length} ediciones · ${data.changes.filter(c=>c.action==='delete').length} retiradas · orden final`:data.title||data.id||data.group||''),node('p',r?(r.estado==='aplicada'?(oficial()?'Cambio confirmado en el sitio publicado.':'Cambio presente en el catálogo local.'):'Operación rechazada: '+r.motivo):'Pendiente de confirmación en el sitio. Consulta sus etapas.'));
+      row.append(node('strong',({edit:'Edición',delete:'Retirada',order:'Ordenamiento',batch:'Lote editorial',figure:'Edición de figura TikZ',image:'Gestión de imagen',statement:'Edición de enunciado',create_pdf:'Nuevo material PDF',resources:'Actualización de recursos',restore:'Restauración de versión'}[data.action]||'Operación')+' · '+data.section),node('p',data.action==='batch'?`${data.group} · ${data.changes.filter(c=>c.action==='edit').length} ediciones · ${data.changes.filter(c=>c.action==='delete').length} retiradas · orden final`:data.title||data.id||data.group||''),node('p',r?(r.estado==='aplicada'?(oficial()?'Cambio confirmado en el sitio publicado.':'Cambio presente en el catálogo local.'):'Operación rechazada: '+r.motivo):'Pendiente de confirmación en el sitio. Consulta sus etapas.'));
       const backup=button('Descargar ZIP de respaldo',true);backup.onclick=async()=>{backup.disabled=true;try{await descargarRespaldo(await leerOperacion(d));}catch(e){notice.textContent='No se pudo generar el ZIP: '+e.message;}finally{backup.disabled=false;}};row.append(backup);
       if(terminal(r)&&oficial()){confirmed.push(d);const del=button('Eliminar registro',true);del.onclick=()=>limpiar([d]);row.append(del);}
       else if(!r){const tracking=node('div');row.append(tracking);window.MC325Seguimiento?.aporte(tracking,{id:d.id,githubQueue:true});}
