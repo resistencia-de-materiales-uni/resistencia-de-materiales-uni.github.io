@@ -250,6 +250,46 @@ export async function crearExamenPDF(){
   }catch(err){status.textContent='No se pudo publicar: '+err.message;}finally{busy=false;save.disabled=cancel.disabled=false;}};
 }
 
+// E.2: PDF de artículos y ejercicios. Se conserva la cola de exámenes.
+export async function crearPDFMaterial(section){
+  if(!okMode())return;
+  if(location.origin!==origin){alert('Publica desde la página oficial, no Live Server.');return;}
+  if(!['articulos','ejercicios'].includes(section))throw new Error('Sección inválida.');
+  const art=section==='articulos',catalogPath=art?'data/documentos.json':'data/ejercicios.json';
+  const unidades=JSON.parse(text(await bytes('data/unidades.json')));
+  const base=await hash(await bytes(catalogPath));
+  if(!okMode())return;
+  document.getElementById('mc325-publicacion-modal')?.remove();
+  const modal=node('div');modal.id='mc325-publicacion-modal';modal.className='mc325-contrib-modal';
+  const card=node('div');card.className='mc325-contrib-card';card.style.maxWidth='700px';card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');
+  const form=node('form'),status=node('p'),cancel=button('Cerrar',true),save=node('button','Publicar PDF en GitHub');save.type='submit';save.className='mc325-context-action';status.setAttribute('role','status');
+  const title=node('input');title.required=true;title.minLength=3;title.maxLength=160;
+  const unit=node('select');for(const u of unidades){if(!art&&u.id==='silabo')continue;const o=node('option',u.nombre);o.value=u.id;unit.append(o);}
+  const desc=node('textarea');desc.maxLength=art?220:280;desc.rows=2;
+  const author=node('input');author.required=true;author.maxLength=90;author.value='Docente';
+  const source=node('select');for(const [v,t] of [['clase','Hecho en clase'],['estudiante','Aporte estudiantil']]){const o=node('option',t);o.value=v;source.append(o);}
+  const file=node('input');file.type='file';file.required=true;file.accept='.pdf,application/pdf';
+  form.append(field('Título',title),field(art?'Ubicación':'Unidad del curso',unit),field('Descripción (opcional)',desc));
+  if(!art)form.append(field('Autor',author),field('Origen',source));
+  form.append(field('Archivo PDF',file),node('p','Máximo 2 MiB. PDF estático sin anotaciones, formularios ni datos privados. Para archivos mayores utiliza el método manual (ZIP). El archivo se publica íntegro en GitHub público.'),status,save,cancel);
+  card.append(node('h2',art?'Subir documento PDF':'Subir ejercicio PDF'),form);modal.append(card);document.body.append(modal);cancel.onclick=()=>modal.remove();title.focus();
+  let busy=false,submitted=false;
+  form.onsubmit=async ev=>{ev.preventDefault();if(busy||submitted||!okMode())return;try{
+    const f=file.files[0],titulo=title.value.trim(),description=desc.value.trim(),autor=author.value.trim();
+    if(!f||!/\.pdf$/i.test(f.name)||f.size<1||f.size>2097152)throw new Error('Selecciona un PDF de hasta 2 MiB.');
+    if(titulo.length<3||(!art&&!autor)||/[<>&\x00-\x1f]/.test(titulo+description+autor))throw new Error('Título, descripción o autor inválidos.');
+    if(!confirm('¿Autorizas publicar este PDF completo en GitHub público?'))return;
+    busy=true;save.disabled=cancel.disabled=true;status.textContent='Preparando documento…';
+    const raw=new Uint8Array(await f.arrayBuffer());if(new TextDecoder().decode(raw.subarray(0,5))!=='%PDF-')throw new Error('El archivo no es un PDF válido.');
+    let str='';for(let i=0;i<raw.length;i+=8192)str+=String.fromCharCode(...raw.subarray(i,i+8192));
+    const op={section,action:'create_pdf',format:'pdf',catalog:base,title:titulo,description,unit:unit.value,solucion:btoa(str)};
+    if(!art)Object.assign(op,{author:autor,origin:source.value});
+    if(!modal.isConnected||!okMode())throw new Error('Modo de edición desactivado.');
+    const res=await encolar(op);submitted=true;status.textContent=res.msg+' ID de operación: '+res.id;save.remove();form.querySelectorAll('input,select,textarea').forEach(x=>x.disabled=true);
+    const link=node('a','Revisar aportes');link.href='revision.html';link.className='mc325-context-action secondary';form.append(link);
+  }catch(err){status.textContent='No se pudo publicar: '+err.message;}finally{busy=false;save.disabled=cancel.disabled=false;}};
+}
+
 export async function gestionar(section,item,borrar=false,staging=null){
   if(!okMode())return;if(location.origin!==origin){alert('La gestión automática se realiza desde la página oficial, no Live Server.');return;}
   document.getElementById('mc325-publicacion-modal')?.remove();const modal=node('div');modal.id='mc325-publicacion-modal';modal.className='mc325-contrib-modal';const card=node('div');card.className='mc325-contrib-card';card.style.maxWidth='850px';card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');const h=node('h2',borrar?'Eliminar material':'Editar material'),status=node('p','Consultando la versión publicada…'),cancel=button('Cerrar',true);status.setAttribute('role','status');card.append(h,status,cancel);modal.append(card);document.body.append(modal);cancel.onclick=()=>modal.remove();
@@ -338,7 +378,7 @@ export async function mount(host){
     if(!docs.length)out.textContent='No hay operaciones editoriales temporales registradas.';
     for(const d of docs){
       const data=JSON.parse(d.data().payload),r=recibo(reg,d.id),row=node('div');row.className='mc325-review-item';
-      row.append(node('strong',({edit:'Edición',delete:'Retirada',order:'Ordenamiento',batch:'Lote editorial',figure:'Edición de figura TikZ',image:'Gestión de imagen',statement:'Edición de enunciado',create_pdf:'Nuevo examen PDF',resources:'Actualización de recursos'}[data.action]||'Operación')+' · '+data.section),node('p',data.action==='batch'?`${data.group} · ${data.changes.filter(c=>c.action==='edit').length} ediciones · ${data.changes.filter(c=>c.action==='delete').length} retiradas · orden final`:data.title||data.id||data.group||''),node('p',r?(r.estado==='aplicada'?(oficial()?'Cambio confirmado en el sitio publicado.':'Cambio presente en el catálogo local.'):'Operación rechazada: '+r.motivo):'Pendiente de confirmación en el sitio. Consulta sus etapas.'));
+      row.append(node('strong',({edit:'Edición',delete:'Retirada',order:'Ordenamiento',batch:'Lote editorial',figure:'Edición de figura TikZ',image:'Gestión de imagen',statement:'Edición de enunciado',create_pdf:'Nuevo material PDF',resources:'Actualización de recursos'}[data.action]||'Operación')+' · '+data.section),node('p',data.action==='batch'?`${data.group} · ${data.changes.filter(c=>c.action==='edit').length} ediciones · ${data.changes.filter(c=>c.action==='delete').length} retiradas · orden final`:data.title||data.id||data.group||''),node('p',r?(r.estado==='aplicada'?(oficial()?'Cambio confirmado en el sitio publicado.':'Cambio presente en el catálogo local.'):'Operación rechazada: '+r.motivo):'Pendiente de confirmación en el sitio. Consulta sus etapas.'));
       const backup=button('Descargar ZIP de respaldo',true);backup.onclick=async()=>{backup.disabled=true;try{await descargarRespaldo(await leerOperacion(d));}catch(e){notice.textContent='No se pudo generar el ZIP: '+e.message;}finally{backup.disabled=false;}};row.append(backup);
       if(terminal(r)&&oficial()){confirmed.push(d);const del=button('Eliminar registro',true);del.onclick=()=>limpiar([d]);row.append(del);}
       else if(!r){const tracking=node('div');row.append(tracking);window.MC325Seguimiento?.aporte(tracking,{id:d.id,githubQueue:true});}

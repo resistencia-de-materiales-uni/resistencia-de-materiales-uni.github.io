@@ -287,6 +287,37 @@ def nuevo_examen_pdf(root,op):
     check(bool(files),'Adjunta al menos un PDF.')
     return rows,item,files
 
+def nuevo_material_pdf(root,op):
+    # Reutilizar la validación PDF de exámenes; los catálogos de documentos y
+    # ejercicios conservan su propio formato. El archivo se publica sin convertirlo.
+    s=op.get('section');art=s=='articulos'
+    check(s in ('articulos','ejercicios'),'Sección PDF inválida.')
+    fields={'opid','section','action','catalog','title','format','unit','description','solucion'}
+    check(set(op)==(fields if art else fields|{'author','origin'}),'Campos PDF inválidos.')
+    ident='pdf-'+str(op['opid']);check(ID.fullmatch(str(op['opid'])) and op['format']=='pdf' and SHA.fullmatch(str(op['catalog'])),'Operación PDF inválida.')
+    cat='data/documentos.json' if art else 'data/ejercicios.json'
+    check(sha(read(root,cat))==op['catalog'],'Conflicto: cambió el catálogo PDF.')
+    rows=pub.load_json(m.path(root,cat)) if art else m.catalog(root,s)
+    check(isinstance(rows,list) and all(isinstance(r,dict) and isinstance(r.get('id'),str) for r in rows),'Catálogo inválido.')
+    check(op['opid'] not in state(root)['operaciones'] and all(r['id']!=ident for r in rows) and ident not in pub.load_json(m.path(root,RETIROS)),'PDF ya registrado.')
+    title,desc,unit=op['title'],op['description'],op['unit']
+    def texto_valido(v,minimo,maximo):return isinstance(v,str) and minimo<=len(v.strip())<=maximo and len(v)<=maximo and not any(c in '<>&' or ord(c)<32 for c in v)
+    check(texto_valido(title,3,160) and texto_valido(desc,0,220 if art else 280),'Título o descripción inválidos.')
+    units=pub.load_json(m.path(root,'data/unidades.json'))
+    check(isinstance(unit,str) and re.fullmatch(r'[A-Za-z0-9_-]{1,50}',unit) and any(u.get('id')==unit for u in units) and (art or unit!='silabo'),'Unidad inválida.')
+    data=op['solucion'];check(isinstance(data,str) and 0<len(data)<=4*((2097152+2)//3),'PDF superior a 2 MiB.')
+    try:raw=base64.b64decode(data,validate=True)
+    except (ValueError,binascii.Error):raise pub.Invalid('PDF Base64 inválido.') from None
+    check(0<len(raw)<=2097152,'PDF vacío o superior a 2 MiB.');validar_pdf_estatico(raw)
+    digest=sha(raw);route=f'{s}/pdfs/{ident}-{digest}.pdf';path=m.path(root,route)
+    check(not path.exists() or path.read_bytes()==raw,'Colisión de PDF.')
+    if art:
+        item={'id':ident,'ubicacion':unit,'titulo':title.strip(),'descripcion':desc.strip(),'nombreArchivo':ident+'.pdf','tipo':'pdf','tamano':len(raw),'ruta':route,'revisionArchivo':digest}
+    else:
+        check(texto_valido(op['author'],1,90) and op['origin'] in ('clase','estudiante'),'Autor u origen inválido.')
+        item={'id':ident,'unidad':unit,'titulo':title.strip(),'descripcion':desc.strip(),'autor':op['author'].strip(),'origen':op['origin'],'formato':'pdf','ruta':route,'enunciadoRuta':None}
+    return rows,item,{route:raw}
+
 def recursos_editoriales(root,op):
     check(set(op)=={'opid','section','action','catalog','title','recursos'} and op['section']=='recursos' and op['title']=='Recursos Adicionales','Operación de recursos inválida.')
     check(SHA.fullmatch(str(op['catalog'])) and sha(read(root,'data/recursos.json'))==op['catalog'],'Conflicto: cambió el catálogo de recursos.')
@@ -315,7 +346,7 @@ def plan_single(root,op):
     if op.get('action')=='resources':
         return recursos_editoriales(root,op),None,None,{}
     if op.get('action')=='create_pdf':
-        rows,item,_=nuevo_examen_pdf(root,op)
+        rows,item,_=(nuevo_examen_pdf(root,op) if op.get('section')=='examenes' else nuevo_material_pdf(root,op))
         return rows,item,None,{}
     s=op.get('section');act=op.get('action');check(s in m.SECTIONS and act in ('edit','delete','order','figure','image','statement'),'Operación inválida')
     fields={'opid','section','action','catalog'}|({'group','ids','docs'} if act=='order' else {'id','source'}|({'title','markdown'} if act=='edit' else {'title','figure','figureSource','code'} if act=='figure' else {'title','imageMode','image','imageSource','alt','format','data'} if act=='image' else {'title','format','data','statementSource'} if act=='statement' else set()))
@@ -451,14 +482,17 @@ def integrate(root,op,out):
         reg['operaciones'][ident]={'estado':'aplicada','seccion':s,'accion':act}
         m.path(root,RECEIPTS).write_bytes(m.encode(reg));print('Recursos integrados; pendiente despliegue.');return
     if act=='create_pdf':
-        rows,item,files=nuevo_examen_pdf(root,op)
-        item['fecha']=datetime.datetime.now(datetime.timezone.utc).isoformat().replace('+00:00','Z')
+        rows,item,files=(nuevo_examen_pdf(root,op) if s=='examenes' else nuevo_material_pdf(root,op))
+        now=datetime.datetime.now(datetime.timezone.utc)
+        if s=='articulos':
+            cat=m.path(root,'data/documentos.json');item['fechaRegistro']=int(now.timestamp()*1000)
+        else:item['fecha']=now.isoformat().replace('+00:00','Z')
         for route,raw in files.items():
             path=m.path(root,route);path.parent.mkdir(parents=True,exist_ok=True)
             if not path.exists():path.write_bytes(raw)
         rows.append(item);cat.write_bytes(m.encode(rows))
         reg['operaciones'][ident]={'estado':'aplicada','seccion':s,'accion':act}
-        m.path(root,RECEIPTS).write_bytes(m.encode(reg));print('Examen PDF integrado; pendiente despliegue.');return
+        m.path(root,RECEIPTS).write_bytes(m.encode(reg));print('Material PDF integrado; pendiente despliegue.');return
     if act=='statement':
         key,value,raw,_=cambio_enunciado(root,op,e)
         if raw is not None:

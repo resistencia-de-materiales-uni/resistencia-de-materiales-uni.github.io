@@ -254,7 +254,7 @@
   }
   async function editar(id) {
     if (!estado.admin||!MC325Publicaciones.modoDocente()) return;
-    const e=estado.ejercicios.find(x=>String(x.id)===String(id));if(!e)return;if(e.publicacionId)return MC325Publicaciones.gestionar(e);if(e.formato==='web')return MC325Publicaciones.gestionarGit('ejercicios',e);
+    const e=estado.ejercicios.find(x=>String(x.id)===String(id));if(!e)return;if(e.publicacionId)return MC325Publicaciones.gestionar(e);if(e.formato==='web'&&!Object.hasOwn(D.obtenerLocales().cambios,String(id)))return MC325Publicaciones.gestionarGit('ejercicios',e);
     abrirEditor(e.origen);
     estado.editandoId=e.id;
     $('ex-editor-titulo').textContent=`Editar ejercicio: ${e.titulo}`;
@@ -283,7 +283,7 @@
   }
   async function guardar(e) {
     e.preventDefault();
-    if(!MC325Publicaciones.modoDocente()||!estado.editandoId)return;
+    if(!estado.admin||!MC325Publicaciones.modoDocente()||!estado.editorRol)return;
     if (!estado.unidades.length) return alert('No se pueden guardar ejercicios sin unidades configuradas.');
     const id=estado.editandoId||D.crearID();
     const anterior=estado.ejercicios.find(x=>String(x.id)===String(id));
@@ -344,7 +344,7 @@
   function borrar(id) {
     if (!estado.admin||!MC325Publicaciones.modoDocente()) return;
     const e=estado.ejercicios.find(x=>String(x.id)===String(id));
-    if(e?.publicacionId)return MC325Publicaciones.gestionar(e,true);if(e)return MC325Publicaciones.gestionarGit('ejercicios',e,true);
+    if(e?.publicacionId)return MC325Publicaciones.gestionar(e,true);if(e&&!Object.hasOwn(D.obtenerLocales().cambios,String(id)))return MC325Publicaciones.gestionarGit('ejercicios',e,true);
     if(!e || !confirm(`¿Retirar el ejercicio «${e.titulo}»? Se preparará su eliminación al exportar a GitHub.`))return;
     D.eliminarCambio(id,estado.publicados); actualizar();setEstado('El ejercicio se ha retirado del borrador local. Para retirar su versión pública, exporta los cambios.');
   }
@@ -544,6 +544,8 @@
   }
   async function iniciar(){
     $('ex-btn-docente').addEventListener('click',alternarAdmin);
+    $('ex-nuevo-manual').addEventListener('click',()=>{if(estado.admin&&MC325Publicaciones.modoDocente())abrirEditor('clase');});
+    $('ex-pdf-auto').addEventListener('click',async()=>{if(!estado.admin||!MC325Publicaciones.modoDocente())return;try{await (await import('./editorial-github.js?v=20261208-e2b')).crearPDFMaterial('ejercicios');}catch(err){alert(err.message);}});
     $('ex-editor-cerrar').addEventListener('click',cerrarEditor);
     $('ex-cancelar').addEventListener('click',cerrarEditor);
     $('ex-formato').addEventListener('change',alternarFormato);
@@ -552,7 +554,7 @@
       const input=$(inputId), archivo=input.files[0];
       if(!archivo)return;
       try{
-        if(!/\.(md|markdown)$/i.test(archivo.name)||archivo.size>limite)throw new Error('Selecciona un archivo Markdown válido de tamaño permitido.');
+        if(!/\.(md|markdown|txt)$/i.test(archivo.name)||archivo.size>limite)throw new Error('Selecciona un archivo Markdown válido de tamaño permitido.');
         $(destino).value=await archivo.text();
       }catch(err){alert(err.message);}
       finally{input.value='';}

@@ -327,6 +327,7 @@
     };
   }
   async function verifyLatest() {
+    if(queuedId)throw new Error('Existe una publicación automática pendiente. Espera su resolución antes de exportar.');
     const response=await fetch('data/recursos.json?revision='+Date.now(),{cache:'no-store'});
     if(!response.ok)throw new Error('No se pudo comprobar data/recursos.json (HTTP '+response.status+').');
     const now=publicRows(normalize(await response.json()));
