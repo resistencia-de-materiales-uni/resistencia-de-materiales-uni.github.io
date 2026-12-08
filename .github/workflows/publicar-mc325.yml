@@ -67,6 +67,8 @@ jobs:
         run: /usr/bin/python3 scripts/optimizar-imagenes.py --root "$RUNNER_TEMP/mc325-site"
       - name: Generar índice de versiones sin duplicar materiales
         run: python3 scripts/historial-mc325.py --root . --output "$RUNNER_TEMP/mc325-site/data/historial-materiales.json"
+      - name: Generar índice público de búsqueda
+        run: python3 scripts/generar-buscador.py --root "$RUNNER_TEMP/mc325-site" --output "$RUNNER_TEMP/mc325-site/data/busqueda-publica.json"
       - name: Empaquetar sitio
         uses: actions/upload-pages-artifact@v4
         with:

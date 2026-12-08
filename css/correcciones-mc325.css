@@ -12,7 +12,7 @@ html[data-theme="dark"] .mc325-correccion-dialog{background:var(--dm-surface,#2f
 /* C.5: mismo botón y diálogo en los tres lectores. */
 .mc325-historial-btn{display:none!important}
 html[data-mc325-role="admin"][data-mc325-docente="true"] .mc325-historial-btn{display:inline-flex!important;align-items:center;justify-content:center;gap:.4em;border:1px solid #d9b5b0;background:transparent;color:var(--uni-red-dark,#722019);border-radius:6px;padding:8px 11px;font:inherit;font-size:.8rem;font-weight:650;cursor:pointer;text-align:center;white-space:normal}
-html[data-theme="dark"] .mc325-historial-btn{color:var(--dm-text,#d7dbed);border-color:var(--dm-border,#464c65)}
+html[data-theme="dark"][data-mc325-role="admin"][data-mc325-docente="true"] .mc325-historial-btn{color:var(--dm-text,#d7dbed);border-color:var(--dm-border,#464c65)}
 .mc325-historial-btn:hover{background:#79271f!important;color:#fff!important}
 .mc325-correccion-lector{gap:8px;flex-wrap:wrap}
 .mc325-historial-dialog .mc325-historial-list{display:grid;gap:12px;margin:12px 0}

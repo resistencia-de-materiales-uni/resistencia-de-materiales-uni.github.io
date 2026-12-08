@@ -141,7 +141,7 @@
       $('contador-recursos-' + id).textContent = group.length + ' ' + (group.length===1 ? CATEGORIES[id].singular : CATEGORIES[id].singular + 's');
       if (!group.length) { box.appendChild(el('p','recursos-vacio','Todavía no hay recursos en esta sección.')); continue; }
       group.forEach((a,i) => {
-        const row = el('div','exam-row recursos-fila');
+        const row = el('div','exam-row recursos-fila'); row.dataset.busquedaRecurso=String(a.id); if(new URLSearchParams(location.search).get('recurso')===String(a.id))row.style.outline='2px solid #b15a4c';
         row.hidden = i >= INITIAL_VISIBLE && !expandedSections[id];
         const labelWrap = el('div','col-examen');
         const iconAndText = el('div','file-icon-text');
@@ -384,7 +384,11 @@
         $('form-recurso').addEventListener('submit',submit);
         $('recursos-cancelar').addEventListener('click',()=>{resetForm();render();});
         $('recursos-descartar').addEventListener('click',discard);
+        const buscado=new URLSearchParams(location.search).get('recurso');
+        const encontrado=published.find(a=>String(a.id)===buscado&&a.categoria!=='bibliografia');
+        if(encontrado)expandedSections[encontrado.categoria]=true;
         resetForm(); render();loadBib();
+        if(encontrado)requestAnimationFrame(()=>{const fila=[...document.querySelectorAll('[data-busqueda-recurso]')].find(x=>x.dataset.busquedaRecurso===buscado);if(fila){fila.style.outline='2px solid #b15a4c';fila.scrollIntoView({block:'center'});}});
       }
     } catch(e) {
       loadError=e.message;

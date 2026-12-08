@@ -213,12 +213,12 @@
     }
     b.addEventListener('click',()=>setOpen(!opened));
     backdrop.addEventListener('click',()=>setOpen(false,true));
-    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened){e.preventDefault();setOpen(false,true);}});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened&&!document.querySelector('dialog[open]')){e.preventDefault();setOpen(false,true);}});
     document.getElementById('mc325-account')?.addEventListener('click',()=>setOpen(false));
     panel.addEventListener('click',e=>{if(opened&&e.target.closest('a[href],.mc325-hybrid-entry'))setOpen(false);});
     mq.addEventListener('change',resize);resize();
   }
-  function mountSearch(){const input=document.getElementById('mc325-site-search');if(!input)return;const routes=[['artículo','materiales.html'],['teoría','materiales.html'],['fatiga','materiales.html?unidad=unidad3'],['placas','materiales.html?unidad=unidad5'],['curvas','materiales.html?unidad=unidad4'],['cilindros','materiales.html?unidad=unidad6'],['disco','materiales.html?unidad=unidad9'],['volante','materiales.html?unidad=unidad9'],['vigas','materiales.html?unidad=unidad7'],['ejercicio','ejercicios.html'],['recurso','recursos.html'],['libro','recursos.html'],['foro','foro.html'],['examen','examenes.html'],['calendario','calendario.html']]; input.addEventListener('keydown',(e)=>{if(e.key!=='Enter')return;const s=input.value.trim().toLowerCase();if(!s)return;const match=routes.find(r=>s.includes(r[0]));if(match)location.href=match[1];else toast('Prueba buscando un tema como placas, fatiga, ejercicios o recursos.');});}
+  function mountSearch(){const input=document.getElementById('mc325-site-search');if(!input)return;input.addEventListener('keydown',async e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();const q=input.value.trim();if(!q)return;try{const api=await import('./buscador-mc325.js?v=e4');api.abrir(q,input);}catch(_){toast('No se pudo abrir el buscador. Recarga la página.');}});}
   function fixMaterialUnit(){if(file!=='materiales.html')return; const target=new URLSearchParams(location.search).get('unidad');if(!/^unidad[0-9]+$/.test(target||''))return;
     // Esperar el renderizado original asíncrono de data/unidades.json.
     const attempt=()=>{const node=document.getElementById('grupo-'+target);if(!node)return false;const buttons=[...document.querySelectorAll('#botones-filtro-unidades button')];const pos=[...document.querySelectorAll('#grupos-unidades .file-group')].indexOf(node);

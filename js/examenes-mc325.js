@@ -49,7 +49,7 @@
   // Misma ficha y jerarquía de botones que la sección de Ejercicios Resueltos.
   function fila(e,index,total){
     const div=document.createElement('article');
-    div.className='ex-card em-row';
+    div.className='ex-card em-row'; if(new URLSearchParams(location.search).get('examen')===String(e.id))div.style.outline='2px solid #b15a4c';
     div.hidden=index>=3&&!S.expandido[e.tipo];
     const tienePdfEnunciado=!!(e.pdfEnunciadoLocalId||D.rutaSegura(e.enunciadoPdfRuta,'pdf'));
     const tieneImagenAntigua=e.formato==='web'&&!!(e.imagenLocalId||D.rutaSegura(e.enunciadoRuta,'imagen'));
@@ -524,7 +524,7 @@
     $('em-tipo-pc').addEventListener('change',ev=>{document.querySelectorAll('[data-pc]').forEach(x=>x.checked=ev.target.checked);actualizarChecks();render();});
     $('em-todos-tipos').addEventListener('change',ev=>{document.querySelectorAll('#em-tipos input:not(#em-todos-tipos)').forEach(x=>x.checked=ev.target.checked);actualizarChecks();render();});
     document.querySelectorAll('[data-pc], [data-tipo]').forEach(x=>x.addEventListener('change',()=>{actualizarChecks();render();}));
-    try{S.publicados=await D.publicados();const objetivo=new URLSearchParams(location.search).get('correccion');const localizado=S.publicados.find(x=>String(x.id)===objetivo);if(localizado)S.expandido[localizado.tipo]=true;refrescar();
+    try{S.publicados=await D.publicados();const objetivo=new URLSearchParams(location.search).get('correccion')||new URLSearchParams(location.search).get('examen');const localizado=S.publicados.find(x=>String(x.id)===objetivo);if(localizado)S.expandido[localizado.tipo]=true;refrescar();
       const conflict=D.existeConflicto(S.publicados);
       if(conflict)mensaje('Atención: el repositorio cambió desde que se creó este borrador. No prepares una publicación hasta conciliar los datos.',true);
       else if(hayCambios())mensaje('Hay exámenes o cambios guardados solo en este navegador. No aparecen en GitHub Pages para otros visitantes.');
@@ -532,6 +532,11 @@
     MC325Publicaciones.observarOrden('examenes',render,{rows:S.publicados});
     await MC325Publicaciones.observar('examenes',items=>{S.nube=items;refrescar();});
     proximo();
+    const buscado=new URLSearchParams(location.search).get('examen');
+    if(buscado&&['student','admin'].includes(document.documentElement.dataset.mc325Role)){
+      const hit=[...document.querySelectorAll('#em-listas [data-accion="solucion"]')].find(b=>b.dataset.id===buscado);
+      const fila=hit?.closest('.em-row');if(fila){fila.style.outline='2px solid #b15a4c';fila.scrollIntoView({block:'center'});}
+    }
   }
   document.addEventListener('DOMContentLoaded',iniciar);
 })();

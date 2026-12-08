@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es" data-mc325-role="public" data-mc325-docente="false">
-<head><link id="mc325-correcciones-css" rel="stylesheet" href="css/correcciones-mc325.css?v=20261208-c5"><script src="js/historial-mc325.js?v=20261208-c5"></script><script src="js/correcciones-mc325.js?v=20261208-c5"></script>
+<head><link id="mc325-correcciones-css" rel="stylesheet" href="css/correcciones-mc325.css?v=20261208-e4"><script src="js/historial-mc325.js?v=20261208-c5"></script><script src="js/correcciones-mc325.js?v=20261208-c5"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Artículos - Resistencia de Materiales II</title>
@@ -625,7 +625,7 @@
         }
         .sidebar, .content-area { overscroll-behavior: contain; }
     </style>
-<link rel="stylesheet" href="acceso-mc325.css?v=20261206-seguimiento1"><script src="js/acceso-mc325.js?v=20261208-e3" defer></script><script src="js/catalogo-publicaciones.js?v=20261207-gestion1"></script><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-uni-32.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-uni-192.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="shortcut icon" href="favicon.ico"><link rel="stylesheet" href="css/movil-mc325.css?v=20261208-e1"><link rel="stylesheet" href="css/gestion-publicacion-mc325.css?v=20261208-e2d">
+<link rel="stylesheet" href="acceso-mc325.css?v=20261206-seguimiento1"><script src="js/acceso-mc325.js?v=20261208-e4" defer></script><script src="js/catalogo-publicaciones.js?v=20261207-gestion1"></script><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-uni-32.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-uni-192.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="shortcut icon" href="favicon.ico"><link rel="stylesheet" href="css/movil-mc325.css?v=20261208-e1"><link rel="stylesheet" href="css/gestion-publicacion-mc325.css?v=20261208-e2d">
 <script src="js/gestion-modal-mc325.js?v=20261208-e2d" defer></script><script defer src="js/curso-mc325.js?v=20261208-e3"></script></head>
 <body data-mc325-page="materiales">
     <!-- BARRA SUPERIOR -->
@@ -937,6 +937,8 @@
                 await MC325Publicaciones.observar('articulos', items=>{articulosNube=items;renderizarArticulos();renderizarPDFs();});
                 // Entrada directa desde la solución de un ejercicio. Solo abre
                 // artículos realmente presentes; no modifica el orden editorial.
+                const documentoSolicitado = new URLSearchParams(location.search).get('documento');
+                if(documentoSolicitado){const fila=[...document.querySelectorAll('[data-busqueda-documento]')].find(x=>x.dataset.busquedaDocumento===documentoSolicitado);if(fila){fila.style.outline='2px solid #b15a4c';fila.scrollIntoView({block:'center'});}}
                 const articuloSolicitado = new URLSearchParams(window.location.search).get('articulo');
                 if (articuloSolicitado && todosArticulos().some(a => String(a.id) === articuloSolicitado)) {
                     await abrirVistaLectura(articuloSolicitado, new URLSearchParams(location.search).get('capitulo'), new URLSearchParams(location.search).get('apartado'), false);
@@ -1553,7 +1555,7 @@
             for(const pdf of registros){
                 const destino=document.getElementById('pdfs-'+pdf.ubicacion);
                 if(!destino)continue;
-                const fila=document.createElement('div'); fila.className='file-row uploaded-pdf-row';
+                const fila=document.createElement('div'); fila.className='file-row uploaded-pdf-row'; fila.dataset.busquedaDocumento=String(pdf.id);
                 fila.style.order = posicionMaterialEnUnidad('documento',pdf.id,pdf.ubicacion);
                 const tipo=formatoDocumento(pdf); const icono=insigniaFormato(tipo);
                 const detalle=document.createElement('div'); detalle.className='file-details';
