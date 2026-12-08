@@ -12,7 +12,7 @@
     <!-- Modo oscuro persistente: se aplica antes de pintar la página. -->
     <script src="js/tema-mc325.js?v=20261115-02"></script>
     <link rel="stylesheet" href="modo-oscuro.css?v=20261115-05">
-<link rel="stylesheet" href="acceso-mc325.css?v=20261202-auth3"><script src="js/acceso-mc325.js?v=20261208-e1" defer></script><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-uni-32.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-uni-192.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="shortcut icon" href="favicon.ico"><link rel="stylesheet" href="css/movil-mc325.css?v=20261208-e1"></head>
+<link rel="stylesheet" href="acceso-mc325.css?v=20261202-auth3"><script src="js/acceso-mc325.js?v=20261208-e1" defer></script><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-uni-32.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-uni-192.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="shortcut icon" href="favicon.ico"><link rel="stylesheet" href="css/movil-mc325.css?v=20261208-e1b"></head>
 <body data-mc325-page="calendario">
     <!-- BARRA SUPERIOR -->
     <header class="navbar mc325-topbar">
@@ -47,6 +47,7 @@
                 <button type="button" id="calendario-importar" class="btn-download-dark" hidden disabled>Importar eventos publicados en GitHub</button>
                 <button type="button" id="calendario-respaldo" class="btn-download-dark" hidden>Descargar borrador local anterior</button>
             </div>
+            <p class="mc325-calendar-mobile-hint">Toca un evento para consultar su nombre y horario completos. Usa Semana para ver la lista de actividades.</p>
             <!-- VISTA NORMAL: CALENDARIO MENSUAL Y PANELES (2 COLUMNAS) -->
             <div id="vista-calendario" style="display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap;">
                 
@@ -383,6 +384,22 @@
             actualizarCamposHorario(); // IMPORTANTE: «tarea» ya está seleccionada inicialmente.
             document.getElementById('btn-cancelar-edicion').addEventListener('click', cancelarEdicion);
 
+            // En pantalla estrecha el mes crece con sus seis filas, sin recortar semanas.
+            const calendarioMovil = window.matchMedia('(max-width:650px)');
+            function barraCalendario(movil) {
+                return { left: 'prev,next today', center: 'title', right: movil ? 'dayGridMonth,listWeek' : 'dayGridMonth,timeGridWeek' };
+            }
+            function etiquetaCompacta(evento) {
+                const titulo = String(evento.title || '');
+                const texto = titulo.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+                const pc = texto.match(/practica\s+calificada\s*(?:n[.°ºo]*\s*)?(\d+)/) || texto.match(/\bpc\s*(\d+)/);
+                if (pc) return 'PC' + pc[1];
+                if (/sustitutor/.test(texto)) return 'Sust.';
+                if (/\bfinal\b/.test(texto)) return 'Final';
+                if (/\bparcial\b/.test(texto)) return 'Parc.';
+                const tipo = String(evento.extendedProps.tipo || '').toLowerCase();
+                return ({examen:'Exam.', tarea:'Entrega', clase:'Clase', feriado:'Feriado'})[tipo] || titulo;
+            }
             calendario = new FullCalendar.Calendar(document.getElementById('calendario-web'), {
                 locale: 'es',
                 initialView: 'dayGridMonth',
@@ -391,11 +408,10 @@
                 eventMinHeight: 20,
                 slotLabelFormat: { hour: 'numeric', minute: '2-digit', hour12: false },
                 eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
-                headerToolbar: {
-                    left: 'prev,next today',
-                    center: 'title',
-                    right: 'dayGridMonth,timeGridWeek'
-                },
+                headerToolbar: barraCalendario(calendarioMovil.matches),
+                height: calendarioMovil.matches ? 'auto' : undefined,
+                dayMaxEvents: calendarioMovil.matches ? 2 : false,
+                views: { listWeek: { buttonText: 'Semana' } },
                 buttonText: { today: 'Hoy', month: 'Mes', week: 'Semana' },
                 events: eventosGuardados,
                 eventClassNames: function(arg) {
@@ -417,10 +433,12 @@
                         desc: propiedades.desc
                     });
                     const color = evento.textColor || '#333';
+                    if (arg.view.type === 'listWeek') return { html: `<div class="mc325-cal-list-title">${escaparHTML(evento.title)}</div><div class="mc325-cal-list-time">${escaparHTML(texto)}</div>` }; 
                     return {
-                        html: `<div style="color:${escaparHTML(color)};padding:2px 4px;text-align:left;overflow:hidden;">
-                            <div style="font-weight:600;font-size:0.75rem;line-height:1.2;white-space:normal;">${escaparHTML(evento.title)}</div>
-                            <div style="font-size:0.65rem;font-weight:500;opacity:0.9;margin-top:2px;line-height:1.1;white-space:normal;">${escaparHTML(texto)}</div>
+                        html: `<div class="mc325-cal-event-content" style="color:${escaparHTML(color)};padding:2px 4px;text-align:left;overflow:hidden;">
+                            <div class="mc325-cal-event-title" style="font-weight:600;font-size:0.75rem;line-height:1.2;white-space:normal;">${escaparHTML(evento.title)}</div>
+                            <div class="mc325-cal-event-time" style="font-size:0.65rem;font-weight:500;opacity:0.9;margin-top:2px;line-height:1.1;white-space:normal;">${escaparHTML(texto)}</div>
+                            <span class="mc325-cal-event-compact" hidden aria-hidden="true">${escaparHTML(etiquetaCompacta(evento))}</span>
                         </div>`
                     };
                 },
@@ -435,6 +453,17 @@
                 }
             });
             calendario.render();
+            // Cambiar de orientación o tamaño no pierde la fecha seleccionada.
+            calendarioMovil.addEventListener('change', ({matches}) => {
+                calendario.batchRendering(() => {
+                    calendario.setOption('headerToolbar', barraCalendario(matches));
+                    calendario.setOption('height', matches ? 'auto' : null);
+                    calendario.setOption('dayMaxEvents', matches ? 2 : false);
+                    if (matches && calendario.view.type === 'timeGridWeek') calendario.changeView('listWeek');
+                    else if (!matches && calendario.view.type === 'listWeek') calendario.changeView('timeGridWeek');
+                });
+                calendario.updateSize();
+            });
             renderizarListaAdmin();
             renderizarProximasActividades();
 
