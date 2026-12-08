@@ -14,7 +14,7 @@
   const names = text => text.split(/\r?\n/).map(n=>n.trim()).filter(Boolean);
   function render(value){
     docente.textContent=value.docente;
-    $('about-sidebar-docente').textContent=value.docente;
+    // Los créditos son históricos; la barra lateral usa la configuración vigente.
     team.replaceChildren(...names(value.integrantes).map(n=>{
       const li=document.createElement('li'), icon=document.createElement('i'), strong=document.createElement('strong');
       icon.className='fa-solid fa-user-graduate'; icon.setAttribute('aria-hidden','true'); strong.textContent=n; li.append(icon,strong); return li;

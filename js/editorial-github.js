@@ -238,7 +238,7 @@ export async function crearExamenPDF(){
   const desc=node('textarea');desc.maxLength=500;desc.rows=2;
   const enunciado=node('input'),solucion=node('input');for(const f of [enunciado,solucion]){f.type='file';f.accept='.pdf,application/pdf';}
   form.append(field('Título',titulo),field('Tipo de evaluación',tipo),pcField,field('Ciclo académico (AAAA-1 o AAAA-2)',ciclo),field('Descripción (opcional)',desc),field('PDF del enunciado (opcional)',enunciado),field('PDF de la solución (opcional)',solucion),node('p','Adjunta al menos un PDF. Máximo 2 MiB por archivo y 3 MiB en total. Solo documentos estáticos, sin formularios, anotaciones ni datos privados. Se publicarán íntegros en GitHub público.'),status,save,cancel);
-  card.append(node('h2','Subir examen PDF'),form);modal.append(card);document.body.append(modal);cancel.onclick=()=>modal.remove();titulo.focus();
+  card.append(node('h2','Subir examen PDF'),form);modal.append(card);document.body.append(modal);cancel.onclick=()=>modal.remove();window.MC325Curso?.rellenar(ciclo);titulo.focus();
   let busy=false,submitted=false;
   async function base64PDF(file){if(!file)return '';if(!/\.pdf$/i.test(file.name)||file.size<1||file.size>2097152)throw new Error('Selecciona un PDF de hasta 2 MiB.');const raw=new Uint8Array(await file.arrayBuffer());if(new TextDecoder().decode(raw.subarray(0,5))!=='%PDF-')throw new Error('El archivo no es un PDF válido.');let str='';for(let i=0;i<raw.length;i+=8192)str+=String.fromCharCode(...raw.subarray(i,i+8192));return btoa(str);}
   form.onsubmit=async ev=>{ev.preventDefault();if(busy||submitted||!okMode())return;try{

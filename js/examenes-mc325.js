@@ -140,7 +140,7 @@
       ?'<i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Guardar examen (borrador)'
       :'<i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i> Guardar y preparar aporte';
     $('em-tipo').value=e?.tipo||'pc';$('em-pc').value=String(e?.pc||1);
-    $('em-ciclo').value=e?.ciclo||'2026-2';$('em-autor').value=e?.autor||'';
+    $('em-ciclo').value=e?.ciclo||'';$('em-autor').value=e?.autor||'';
     $('em-titulo').value=e?.titulo||'';$('em-descripcion').value=e?.descripcion||'';
     $('em-formato').value=e?.formato||formatoInicial;
     $('em-actual-enunciado-pdf').textContent=e&&(e.enunciadoPdfRuta||e.pdfEnunciadoLocalId)?'Ya existe un enunciado PDF. Si no eliges otro, se conserva.':'';
@@ -152,6 +152,7 @@
         :'Opcional: si el enunciado ya figura en el Markdown + LaTeX, no necesitas un PDF separado.';
     tipoForm();formato();
     $('em-editor-mensaje').hidden=true;MC325EditorModal.abrir('em-editor');$('em-aporte-resultado').hidden=true;
+    if(!e)window.MC325Curso?.rellenar($('em-ciclo'));
     if(e?.formato==='web'){
       $('em-contenido').value='Cargando desarrollo...';
       try{$('em-contenido').value=await D.markdown(e);}catch(err){$('em-contenido').value='';mensaje(err.message,true);}
@@ -489,7 +490,7 @@
       render();
     });
     $('em-nuevo-manual')?.addEventListener('click',()=>abrirEditor('docente',null,$('em-formato-manual').value));
-    $('em-subir-pdf')?.addEventListener('click',async()=>{if(!S.docente||!MC325Publicaciones.modoDocente())return;try{await (await import('./editorial-github.js?v=20261207-gestion1')).crearExamenPDF();}catch(err){mensaje('No se pudo abrir el editor PDF: '+err.message,true);}});
+    $('em-subir-pdf')?.addEventListener('click',async()=>{if(!S.docente||!MC325Publicaciones.modoDocente())return;try{await (await import('./editorial-github.js?v=20261208-e3')).crearExamenPDF();}catch(err){mensaje('No se pudo abrir el editor PDF: '+err.message,true);}});
     $('em-cerrar-editor').addEventListener('click',()=>{if(!$('em-guardar').disabled)cerrarEditor();});
     $('em-cancelar').addEventListener('click',()=>{if(!$('em-guardar').disabled)cerrarEditor();});
     $('em-cerrar-aporte').addEventListener('click',()=>{$('em-aporte-resultado').hidden=true;});

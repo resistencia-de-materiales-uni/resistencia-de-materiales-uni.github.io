@@ -71,7 +71,7 @@
       const role = await f.obtenerRol(user);
       if (role !== 'admin' && role !== 'student') throw new Error('Acceso reservado a la comunidad UNI.');
       state.admin = role === 'admin';
-      api = await import('./contacto-firebase.js?v=c3-1');
+      api = await import('./contacto-firebase.js?v=20261208-e3');
       const actual = await api.leerContacto();
       if (f.auth.currentUser?.uid !== uid) throw new Error('Cambió la sesión. Recarga la página.');
       if (actual) {
@@ -102,6 +102,7 @@
       if (!state.admin) throw new Error('Cambió la sesión. Recarga la página.');
       state.revision = rev; state.initialized = true;
       state.published = copy(updated); state.current = copy(updated);
+      window.MC325Curso?.actualizar({docente:updated.docente.nombre,ciclo:updated.curso.ciclo,revision:rev});
     } finally { state.busy = false; }
   }
   async function save(section,value) {
@@ -160,8 +161,8 @@
     text('contacto-curso-nombre-publico', state.current.curso.nombre);
     text('contacto-curso-ciclo-publico', state.current.curso.ciclo);
     text('contacto-curso-horario-publico', state.current.curso.horario);
-    text('contacto-sidebar-docente', state.current.docente.nombre || 'Docente por asignar');
-    text('contacto-sidebar-ciclo', state.current.curso.ciclo);
+    // La barra lateral se actualiza desde el documento público compartido.
+    window.MC325Curso?.render();
     text('delegado-descripcion-publica', 'Delegado del curso · Ciclo ' + state.current.curso.ciclo);
     if (state.error) showMessage(state.error, true);
     else if (!state.initialized) showMessage(state.admin ? 'Importa el respaldo inicial desde modo de edición para habilitar la edición.' : 'Los datos de contacto aún no han sido inicializados.', false);

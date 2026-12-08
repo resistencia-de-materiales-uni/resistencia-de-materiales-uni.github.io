@@ -269,10 +269,26 @@ service cloud.firestore {
         && v.curso is map && v.curso.keys().hasAll(['nombre','ciclo','horario']) && v.curso.keys().hasOnly(['nombre','ciclo','horario'])
         && texto(v.curso.nombre,1,150) && texto(v.curso.ciclo,1,65) && texto(v.curso.horario,1,240);
     }
+    // E.3: proyección pública mínima. No publicar correo, teléfono, delegado ni horario.
+    function cursoPublicoCoincide(p, c) {
+      return p.keys().hasAll(['docente','ciclo','revision','actualizado'])
+        && p.keys().hasOnly(['docente','ciclo','revision','actualizado'])
+        && texto(p.docente,0,130) && texto(p.ciclo,1,65)
+        && p.docente == c.datos.docente.nombre && p.ciclo == c.datos.curso.ciclo
+        && p.revision is int && p.revision == c.revision
+        && p.actualizado == request.time && c.actualizado == request.time;
+    }
+    match /configuracion_publica/curso {
+      allow get: if true;
+      allow create, update: if admin()
+        && cursoPublicoCoincide(request.resource.data, getAfter(/databases/$(database)/documents/contacto/curso).data);
+    }
     match /contacto/curso {
       allow get: if miembro();
-      allow create: if admin() && contactoValido(request.resource.data) && request.resource.data.revision == 1;
-      allow update: if admin() && contactoValido(request.resource.data) && request.resource.data.revision == resource.data.revision + 1;
+      allow create: if admin() && contactoValido(request.resource.data) && request.resource.data.revision == 1
+        && cursoPublicoCoincide(getAfter(/databases/$(database)/documents/configuracion_publica/curso).data, request.resource.data);
+      allow update: if admin() && contactoValido(request.resource.data) && request.resource.data.revision == resource.data.revision + 1
+        && cursoPublicoCoincide(getAfter(/databases/$(database)/documents/configuracion_publica/curso).data, request.resource.data);
     }
     // C.4: propuestas de corrección privadas, nunca entran en la cola de publicación.
     function correccionValida(d) {
