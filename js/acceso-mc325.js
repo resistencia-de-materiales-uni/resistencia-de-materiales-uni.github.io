@@ -24,7 +24,7 @@
   },true);
   document.documentElement.setAttribute('data-mc325-role','public');
   // El menú no depende de la disponibilidad de Firebase.
-  mountMobileMenu();
+  mountMobileMenu(); mountSearch();
   const limite = (promise, ms=8000) => new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Tiempo de conexión agotado.')),ms);Promise.resolve(promise).then(v=>{clearTimeout(timer);resolve(v);},e=>{clearTimeout(timer);reject(e);});});
   try {
     f=await limite(import(firebaseURL));
@@ -218,7 +218,15 @@
     panel.addEventListener('click',e=>{if(opened&&e.target.closest('a[href],.mc325-hybrid-entry'))setOpen(false);});
     mq.addEventListener('change',resize);resize();
   }
-  function mountSearch(){const input=document.getElementById('mc325-site-search');if(!input)return;input.addEventListener('keydown',async e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();const q=input.value.trim();if(!q)return;try{const api=await import('./buscador-mc325.js?v=e4');api.abrir(q,input);}catch(_){toast('No se pudo abrir el buscador. Recarga la página.');}});}
+  function mountSearch(){
+    const input=document.getElementById('mc325-site-search');if(!input||input.dataset.mc325SearchBound)return;
+    input.dataset.mc325SearchBound='1';let pending=false,connected=false;
+    async function activate(){if(connected||pending||!input.value.trim())return;pending=true;
+      try{const api=await import('./buscador-mc325.js?v=e4-dropdown1');api.conectar(input);connected=true;}
+      catch(_){toast('No se pudo abrir el buscador. Vuelve a intentarlo.');}finally{pending=false;}}
+    input.addEventListener('input',activate);input.addEventListener('focus',activate);
+    input.addEventListener('keydown',e=>{if(connected||e.isComposing)return;if(e.key==='Enter'){e.preventDefault();activate();}else if(e.key==='Escape'&&pending){input.blur();}});
+  }
   function fixMaterialUnit(){if(file!=='materiales.html')return; const target=new URLSearchParams(location.search).get('unidad');if(!/^unidad[0-9]+$/.test(target||''))return;
     // Esperar el renderizado original asíncrono de data/unidades.json.
     const attempt=()=>{const node=document.getElementById('grupo-'+target);if(!node)return false;const buttons=[...document.querySelectorAll('#botones-filtro-unidades button')];const pos=[...document.querySelectorAll('#grupos-unidades .file-group')].indexOf(node);

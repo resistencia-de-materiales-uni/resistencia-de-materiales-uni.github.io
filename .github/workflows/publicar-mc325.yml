@@ -15,7 +15,7 @@ concurrency:
 jobs:
   compilar:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
       contents: read
@@ -29,9 +29,11 @@ jobs:
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
       - name: Instalar compilador LaTeX y conversor vectorial
+        timeout-minutes: 10
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends texlive-latex-extra texlive-pictures poppler-utils python3-pil
+          apt_opts=(-o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
+          sudo apt-get "${apt_opts[@]}" -o APT::Update::Error-Mode=any update
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get "${apt_opts[@]}" install -y --no-install-recommends texlive-latex-extra texlive-pictures poppler-utils python3-pil
       - name: Preparar sitio estático
         run: |
           mkdir -p "$RUNNER_TEMP/mc325-site"
@@ -76,7 +78,7 @@ jobs:
   publicar:
     if: github.ref == 'refs/heads/main'
     needs: compilar
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       pages: write
       id-token: write
